@@ -23,19 +23,6 @@ typedef struct {
     int has_pending_i;
 } RtlSdrCallbackContext;
 
-static void append_sample(unsigned char raw_i, unsigned char raw_q,
-                          short *output_i, short *output_q,
-                          uint32_t *output_count)
-{
-    output_i[*output_count] = (short)(((int)raw_i - 128) * 128);
-    output_q[*output_count] = (short)(((int)raw_q - 128) * 128);
-    (*output_count)++;
-    if (*output_count == CONVERSION_BUFFER_SAMPLES) {
-        iq_pipeline_submit(output_i, output_q, *output_count);
-        *output_count = 0;
-    }
-}
-
 static int set_tuner_gain_near_target(rtlsdr_dev_t *device)
 {
     int gain_count = rtlsdr_get_tuner_gains(device, NULL);
@@ -114,22 +101,32 @@ static int find_rtlsdr_blog_v4(uint32_t *device_index, int report_errors)
 static void rtl_sdr_callback(unsigned char *buffer, uint32_t length, void *context)
 {
     RtlSdrCallbackContext *callback_context = context;
-    short xi[CONVERSION_BUFFER_SAMPLES];
-    short xq[CONVERSION_BUFFER_SAMPLES];
+    short samples[CONVERSION_BUFFER_SAMPLES * 2];
     uint32_t output_count = 0;
     uint32_t offset = 0;
 
     if (callback_context->has_pending_i && length > 0) {
-        append_sample(callback_context->pending_i, buffer[0], xi, xq,
-                      &output_count);
+        samples[output_count * 2] =
+            (short)(((int)callback_context->pending_i - 128) * 128);
+        samples[output_count * 2 + 1] =
+            (short)(((int)buffer[0] - 128) * 128);
+        output_count++;
         callback_context->has_pending_i = 0;
         offset = 1;
     }
 
     while (offset + 1 < length) {
-        append_sample(buffer[offset], buffer[offset + 1], xi, xq,
-                      &output_count);
+        samples[output_count * 2] =
+            (short)(((int)buffer[offset] - 128) * 128);
+        samples[output_count * 2 + 1] =
+            (short)(((int)buffer[offset + 1] - 128) * 128);
+        output_count++;
         offset += 2;
+
+        if (output_count == CONVERSION_BUFFER_SAMPLES) {
+            iq_pipeline_submit_interleaved(samples, output_count);
+            output_count = 0;
+        }
     }
 
     if (offset != length) {
@@ -138,7 +135,7 @@ static void rtl_sdr_callback(unsigned char *buffer, uint32_t length, void *conte
     }
 
     if (output_count > 0) {
-        iq_pipeline_submit(xi, xq, output_count);
+        iq_pipeline_submit_interleaved(samples, output_count);
     }
 }
 
