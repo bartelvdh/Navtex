@@ -63,20 +63,76 @@ int iq_pipeline_init(int configured_sample_rate)
 void iq_pipeline_submit(const short *xi, const short *xq, unsigned int num_samples)
 {
     unsigned int next_idx;
+    unsigned int offset = 0;
 
-    if (sample_buffer == NULL || xi == NULL || xq == NULL) {
+    if (sample_buffer == NULL || buffer_size == 0 || xi == NULL || xq == NULL ||
+        num_samples == 0) {
         return;
     }
 
     pthread_mutex_lock(&buffer_mutex);
-    next_idx = (in_idx + 1) % buffer_size;
-    for (unsigned int i = 0; i < num_samples; i++) {
-        sample_buffer[next_idx] = xi[i];
-        next_idx = (next_idx + 1) % buffer_size;
-        sample_buffer[next_idx] = xq[i];
-        next_idx = (next_idx + 1) % buffer_size;
+    next_idx = in_idx + 1;
+    if (next_idx == buffer_size) {
+        next_idx = 0;
     }
-    in_idx = (next_idx + buffer_size - 1) % buffer_size;
+
+    while (offset < num_samples) {
+        unsigned int available_frames = (buffer_size - next_idx) / 2;
+        unsigned int frames_to_copy = num_samples - offset;
+        if (frames_to_copy > available_frames) {
+            frames_to_copy = available_frames;
+        }
+
+        for (unsigned int i = 0; i < frames_to_copy; i++) {
+            sample_buffer[next_idx + i * 2] = xi[offset + i];
+            sample_buffer[next_idx + i * 2 + 1] = xq[offset + i];
+        }
+
+        offset += frames_to_copy;
+        next_idx += frames_to_copy * 2;
+        if (next_idx == buffer_size) {
+            next_idx = 0;
+        }
+    }
+
+    in_idx = next_idx == 0 ? buffer_size - 1 : next_idx - 1;
+    pthread_mutex_unlock(&buffer_mutex);
+}
+
+void iq_pipeline_submit_interleaved(const short *samples, unsigned int num_samples)
+{
+    unsigned int next_idx;
+    unsigned int offset = 0;
+
+    if (sample_buffer == NULL || buffer_size == 0 || samples == NULL ||
+        num_samples == 0) {
+        return;
+    }
+
+    pthread_mutex_lock(&buffer_mutex);
+    next_idx = in_idx + 1;
+    if (next_idx == buffer_size) {
+        next_idx = 0;
+    }
+
+    while (offset < num_samples) {
+        unsigned int available_frames = (buffer_size - next_idx) / 2;
+        unsigned int frames_to_copy = num_samples - offset;
+        if (frames_to_copy > available_frames) {
+            frames_to_copy = available_frames;
+        }
+
+        memcpy(&sample_buffer[next_idx], &samples[offset * 2],
+               (size_t)frames_to_copy * 2 * sizeof(*sample_buffer));
+
+        offset += frames_to_copy;
+        next_idx += frames_to_copy * 2;
+        if (next_idx == buffer_size) {
+            next_idx = 0;
+        }
+    }
+
+    in_idx = next_idx == 0 ? buffer_size - 1 : next_idx - 1;
     pthread_mutex_unlock(&buffer_mutex);
 }
 
