@@ -1,6 +1,10 @@
 #include <limits.h>
 #include <stddef.h>
 
+#if defined(__aarch64__)
+#include <arm_neon.h>
+#endif
+
 #include "fir0cpp.h"
 #include "fir1cpp.h"
 
@@ -48,7 +52,7 @@ static const double filter_h_0[FILTER_SIZE_0] = {
 -0.004663069785540775,
 -0.014322527489454484,
 -0.019006613084036034,
-0.000000000000000006,
+0.0,
 0.055985177238900299,
 0.139836495876145855,
 0.217523072846168564,
@@ -56,18 +60,14 @@ static const double filter_h_0[FILTER_SIZE_0] = {
 0.217523072846168564,
 0.139836495876145855,
 0.055985177238900299,
-0.000000000000000006,
+0.0,
 -0.019006613084036034,
 -0.014322527489454484,
 -0.004663069785540775
 };
 
-struct buffer_item_0 {
-    short sample_i;
-    short sample_q;
-};
-
-static struct buffer_item_0 history_0[FILTER_SIZE_0];
+static double history_i_0[FILTER_SIZE_0 * 2];
+static double history_q_0[FILTER_SIZE_0 * 2];
 static unsigned int history_index_0;
 static unsigned int decimation_phase_0;
 
@@ -84,12 +84,67 @@ static short clamp_sample(double sample)
 
 void init_fir_filter0(void)
 {
-    for (unsigned int i = 0; i < FILTER_SIZE_0; i++) {
-        history_0[i].sample_i = 0;
-        history_0[i].sample_q = 0;
+    for (unsigned int i = 0; i < FILTER_SIZE_0 * 2; i++) {
+        history_i_0[i] = 0.0;
+        history_q_0[i] = 0.0;
     }
     history_index_0 = 0;
     decimation_phase_0 = 0;
+}
+
+static void filter_current_sample(double *filtered_i, double *filtered_q)
+{
+    const double *window_i = &history_i_0[history_index_0];
+    const double *window_q = &history_q_0[history_index_0];
+
+#if defined(__aarch64__)
+    float64x2_t accumulator_i = vdupq_n_f64(0.0);
+    float64x2_t accumulator_q = vdupq_n_f64(0.0);
+    float64x2_t left_i = vld1q_f64(&window_i[0]);
+    float64x2_t left_q = vld1q_f64(&window_q[0]);
+    float64x2_t right_i = vld1q_f64(&window_i[13]);
+    float64x2_t right_q = vld1q_f64(&window_q[13]);
+    float64x2_t mirrored_i = vextq_f64(right_i, right_i, 1);
+    float64x2_t mirrored_q = vextq_f64(right_q, right_q, 1);
+    float64x2_t coefficients = vld1q_f64(&filter_h_0[0]);
+
+    accumulator_i = vfmaq_f64(accumulator_i,
+                              vaddq_f64(left_i, mirrored_i), coefficients);
+    accumulator_q = vfmaq_f64(accumulator_q,
+                              vaddq_f64(left_q, mirrored_q), coefficients);
+
+    left_i = vld1q_f64(&window_i[4]);
+    left_q = vld1q_f64(&window_q[4]);
+    right_i = vld1q_f64(&window_i[9]);
+    right_q = vld1q_f64(&window_q[9]);
+    mirrored_i = vextq_f64(right_i, right_i, 1);
+    mirrored_q = vextq_f64(right_q, right_q, 1);
+    coefficients = vld1q_f64(&filter_h_0[4]);
+
+    accumulator_i = vfmaq_f64(accumulator_i,
+                              vaddq_f64(left_i, mirrored_i), coefficients);
+    accumulator_q = vfmaq_f64(accumulator_q,
+                              vaddq_f64(left_q, mirrored_q), coefficients);
+
+    *filtered_i = vaddvq_f64(accumulator_i);
+    *filtered_q = vaddvq_f64(accumulator_q);
+#else
+    *filtered_i = filter_h_0[0] * (window_i[0] + window_i[14]) +
+                  filter_h_0[1] * (window_i[1] + window_i[13]) +
+                  filter_h_0[2] * (window_i[2] + window_i[12]) +
+                  filter_h_0[4] * (window_i[4] + window_i[10]) +
+                  filter_h_0[5] * (window_i[5] + window_i[9]);
+    *filtered_q = filter_h_0[0] * (window_q[0] + window_q[14]) +
+                  filter_h_0[1] * (window_q[1] + window_q[13]) +
+                  filter_h_0[2] * (window_q[2] + window_q[12]) +
+                  filter_h_0[4] * (window_q[4] + window_q[10]) +
+                  filter_h_0[5] * (window_q[5] + window_q[9]);
+#endif
+
+    *filtered_i += filter_h_0[6] * (window_i[6] + window_i[8]) +
+                   filter_h_0[7] * window_i[7];
+    *filtered_q += filter_h_0[6] * (window_q[6] + window_q[8]) +
+                   filter_h_0[7] * window_q[7];
 }
 
 void sample_in_0(const short *interleaved_samples, unsigned int frame_count)
@@ -104,9 +159,13 @@ void sample_in_0(const short *interleaved_samples, unsigned int frame_count)
     for (unsigned int frame = 0; frame < frame_count; frame++) {
         double filtered_i = 0.0;
         double filtered_q = 0.0;
+        double sample_i = interleaved_samples[frame * 2];
+        double sample_q = interleaved_samples[frame * 2 + 1];
 
-        history_0[history_index_0].sample_i = interleaved_samples[frame * 2];
-        history_0[history_index_0].sample_q = interleaved_samples[frame * 2 + 1];
+        history_i_0[history_index_0] = sample_i;
+        history_i_0[history_index_0 + FILTER_SIZE_0] = sample_i;
+        history_q_0[history_index_0] = sample_q;
+        history_q_0[history_index_0 + FILTER_SIZE_0] = sample_q;
         history_index_0++;
         if (history_index_0 == FILTER_SIZE_0) {
             history_index_0 = 0;
@@ -118,12 +177,7 @@ void sample_in_0(const short *interleaved_samples, unsigned int frame_count)
         }
         decimation_phase_0 = 0;
 
-        unsigned int history_index = history_index_0;
-        for (unsigned int tap = 0; tap < FILTER_SIZE_0; tap++) {
-            history_index = history_index == 0 ? FILTER_SIZE_0 - 1 : history_index - 1;
-            filtered_i += filter_h_0[tap] * history_0[history_index].sample_i;
-            filtered_q += filter_h_0[tap] * history_0[history_index].sample_q;
-        }
+        filter_current_sample(&filtered_i, &filtered_q);
 
         output_samples[output_frames * 2] = clamp_sample(filtered_i);
         output_samples[output_frames * 2 + 1] = clamp_sample(filtered_q);
