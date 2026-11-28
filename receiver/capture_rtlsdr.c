@@ -13,6 +13,7 @@
 #define IQ_SAMPLE_RATE IQ_PIPELINE_BASE_SAMPLE_RATE
 #define RTL_DECIMATION_FACTOR 4U
 #define RTL_INPUT_SAMPLE_RATE IQ_PIPELINE_HIGH_SAMPLE_RATE
+#define RTL_TUNER_IF_BANDWIDTH 350000U
 #define CONVERSION_BUFFER_SAMPLES 2048
 #define USB_STRING_SIZE 256
 #define RTL_TARGET_TUNER_GAIN 100
@@ -86,14 +87,15 @@ static int find_rtlsdr_blog_v4(uint32_t *device_index, int report_errors)
         }
 
         if (strcmp(manufacturer, "RTLSDRBlog") == 0 &&
-            strcmp(product, "Blog V4L") == 0) {
+            (strcmp(product, "Blog V4") == 0 ||
+             strcmp(product, "Blog V4L") == 0)) {
             *device_index = i;
             return 0;
         }
     }
 
     if (report_errors) {
-        fprintf(stderr, "No RTL-SDR Blog V4L device found\n");
+        fprintf(stderr, "No RTL-SDR Blog V4 or V4L device found\n");
     }
     return -1;
 }
@@ -194,10 +196,18 @@ int capture_rtlsdr(const CaptureOptions *capture_options)
         goto cleanup;
     }
 
+    if (rtlsdr_set_tuner_bandwidth(device, RTL_TUNER_IF_BANDWIDTH) != 0) {
+        fprintf(stderr, "Unable to set RTL-SDR tuner IF bandwidth to %u Hz\n",
+                RTL_TUNER_IF_BANDWIDTH);
+        goto cleanup;
+    }
+
     if (rtlsdr_set_center_freq(device, NAVTEX_CENTER_FREQUENCY) != 0) {
         fprintf(stderr, "Unable to tune RTL-SDR to %u Hz\n", NAVTEX_CENTER_FREQUENCY);
         goto cleanup;
     }
+    fprintf(stderr, "RTL-SDR tuner IF bandwidth set to %u Hz\n",
+            RTL_TUNER_IF_BANDWIDTH);
 
     fprintf(stderr, "RTL-SDR center frequency: %u Hz\n",
             rtlsdr_get_center_freq(device));
