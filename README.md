@@ -48,8 +48,6 @@ Reboot the pi!!
 first install the necessary dependencies: 
 
 ```sh
-sudo apt-get install libgnutls28-dev libmicrohttpd12t64 libmicrohttpd-dev libusb-1.0-0-dev libcjson-dev libsqlite3-dev
-OR
 sudo apt-get install libusb-1.0-0-dev
 sudo apt-get install  libmicrohttpd12t64 libcjson-dev 
 ```
@@ -78,7 +76,7 @@ On an arm64 Debian or Raspberry Pi OS build environment, install the Debian buil
 
 ```sh
 sudo apt install build-essential debhelper dh-autoreconf autoconf automake \
-  autotools-dev libcjson-dev libgnutls28-dev libmicrohttpd-dev \
+  autotools-dev libcjson-dev libgnutls28-dev libmicrohttpd-dev libmicrohttpd12t64\
   libsqlite3-dev sqlite3
 ```
 
