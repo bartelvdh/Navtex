@@ -19,11 +19,16 @@ The receiver and web server use an SQLite database to communicate.
 # Building and installing the rtl-sdr library for RTL-SDR Blog V4 (and V4L)
 
 This is needed for all of the build or installation options found below
+These instructions are based on https://www.rtl-sdr.com/v4l/
 
 ```sh
-sudo apt update 
-sudo apt install libusb-1.0-0-dev git cmake build-essential 
-pkg-config build-essential 
+sudo apt purge ^librtlsdr
+sudo rm -rvf /usr/lib/librtlsdr* /usr/include/rtl-sdr* /usr/local/lib/librtlsdr* /usr/local/include/rtl-sdr* /usr/local/include/rtl_* /usr/local/bin/rtl_*
+
+echo 'blacklist dvb_usb_rtl28xxu' | sudo tee --append /etc/modprobe.d/blacklist-dvb_usb_rtl28xxu.conf
+
+sudo apt update
+sudo apt install libusb-1.0-0-dev git cmake pkg-config build-essential 
 sudo apt install debhelper  
 git clone https://github.com/osmocom/rtl-sdr 
 cd rtl-sdr 
@@ -33,19 +38,48 @@ sudo dpkg -i librtlsdr0_*.deb
 sudo dpkg -i librtlsdr-dev_*.deb 
 sudo dpkg -i rtl-sdr_*.deb
 ```
+Reboot the pi!!
+
+
+
+
+# Installing from .deb package
+
+first install the necessary dependencies: 
+
+```sh
+sudo apt-get install libgnutls28-dev libmicrohttpd12t64 libmicrohttpd-dev libusb-1.0-0-dev libcjson-dev libsqlite3-dev
+OR
+sudo apt-get install libusb-1.0-0-dev
+sudo apt-get install  libmicrohttpd12t64 libcjson-dev 
+```
+
+This is the packages needed: 
+navtex_1.01_arm64.deb
+
+Install the resulting `navtex` `.deb` with `dpkg`, and reboot the raspberry pi:
+
+```sh
+sudo dpkg -i navtex*.deb
+sudo shutdown -r now
+```
+
+The package enables and starts both services; check them with `systemctl status navtexreceiver navtexwebserver`. 
+The web interface listens on port 8080.
+
 
 
 # Building a Debian package (arm64) for the navtex software
 The Debian package installs the programs as systemd services running under a dedicated `navtex` user. If the `plugdev` group exists, package setup adds `navtex` to it so the service can access RTL-SDR devices whose udev permissions use that group. On systems with different RTL-SDR udev permissions, grant the service user access to the device's configured group. The package stores the web interface in `/usr/share/navtex/www` and keeps the writable database in `/var/lib/navtex`.
 
-The SDRplay API version 3.15 or newer is loaded at runtime only when using an SDRplay device. It is not bundled with the package; install it from SDRplay if you use SDRplay hardware. RTL-SDR users do not need the SDRplay runtime library. Building from source still requires the SDRplay development headers.
+The SDRplay API version 3.15 or newer is loaded at runtime only when using an SDRplay device. It is not bundled with the package; install it from SDRplay if you use SDRplay hardware. RTL-SDR users do not need the SDRplay runtime library. Building from source always requires the SDRplay development headers.
 
 On an arm64 Debian or Raspberry Pi OS build environment, install the Debian build dependencies:
 
 ```sh
 sudo apt install build-essential debhelper dh-autoreconf autoconf automake \
   autotools-dev libcjson-dev libgnutls28-dev libmicrohttpd-dev \
-  librtlsdr-dev libsqlite3-dev sqlite3
+  libsqlite3-dev sqlite3
 ```
 
 Install the SDRplay development files from SDRplay to obtain the headers needed for building, then build the package with:
@@ -60,30 +94,9 @@ cd..
 ```
 
 
-# Installing from .deb package
-
-WHen installing from scratch, first install the necessary dependencies: 
-
-```sh
-apt-get install libgnutls28-dev libmicrohttpd12t64 libmicrohttpd-dev libusb-1.0-0-dev libcjson-dev libsqlite3-dev
-```
-
-
-Install the resulting `navtex` `.deb` with `dpkg`, and reboot the raspberry pi:
-
-```sh
-sudo dpkg -i navtex*.deb
-sudo shutdown -r now
-```
-
-The package enables and starts both services; check them with `systemctl status navtexreceiver navtexwebserver`. 
-The web interface listens on port 8080.
-
 
 # Classic build from source
 The build includes both capture backends, so building from source requires the SDRplay API 3.15 or newer development headers and the RTL-SDR development library. At runtime, install the SDRplay API only if using SDRplay. The RTL-SDR Blog V4 backend also needs a V4-capable `librtlsdr`.
-
-
 
 
 run following commands to install some prerequisites:
@@ -114,32 +127,6 @@ make
 sudo make install
 ```
 
-
-# Install based on pre-built packages
-If pre-built packages exist, or can be downloaded, the install using those packages is probably the easiest option. 
-
-These are the packages needed: 
-rtl-sdr_2.0.3_arm64.deb
-librtlsdr0_2.0.3_arm64.deb
-librtlsdr-dev_2.0.3_arm64.deb
-navtex_0.01-1_arm64.deb
-
-This is the installation procedure: 
-
-```sh
-sudo apt update
-sudo apt upgrade
-sudo apt install libusb-1.0-0-dev
-
-sudo dpkg -i librtlsdr0_*.deb 
-sudo dpkg -i librtlsdr-dev_*.deb 
-sudo dpkg -i rtl-sdr_*.deb
-
-apt-get install  libmicrohttpd12t64 libcjson-dev 
-
-sudo dpkg -i navtex*.deb
-sudo shutdown -r now
-```
 
 
 # Get time from GPS
