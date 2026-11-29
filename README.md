@@ -18,7 +18,7 @@ The receiver and web server use an SQLite database to communicate.
 
 # Building and installing the rtl-sdr library for RTL-SDR Blog V4 (and V4L)
 
-This is needed for all of the build or installation options found below
+This is needed for all of the build or installation options found below.
 These instructions are based on https://www.rtl-sdr.com/v4l/
 
 ```sh
@@ -43,7 +43,7 @@ Reboot the pi!!
 
 
 
-# Installing from .deb package
+# Installing navtex software from .deb package
 
 first install the necessary dependencies: 
 
@@ -52,8 +52,12 @@ sudo apt-get install libusb-1.0-0-dev
 sudo apt-get install  libmicrohttpd12t64 libcjson-dev 
 ```
 
-This is the packages needed: 
-navtex_1.01_arm64.deb
+This is the package needed: 
+navtex_1.01-1_arm64.deb
+
+```sh
+wget https://csme.be/dl/navtex_1.01-1_arm64.deb
+```
 
 Install the resulting `navtex` `.deb` with `dpkg`, and reboot the raspberry pi:
 
@@ -67,7 +71,29 @@ The web interface listens on port 8080.
 
 
 
+
+# Options for the navtexreceiver process
+
+By default, the receiver tries the RTL-SDR Blog V4 before SDRplay. Run `navtexreceiver -r` to force RTL-SDR or `navtexreceiver -s` to force SDRplay. The `-d` option enables the 15-minute I/Q WAV recording, and `-b` enables the bias tee for SDRplay or RTL-SDR devices. The antenna-port option `-p` is SDRplay-only; it automatically forces the SDRplay backend and cannot be combined with `-r`.
+
+In case you installed the software via a .deb package, you can permanently change the options passed to the navtexreceiver process by editing
+/usr/lib/systemd/system/navtexreceiver.service
+
+find the line 
+
+```sh
+ExecStart=/usr/bin/navtexreceiver
+```
+
+e.g. to always enable the bias T voltage, change it into
+
+```sh
+ExecStart=/usr/bin/navtexreceiver -b 
+```
+
+
 # Building a Debian package (arm64) for the navtex software
+Downloading and installing the pre-built Debian package is the easiest install option. Only in case you want to actually build the executable files yourself you can follow the procedure below. 
 The Debian package installs the programs as systemd services running under a dedicated `navtex` user. If the `plugdev` group exists, package setup adds `navtex` to it so the service can access RTL-SDR devices whose udev permissions use that group. On systems with different RTL-SDR udev permissions, grant the service user access to the device's configured group. The package stores the web interface in `/usr/share/navtex/www` and keeps the writable database in `/var/lib/navtex`.
 
 The SDRplay API version 3.15 or newer is loaded at runtime only when using an SDRplay device. It is not bundled with the package; install it from SDRplay if you use SDRplay hardware. RTL-SDR users do not need the SDRplay runtime library. Building from source always requires the SDRplay development headers.
@@ -214,24 +240,4 @@ Disable automatic startup of the access point:
 ```sh
 sudo nmcli connection modify navtex-ap \
     connection.autoconnect no
-```
-
-
-# options for the navtexreceiver process
-
-By default, the receiver tries the RTL-SDR Blog V4 before SDRplay. Run `navtexreceiver -r` to force RTL-SDR or `navtexreceiver -s` to force SDRplay. The `-d` option enables the 15-minute I/Q WAV recording, and `-b` enables the bias tee for SDRplay or RTL-SDR devices. The antenna-port option `-p` is SDRplay-only; it automatically forces the SDRplay backend and cannot be combined with `-r`.
-
-In case you installed the software via a .deb package, you can permanently change the options passed to the navtexreceiver process by editing
-/usr/lib/systemd/system/navtexreceiver.service
-
-find the line 
-
-```sh
-ExecStart=/usr/bin/navtexreceiver
-```
-
-e.g. to always enable the bias T voltage, change it into
-
-```sh
-ExecStart=/usr/bin/navtexreceiver -b 
 ```
