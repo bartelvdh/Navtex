@@ -1,5 +1,5 @@
-navtex (0.01-1) unstable; urgency=medium
+navtex (1.01-1) rtl-sdr support; urgency=medium
 
   * Add an arm64 Debian package with systemd services.
 
- -- Bartel Van Der Haegen <bartel@vdhaes.be>  Wed, 11 Nov 2026 12:00:00 +0100
+ -- Bartel Van Der Haegen <bartel@vdhaes.be>  Sun, 29 Nov 2026 12:00:00 +0100
