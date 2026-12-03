@@ -61,6 +61,17 @@
 #include "../receiver/message_store.h"
 #include "gps.h"
 #include "nrx.h"
+#include "update.h"
+
+#ifndef UPDATE_CONF
+#define UPDATE_CONF "/usr/local/share/navtex/actualizar.conf"
+#endif
+#define UPDATE_DIR "/opt/Navtex"
+
+/* Where Wefax listens on this machine (NAVTEX_WEFAX_PORT, 8081 if not told): the page asks it for
+   the short wave prediction of 4209.5 kHz, and the content policy lets it reach that port only */
+static int wefax_port = 8081;
+static char content_policy[120] = "default-src 'self'; connect-src 'self' http://*:8081; frame-ancestors 'none'";
 
 #define MAX_URL_LEN 255
 
@@ -345,6 +356,39 @@ http_ahc (void *cls,
       free (ex);
       return ret;
   }
+  if (strcmp (url, "/api/wefax") == 0)
+  {
+      /* the port of Wefax on this machine, for the page */
+      char w[40];
+      snprintf (w, sizeof (w), "{\"port\":%d}", wefax_port);
+      return send_text (connection, MHD_HTTP_OK, w, "application/json", 0);
+  }
+  if (strcmp (url, "/api/update") == 0)
+  {
+      /* is there a newer version, and how an update is going: what the helper (root, started by systemd) last told */
+      char *u = update_state_json (UPDATE_DIR, UPDATE_CONF);
+      if (u == NULL)
+        return send_text (connection, MHD_HTTP_INTERNAL_SERVER_ERROR, ERROR_JSON, "application/json", 0);
+      ret = send_text (connection, MHD_HTTP_OK, u, "application/json", 0);
+      free (u);
+      return ret;
+  }
+  if (strncmp (url, "/api/update/", 12) == 0)
+  {
+      /* POST: asks the helper to look for a newer version (check) or to install it (install) */
+      int r;
+
+      if (0 != strcmp (method, MHD_HTTP_METHOD_POST) || !is_own_request (connection))
+        return send_text (connection, MHD_HTTP_FORBIDDEN, BAD_REQUEST_PAGE, "text/html; charset=UTF-8", 0);
+      r = update_request (UPDATE_DIR, UPDATE_CONF, url + 12);
+      if (r == -2)
+        return send_text (connection, MHD_HTTP_NOT_FOUND, "{\"error\":\"not found\"}", "application/json", 0);
+      if (r == -1)
+        return send_text (connection, MHD_HTTP_CONFLICT, "{\"error\":\"no update helper on this machine: run tools/instalar-servicios.sh\"}", "application/json", 0);
+      if (r != 0)
+        return send_text (connection, MHD_HTTP_INTERNAL_SERVER_ERROR, ERROR_JSON, "application/json", 0);
+      return send_text (connection, MHD_HTTP_OK, "{}", "application/json", 0);
+  }
   if (strcmp (url, "/api/nrx") == 0)
   {
       char *n = nrx_json ();
@@ -472,8 +516,8 @@ http_ahc (void *cls,
   MHD_add_response_header (response, "Content-Type", content_type_of (path));
   MHD_add_response_header (response, "X-Content-Type-Options", "nosniff");
   /* The GUI only uses its own files: nothing received by radio can load or run anything else */
-  /* the page may also ask Wefax (port 8081 of the same machine) for the short wave prediction of 4209.5 kHz */
-  MHD_add_response_header (response, "Content-Security-Policy", "default-src 'self'; connect-src 'self' http://*:8081; frame-ancestors 'none'");
+  /* the page may also ask Wefax (its port on the same machine) for the short wave prediction of 4209.5 kHz */
+  MHD_add_response_header (response, "Content-Security-Policy", content_policy);
   MHD_add_response_header (response, "Cache-Control", "no-cache");
   ret = MHD_queue_response (connection, MHD_HTTP_OK, response);
   MHD_destroy_response (response);
@@ -542,6 +586,18 @@ main (int argc, char *const *argv)
   /* Position from gpsd: NAVTEX_GPSD=host:port, or empty to do without */
   {
     const char *gpsd = getenv ("NAVTEX_GPSD");
+    const char *wp = getenv ("NAVTEX_WEFAX_PORT");
+    if (wp != NULL && wp[0] != '\0')
+      {
+        char *end = NULL;
+        long v = strtol (wp, &end, 10);
+        if (end != NULL && *end == '\0' && v >= 1 && v <= 65535 && v != port_nr)
+          wefax_port = (int) v;
+        else
+          printf ("NAVTEX_WEFAX_PORT=%s is not a port Wefax can be on (it is not a port, or it is the one of this server): %d stays\n", wp, wefax_port);
+      }
+    snprintf (content_policy, sizeof (content_policy), "default-src 'self'; connect-src 'self' http://*:%d; frame-ancestors 'none'", wefax_port);
+    printf ("Wefax, if it is on this machine, is asked on port %d\n", wefax_port);
     if (gpsd == NULL) gpsd = "127.0.0.1:2947";
     gps_start (gpsd);
     nrx_start ();

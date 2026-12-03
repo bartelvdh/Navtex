@@ -16,7 +16,9 @@
 #      usa cada uno y en qué banda se elige en la web, pestaña Receptores;
 #   4. si hay otros servicios que usan el receptor SDRplay (SDRconnect, SDR++
 #      en modo servidor), el receptor 1 queda incompatible con ellos: arrancar
-#      uno para el otro. En ese caso el receptor 1 no arranca solo.
+#      uno para el otro. En ese caso el receptor 1 no arranca solo;
+#   5. instala el ayudante de actualización: el botón «Actualizar» de la página
+#      (Acerca de) descarga, compila e instala la versión nueva desde esta carpeta.
 set -eu
 
 USUARIO="${SUDO_USER:-}"
@@ -25,7 +27,7 @@ while [ $# -gt 0 ]; do
   case "$1" in
     --usuario) shift; USUARIO="${1:?falta el nombre del usuario}" ;;
     --quitar) QUITAR=1 ;;
-    -h|--help|--ayuda) sed -n '5,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help|--ayuda) sed -n '5,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "Opción desconocida: $1 (pruebe --ayuda)" >&2; exit 2 ;;
   esac
   shift
@@ -40,6 +42,9 @@ if [ "$QUITAR" = 1 ]; then
   systemctl disable --now navtex-receiver.service navtex-receiver@1.service navtex-receiver@2.service navtex-web.service 2>/dev/null || true
   rm -f "$UNIDADES/navtex-receiver.service" "$UNIDADES/navtex-receiver@.service" "$UNIDADES/navtex-web.service"
   rm -rf "$UNIDADES/navtex-receiver.service.d" "$UNIDADES/navtex-receiver@1.service.d"
+  systemctl disable --now navtex-update.path 2>/dev/null || true
+  rm -f "$UNIDADES/navtex-update.path" "$UNIDADES/navtex-update.service" /opt/Navtex/actualizar.pedido /opt/Navtex/actualizacion.json /opt/Navtex/actualizacion.log
+  rm -rf /usr/local/share/navtex
   systemctl daemon-reload
   echo "Servicios retirados. Se conservan /opt/Navtex, /etc/default/navtex y los programas."
   exit 0
@@ -89,7 +94,26 @@ if [ -n "$OTROS" ]; then
   mkdir -p "$UNIDADES/navtex-receiver@1.service.d"
   printf '# Comparten el receptor SDRplay: arrancar uno para el otro\n[Unit]\nConflicts=%s\n' "$OTROS" > "$UNIDADES/navtex-receiver@1.service.d/10-receptor-compartido.conf"
 fi
+# Actualizar desde la página: la interfaz deja una petición y systemd arranca el ayudante como root.
+# Aquí se anota de qué carpeta y de qué origen de git se actualiza; el ayudante no admite otros.
+mkdir -p /usr/local/share/navtex
+install -m 644 "$DIR/tools/actualizar.sh" /usr/local/share/navtex/actualizar.sh
+install -m 644 "$DIR/systemd/navtex-update.path" "$UNIDADES/navtex-update.path"
+install -m 644 "$DIR/systemd/navtex-update.service" "$UNIDADES/navtex-update.service"
+ACTUALIZA=no
+if [ -d "$DIR/.git" ] && command -v git >/dev/null 2>&1; then
+  DUENO="$(stat -c %U "$DIR")"
+  ORIGEN="$(if [ "$DUENO" = root ]; then git -C "$DIR" remote get-url origin; else runuser -u "$DUENO" -- git -C "$DIR" remote get-url origin; fi 2>/dev/null || true)"
+  if [ -n "$ORIGEN" ]; then
+    printf 'REPO=%s\nUSUARIO=%s\nORIGEN=%s\n' "$DIR" "$USUARIO" "$ORIGEN" > /usr/local/share/navtex/actualizar.conf
+    chmod 644 /usr/local/share/navtex/actualizar.conf
+    (if [ "$DUENO" = root ]; then git -C "$DIR" rev-parse --short=7 HEAD; else runuser -u "$DUENO" -- git -C "$DIR" rev-parse --short=7 HEAD; fi) > /usr/local/share/navtex/instalado 2>/dev/null || rm -f /usr/local/share/navtex/instalado
+    ACTUALIZA=si
+  fi
+fi
+[ "$ACTUALIZA" = si ] || rm -f /usr/local/share/navtex/actualizar.conf
 systemctl daemon-reload
+if [ "$ACTUALIZA" = si ]; then systemctl enable --now navtex-update.path; else systemctl disable --now navtex-update.path 2>/dev/null || true; fi
 
 # restart, y no solo arrancar: si ya estaba en marcha seguiría con el programa anterior
 systemctl enable navtex-web.service
@@ -109,6 +133,12 @@ else
   systemctl restart navtex-receiver@1.service
 fi
 echo "El receptor 2 está en marcha y espera a que lo encienda en la web (pestaña Receptores)."
+if [ "$ACTUALIZA" = si ]; then
+  echo "Actualización desde la página (Acerca de): sí, desde $DIR"
+  case "$DIR/" in /opt/Navtex/*) echo "  Aviso: el código está dentro de /opt/Navtex, la carpeta de datos: el botón no actualizará. Clónelo en otra carpeta (por ejemplo /opt/navtex-src) y ejecute esto desde ella." ;; esac
+else
+  echo "Actualización desde la página: no (esta carpeta no es un clon de git)"
+fi
 
 paso "Estado"
 sleep 3

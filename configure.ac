@@ -1,4 +1,4 @@
-AC_INIT([navtex], [1.8.0])
+AC_INIT([navtex], [1.9.0])
 AM_INIT_AUTOMAKE([foreign])
 AC_PROG_CXX
 AC_PROG_CC

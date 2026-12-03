@@ -1,0 +1,13 @@
+# Navtex: looks for a newer version or installs it, as asked from the web interface
+# (EA7JRS/Navtex). Runs as root because it installs the programs and restarts the services;
+# the code is fetched and compiled as the owner of its folder. Installed by
+# tools/instalar-servicios.sh; started by navtex-update.path.
+[Unit]
+Description=NAVTEX receiver: update from git
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/bin/sh /usr/local/share/navtex/actualizar.sh
+TimeoutStartSec=1800

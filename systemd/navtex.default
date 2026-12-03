@@ -12,3 +12,8 @@ WEB_ADDRESS=0.0.0.0
 
 # Posición propia: gpsd del que se toma (equipo:puerto). Vacío, sin GPS.
 NAVTEX_GPSD=127.0.0.1:2947
+
+# Wefax, si está en este mismo equipo: el puerto de su interfaz web (de serie, 8081).
+# La página de Navtex le pide la predicción de onda corta para 4209,5 kHz.
+# Cámbielo si puso Wefax en otro puerto (por ejemplo, con Navtex en el 8081 y Wefax en el 8082).
+NAVTEX_WEFAX_PORT=8081

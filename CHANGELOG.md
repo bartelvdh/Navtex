@@ -2,6 +2,14 @@
 
 Fork EA7JRS/Navtex del receptor NAVTEX de bartelvdh. Las entradas dicen también qué se probó y qué no. Lo descrito en una fase puede haber cambiado en las posteriores (por ejemplo, los servicios y sus ajustes): el estado actual es el del [README](README.md).
 
+## [1.9.0] - 2026-12-03
+
+- **Actualizar desde la página.** Tarjeta *Actualización* en Acerca de: busca una versión nueva en GitHub y la descarga, compila e instala, y reinicia los servicios. La interfaz web solo deja la petición; el trabajo lo hace un ayudante que systemd arranca como root (`navtex-update.path` / `.service`, `tools/actualizar.sh`), montado por `tools/instalar-servicios.sh`. Solo actualiza de la carpeta y del origen de git anotados al montar los servicios, no pisa cambios propios y se niega si el código está dentro de `/opt/Navtex`. `GET /api/update`, `POST /api/update/check` e `/install`.
+- **Botón de pantalla completa** en la cabecera (no sale en los navegadores que no la tienen).
+- **Puerto de Wefax configurable** (`NAVTEX_WEFAX_PORT` en `/etc/default/navtex`): estaba fijo en 8081, así que con Navtex en otro puerto y Wefax en el 8082 la predicción de onda corta no salía. `GET /api/wefax`.
+- «Acerca de» nombra también el KiwiSDR.
+- **Probado:** `make check`, 139 comprobaciones; el ayudante con repositorios de pega y una actualización entera desde el navegador, sin instalar. **Sin probar en un equipo con systemd.**
+
 ## [1.8.0] - 2026-11-22
 
 - **KiwiSDR como receptor.** Tercer tipo de equipo para cada receptor: un KiwiSDR de la red (pestaña Receptores, o `-K equipo[:puerto]` y `-W contraseña`). En 518 y 490 kHz le toma dos canales a la vez (da 12 kHz por canal) y los suma donde el demodulador los espera; en 4209,5 kHz, uno. Ajustes `rxN.kiwi_host`, `rxN.kiwi_port`, `rxN.kiwi_pass`. **Probado** contra un KiwiSDR de pega que emite una grabación real de NAVTEX: el mensaje se descodifica y se guarda. **Sin probar con un KiwiSDR de verdad.**

@@ -194,14 +194,15 @@
     });
     return mejor;
   }
-  // Onda corta (4209,5 kHz): predicción de VOACAP, que da Wefax si está en este mismo equipo (puerto 8081).
+  // Onda corta (4209,5 kHz): predicción de VOACAP, que da Wefax si está en este mismo equipo (su puerto lo dice el servidor: 8081 de serie).
   // Si no está, o no tiene VOACAP, no se enseña nada. En 518 y 490 kHz no vale: VOACAP empieza en 2 MHz.
-  var voacap = {}, voacapPedido = {};
+  var voacap = {}, voacapPedido = {}, puertoWefax = 8081;
+  pedir('/api/wefax').then(function (w) { if (w && w.port > 0) puertoWefax = w.port; }).catch(function () { /* servidor anterior: 8081 */ });
   function pedirVoacap(e) {
     var clave = e.nombre + e.letra, p = posicion();
     if (e.khz !== 4209 || e.lat === null || !p || voacapPedido[clave] > Date.now() - 3600000) return;
     voacapPedido[clave] = Date.now();
-    fetch('http://' + location.hostname + ':8081/api/voacap?lat=' + e.lat + '&lon=' + e.lon + '&khz=4209.5&kw=5', { cache: 'no-store' })
+    fetch('http://' + location.hostname + ':' + puertoWefax + '/api/voacap?lat=' + e.lat + '&lon=' + e.lon + '&khz=4209.5&kw=5', { cache: 'no-store' })
       .then(function (r) { return r.json(); })
       .then(function (j) { if (j && j.ok && j.rel && j.rel[0]) { voacap[clave] = j; pintarAjustes(); } })
       .catch(function () { /* sin Wefax: nada */ });
@@ -961,6 +962,101 @@
     b.setAttribute('aria-label', b.title);
     b.setAttribute('lang', otro);
     b.addEventListener('click', function () { I18N.poner(otro); });
+  })();
+
+  // Pantalla completa: útil en una pantalla táctil o en un equipo dedicado. Donde el navegador no la tiene (iPhone), el botón no sale.
+  (function () {
+    var b = $('pantalla-boton'), d = document, raiz = d.documentElement;
+    var entrar = raiz.requestFullscreen || raiz.webkitRequestFullscreen, salir = d.exitFullscreen || d.webkitExitFullscreen;
+    var ENTRAR = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M1.5 1a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0v-4A1.5 1.5 0 0 1 1.5 0h4a.5.5 0 0 1 0 1zM10 .5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 16 1.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5M.5 10a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 0 14.5v-4a.5.5 0 0 1 .5-.5m15 0a.5.5 0 0 1 .5.5v4a1.5 1.5 0 0 1-1.5 1.5h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5"/></svg>';
+    var SALIR = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 0a.5.5 0 0 1 .5.5v4A1.5 1.5 0 0 1 4.5 6h-4a.5.5 0 0 1 0-1h4a.5.5 0 0 0 .5-.5v-4a.5.5 0 0 1 .5-.5m5 0a.5.5 0 0 1 .5.5v4a.5.5 0 0 0 .5.5h4a.5.5 0 0 1 0 1h-4A1.5 1.5 0 0 1 10 4.5v-4a.5.5 0 0 1 .5-.5M0 10.5a.5.5 0 0 1 .5-.5h4A1.5 1.5 0 0 1 6 11.5v4a.5.5 0 0 1-1 0v-4a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 1-.5-.5m10 1a1.5 1.5 0 0 1 1.5-1.5h4a.5.5 0 0 1 0 1h-4a.5.5 0 0 0-.5.5v4a.5.5 0 0 1-1 0z"/></svg>';
+    function en() { return !!(d.fullscreenElement || d.webkitFullscreenElement); }
+    function pintar() {
+      b.innerHTML = en() ? SALIR : ENTRAR;
+      b.title = en() ? tr('Salir de pantalla completa') : tr('Pantalla completa');
+      b.setAttribute('aria-label', b.title);
+      b.setAttribute('aria-pressed', en() ? 'true' : 'false');
+    }
+    if (!entrar || !salir || d.fullscreenEnabled === false) return;
+    b.hidden = false;
+    pintar();
+    b.addEventListener('click', function () {
+      var r;
+      try { r = en() ? salir.call(d) : entrar.call(raiz); } catch (e) { /* el navegador no lo permite ahora */ }
+      if (r && r.catch) r.catch(function () {});
+    });
+    d.addEventListener('fullscreenchange', pintar);
+    d.addEventListener('webkitfullscreenchange', pintar);
+  })();
+
+  // Actualizar desde la página (Acerca de). La página solo pide y enseña: el trabajo lo hace un ayudante del sistema.
+  (function () {
+    var caja = $('actualizar'), reloj = null, eraActiva = false, pedido = 0, ultimo = null;
+    var PASOS = { descargando: tr('descargando el código'), compilando: tr('compilando (puede tardar unos minutos)'), instalando: tr('instalando y reiniciando los servicios') };
+    function linea(clase, texto) { var p = crear('p', clase, texto); caja.appendChild(p); return p; }
+    function boton(texto, alPulsar) { var b = crear('button', 'boton', texto); b.type = 'button'; b.addEventListener('click', alPulsar); return b; }
+    function solicitar(que) {
+      pedido = Date.now();
+      enviar('/api/update/' + que).then(function () { mirar(); }).catch(function (e) { pedido = 0; pintar(ultimo, tr('No se pudo pedir: ') + e.message); });
+      pintar(ultimo);
+    }
+    function pintar(u, fallo) {
+      var activa, fila;
+      caja.textContent = '';
+      caja.appendChild(crear('h2', '', tr('Actualización')));
+      if (!u) { linea('nota', fallo || tr('Sin respuesta del servidor.')); return; }
+      // una petición recién hecha cuenta como en marcha hasta que el ayudante dice algo posterior
+      activa = u.state === 'checking' || u.state === 'updating' || u.pending || (pedido && (!u.when || u.when * 1000 < pedido - 2000) && Date.now() - pedido < 30000);
+      linea('', tr('Versión instalada: ') + ((estado && estado.version) || u.installed || '?') + (u.installed_commit ? ' (' + u.installed_commit + ')' : ''));
+      if (!u.helper) {
+        linea('nota', tr('En este equipo no está montada la actualización desde la página. Se monta al ejecutar, desde la carpeta del código (un clon de git): sudo sh tools/instalar-servicios.sh'));
+        return;
+      }
+      if (activa) {
+        linea('aviso', u.state === 'updating' ? tr('Actualizando: ') + (PASOS[u.step] || u.step || '…') : u.state === 'checking' || !u.pending ? tr('Mirando si hay una versión nueva…') : tr('Petición enviada…'));
+        if (u.state === 'updating') linea('nota', tr('No cierre la página. Al reiniciarse los servicios puede dejar de contestar unos segundos; se recarga sola al acabar.'));
+      } else if (u.state === 'available') {
+        linea('aviso', tr('Hay una versión nueva: ') + (u.available || '?') + (u.available_commit ? ' (' + u.available_commit + ')' : '') + (u.behind ? ' · ' + u.behind + (u.behind === 1 ? tr(' cambio') : tr(' cambios')) : ''));
+      } else if (u.state === 'uptodate') {
+        linea('', tr('Está al día.') + (u.when ? ' ' + tr('Comprobado el ') + new Date(u.when * 1000).toLocaleString() + '.' : ''));
+      } else if (u.state === 'ok') {
+        linea('', tr('Actualizado a la versión ') + (u.installed || '?') + '.');
+      } else if (u.state === 'error') {
+        linea('aviso', tr('No se pudo: ') + (u.message || u.step || ''));
+        linea('nota', tr('El detalle está en el archivo actualizacion.log de la carpeta de datos.'));
+      }
+      if (fallo) linea('aviso', fallo);
+      fila = crear('p', '');
+      if (!activa) {
+        fila.appendChild(boton(tr('Buscar actualización'), function () { solicitar('check'); }));
+        if (u.state === 'available' || u.state === 'error') {
+          fila.appendChild(document.createTextNode(' '));
+          fila.appendChild(boton(tr('Actualizar ahora'), function () {
+            if (window.confirm(tr('Se descargará, compilará e instalará la versión nueva, y se reiniciarán los servicios: lo que se esté recibiendo en este momento se pierde. ¿Seguir?'))) solicitar('install');
+          }));
+        }
+      }
+      caja.appendChild(fila);
+      linea('nota', tr('La versión nueva se toma del repositorio de GitHub del que se instaló. Necesita Internet. Esta página no tiene contraseña: cualquiera de la red puede pulsar este botón.'));
+    }
+    function mirar() {
+      return pedir('/api/update').then(function (u) {
+        var activa = u.state === 'checking' || u.state === 'updating' || u.pending;
+        // acabó una instalación que esta página vio en marcha: se recarga para traer la interfaz nueva
+        if (eraActiva && !activa && u.state === 'ok' && ultimo && ultimo.state === 'updating') { location.reload(); return; }
+        if (u.when && pedido && u.when * 1000 >= pedido - 2000 && !activa) pedido = 0;
+        eraActiva = activa; ultimo = u;
+        pintar(u);
+        programar(activa || pedido ? 3000 : 0);
+      }).catch(function () {
+        // durante el reinicio el servidor no contesta: se sigue preguntando
+        if (eraActiva || pedido) programar(3000); else pintar(ultimo, ultimo ? '' : tr('Sin respuesta del servidor.'));
+      });
+    }
+    function programar(ms) { if (reloj) clearTimeout(reloj); reloj = ms ? setTimeout(mirar, ms) : null; }
+    var pestana = document.querySelector('#pestana-acerca');
+    if (pestana) pestana.addEventListener('click', function () { if (!eraActiva && !pedido) mirar(); });
+    mirar();
   })();
 
   // Configuración: atajo de la cabecera a la pantalla de ajustes (Receptores)

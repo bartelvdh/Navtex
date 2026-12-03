@@ -43,7 +43,7 @@ Probado el 22-11-2026 en un Intel NUC con Debian 13:
 - la interfaz web desde otros equipos de la red;
 - el descodificador, con dos grabaciones reales de NAVTEX.
 
-Probado el mismo día fuera del NUC, con el programa real y esas grabaciones: las reglas del receptor, la exportación, la salida NMEA 0183 por UDP y TCP (sentencias `NRX`, `ALR`, `ACK`, `NRM` y las de gestión de alertas del puente `ALF`, `ALC`, `HBT`, `ACN` y `ARC`) y la alarma de búsqueda y salvamento, esta con un mensaje escrito para la prueba y nunca emitido. `make check` repite 124 comprobaciones.
+Probado el mismo día fuera del NUC, con el programa real y esas grabaciones: las reglas del receptor, la exportación, la salida NMEA 0183 por UDP y TCP (sentencias `NRX`, `ALR`, `ACK`, `NRM` y las de gestión de alertas del puente `ALF`, `ALC`, `HBT`, `ACN` y `ARC`) y la alarma de búsqueda y salvamento, esta con un mensaje escrito para la prueba y nunca emitido. `make check` repite 139 comprobaciones.
 
 Probado el 23-11-2026, versión 1.8.0: instalada y en marcha en ese NUC; el **KiwiSDR**, contra uno de pega que emite una grabación real de NAVTEX (el mensaje se descodifica y se guarda); y la salida a **Signal K**, viendo salir los «deltas» por UDP.
 
@@ -162,6 +162,19 @@ sudo make uninstall                              # quita los programas de /usr/l
 
 `/opt/Navtex` (mensajes y ajustes) y `/etc/default/navtex` no se borran: quítelos a mano si ya no los quiere.
 
+## Actualizar desde la página
+
+En **Acerca de** hay una tarjeta **Actualización**: *Buscar actualización* mira en GitHub si hay una versión nueva y *Actualizar ahora* la descarga, la compila, la instala y reinicia los servicios. La página se recarga sola al acabar. Es lo mismo que los pasos de [Actualizar](#actualizar), sin terminal.
+
+- **Cómo funciona.** La interfaz web no tiene privilegios y no actualiza nada: solo deja una petición en `/opt/Navtex/actualizar.pedido`. systemd (`navtex-update.path`) la ve y arranca como root el ayudante `/usr/local/share/navtex/actualizar.sh`, que hace el trabajo y lo va contando en `/opt/Navtex/actualizacion.json`; el detalle de la compilación queda en `/opt/Navtex/actualizacion.log`. El código se descarga y se compila con el dueño de la carpeta del código; solo la instalación va como root.
+- **Qué hace falta.** Que el código sea un clon de git y haber ejecutado desde su carpeta `sudo sh tools/instalar-servicios.sh` con esta versión o una posterior (la primera vez, a mano: es lo que monta el ayudante). Internet.
+- **De dónde actualiza.** Solo de la carpeta y del origen de git que había al montar los servicios, y de la rama en la que esté. Si en la carpeta hay cambios propios, no los pisa: lo dice y no actualiza.
+- **El código, fuera de la carpeta de datos.** Si el código está dentro de `/opt/Navtex`, el botón se niega: la interfaz web puede escribir ahí, y un código que ella pudiera tocar no debe compilarse e instalarse como root. Clónelo en otra carpeta (por ejemplo `/opt/navtex-src`) y ejecute desde ella `tools/instalar-servicios.sh`.
+- **Sin contraseña.** Como el resto de la página: cualquiera de la red puede pulsar el botón. Lo único que consigue es instalar la última versión publicada y reiniciar los servicios (lo que se esté recibiendo en ese momento se pierde).
+- **Si falla** (sin red, no compila), sigue en marcha la versión anterior y la tarjeta dice por qué.
+
+**Probado** con repositorios de pega (al día, versión nueva, cambios propios, origen cambiado, código dentro de la carpeta de datos, y una actualización entera desde el navegador, sin instalar). **Sin probar en un equipo con systemd**: las unidades `navtex-update.path` y `navtex-update.service` no se han ejecutado todavía.
+
 ## Servicios
 
 | Servicio | Qué hace |
@@ -169,8 +182,11 @@ sudo make uninstall                              # quita los programas de /usr/l
 | `navtex-web` | La interfaz web y la API, en el puerto 8080 |
 | `navtex-receiver@1` | Receptor 1 |
 | `navtex-receiver@2` | Receptor 2: siempre en marcha, pero no toca ningún equipo hasta que se enciende en la web |
+| `navtex-update.path`, `navtex-update.service` | La [actualización desde la página](#actualizar-desde-la-página): el segundo solo arranca cuando se pide, y es el único que va como `root` |
 
-Ninguno se ejecuta como `root`. El puerto, la dirección de escucha y el gpsd de la interfaz web están en `/etc/default/navtex`.
+La interfaz web y los receptores no se ejecutan como `root`. El puerto, la dirección de escucha, el gpsd y el puerto de Wefax están en `/etc/default/navtex`.
+
+**Otros puertos.** Si el 8080 lo ocupa otro programa (por ejemplo APRS LoRa+ Rotor), cambie `WEB_PORT` en `/etc/default/navtex`. Si además Wefax no está en el 8081, dígaselo a Navtex con `NAVTEX_WEFAX_PORT` (por ejemplo, Navtex en el 8081 y Wefax en el 8082: `WEB_PORT=8081` y `NAVTEX_WEFAX_PORT=8082`); si no, la predicción de onda corta para 4209,5 kHz no sale. En Wefax, la dirección de Navtex para compartir el receptor (pestaña Receptor) debe llevar el puerto nuevo. Después, `sudo systemctl restart navtex-web`.
 
 **Receptor compartido.** Un equipo solo lo puede usar un programa a la vez. Si en el sistema hay servicios `sdrconnect` o `sdrpp-server`, el instalador declara el receptor 1 incompatible con ellos: arrancar uno para el otro, y el receptor 1 no arranca solo.
 
@@ -252,7 +268,7 @@ Como servicio toma el puerto, la dirección y el gpsd de `/etc/default/navtex` (
 | `autoreconf -i && automake --add-missing; autoreconf` | Genera `configure` (tras clonar o actualizar) |
 | `./configure` | Comprueba las librerías y prepara la compilación |
 | `make` | Compila `navtexreceiver` y `navtexwebserver` |
-| `make check` | Pasa las pruebas (124 comprobaciones) |
+| `make check` | Pasa las pruebas (139 comprobaciones) |
 | `sudo make install` | Instala los programas y la interfaz; conserva la base de datos |
 | `sudo make uninstall` | Quita los programas |
 | `make clean` | Borra lo compilado |
@@ -276,12 +292,14 @@ Todas las llamadas están en [API](#api). La salida NMEA 0183 por TCP se puede m
 | `/usr/local/bin/navtexreceiver`, `/usr/local/bin/navtexwebserver` | Los dos programas |
 | `/opt/Navtex/Navtex.db` | Mensajes y ajustes (SQLite) |
 | `/opt/Navtex/build/` | La interfaz web |
-| `/etc/default/navtex` | Puerto, dirección de escucha y gpsd de la interfaz web |
+| `/etc/default/navtex` | Puerto, dirección de escucha y gpsd de la interfaz web, y puerto de Wefax |
+| `/usr/local/share/navtex/` | El ayudante de actualización y de qué carpeta actualiza |
+| `/opt/Navtex/actualizacion.json`, `actualizacion.log` | Cómo fue la última actualización desde la página |
 | `/etc/systemd/system/navtex-web.service`, `navtex-receiver@.service` | Los servicios |
 
 ## La interfaz web
 
-La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versión debajo y la raya de color. Tiene las tres pestañas (Mensajes, Estaciones y Receptores) y, a la derecha, el botón de aspecto, el de idioma y «Acerca de», con la versión, las normas que sigue y los créditos.
+La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versión debajo y la raya de color. Tiene las tres pestañas (Mensajes, Estaciones y Receptores) y, a la derecha, el botón de pantalla completa, el de configuración, el botón de aspecto, el de idioma y «Acerca de», con la versión, las normas que sigue y los créditos.
 
 **Idioma.** Español o inglés. De serie, el del navegador; el botón `EN` / `ES` lo cambia y se recuerda en ese navegador. Los mensajes se muestran siempre tal como se reciben.
 
@@ -422,6 +440,9 @@ Para que otro programa recoja los mensajes por la red. Todo en JSON y con las ho
 | `GET /api/export?format=txt` o `csv`, y `&freq=518`, `490` o `4209` | Todos los mensajes en un archivo |
 | `GET /api/nrx` | Estado de la salida NMEA 0183 |
 | `POST /api/alarm/ack` | Reconoce la alarma de búsqueda y salvamento |
+| `GET /api/update` | Si hay una versión nueva y cómo va una actualización |
+| `POST /api/update/check` o `/install` | Pide al ayudante que mire si hay versión nueva, o que la instale |
+| `GET /api/wefax` | El puerto de Wefax en este equipo (`NAVTEX_WEFAX_PORT`) |
 | `POST /api/messages/keep/<id>/1` o `/0` | Marca un mensaje para conservarlo siempre, o quita la marca |
 
 ```json

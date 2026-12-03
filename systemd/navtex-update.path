@@ -1,0 +1,11 @@
+# Navtex: starts the update helper when the web interface leaves a request (EA7JRS/Navtex).
+# Installed by tools/instalar-servicios.sh.
+[Unit]
+Description=NAVTEX receiver: update requested from the web interface
+
+[Path]
+PathExists=/opt/Navtex/actualizar.pedido
+Unit=navtex-update.service
+
+[Install]
+WantedBy=multi-user.target

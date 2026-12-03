@@ -10,6 +10,7 @@ User=@USUARIO@
 Environment=WEB_PORT=8080
 Environment=WEB_ADDRESS=0.0.0.0
 Environment=NAVTEX_GPSD=127.0.0.1:2947
+Environment=NAVTEX_WEFAX_PORT=8081
 EnvironmentFile=-/etc/default/navtex
 ExecStart=/usr/local/bin/navtexwebserver $WEB_PORT $WEB_ADDRESS
 Restart=on-failure

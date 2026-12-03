@@ -30,6 +30,7 @@
       <button type="button" class="pestana" data-vista="estaciones" id="pestana-estaciones">Estaciones</button>
       <button type="button" class="pestana" data-vista="receptores" id="pestana-receptores">Receptores</button>
       <div class="ajustes-vista">
+        <button type="button" class="boton-icono" id="pantalla-boton" aria-label="Pantalla completa" hidden></button>
         <button type="button" class="boton-icono" id="ajustes-boton" aria-label="Configuración"></button>
         <div class="tema-elegir">
           <button type="button" class="boton-icono" id="tema-boton" aria-haspopup="true" aria-expanded="false" aria-label="Aspecto"></button>
@@ -124,7 +125,7 @@
     <section id="vista-acerca" aria-label="Acerca de" hidden>
       <div class="tarjeta acerca">
         <h2>Navtex</h2>
-        <p>Receptor NAVTEX por software para SDRplay y RTL-SDR: escucha 518 y 490 kHz a la vez, o 4209,5 kHz en onda corta, en segundo plano, y guarda los mensajes para leerlos cuando haga falta.</p>
+        <p>Receptor NAVTEX por software para SDRplay, RTL-SDR y KiwiSDR: escucha 518 y 490 kHz a la vez, o 4209,5 kHz en onda corta, en segundo plano, y guarda los mensajes para leerlos cuando haga falta.</p>
         <p>Navtex <span id="version"></span> · © 2026 Manuel - EA7JRS</p>
         <p>Estaciones: Tabla 4 de la UIT, «Coast stations participating in the NAVTEX services» (2017), y Wikipedia, «List of Navtex stations» (CC BY-SA 4.0), para 4209,5 kHz. Las de las NAVAREA II y III, comprobadas con «Radioseñales» 2023 del Instituto Hidrográfico de la Marina.</p>
         <p>Basado en <a href="https://github.com/bartelvdh/Navtex" rel="noopener">Navtex</a>, de bartelvdh (MIT). Este programa es software libre, bajo licencia GPL-3.0 o posterior, y se ofrece sin ninguna garantía.</p>
@@ -133,6 +134,7 @@
         <p><a class="boton" href="https://paypal.me/ea7jrs" rel="noopener" id="donar">Donar con PayPal</a></p>
         <p class="nota">Los mensajes se muestran tal como se reciben. Un asterisco (<span class="mono">*</span>) marca un carácter que no se pudo recibir bien. Este programa es una ayuda y no sustituye a un receptor NAVTEX homologado donde este sea obligatorio.</p>
       </div>
+      <div class="tarjeta acerca" id="actualizar"></div>
     </section>
   </main>
 
