@@ -23,10 +23,12 @@ static char my_note[200] = "";
    /proc/<pid>/comm, at most 15 characters), which receivers, and the name to show */
 static const struct { const char *comm; const char *kinds; const char *name; } others[] = {
     { "SDRconnect",     "sdrplay",        "SDRconnect" },
-    { "sdrpp",          "sdrplay rtlsdr", "SDR++" },
-    { "gqrx",           "sdrplay rtlsdr", "gqrx" },
-    { "CubicSDR",       "sdrplay rtlsdr", "CubicSDR" },
-    { "SoapySDRServer", "sdrplay rtlsdr", "SoapySDR server" },
+    { "sdrpp",          "sdrplay rtlsdr hackrf", "SDR++" },
+    { "gqrx",           "sdrplay rtlsdr hackrf", "gqrx" },
+    { "CubicSDR",       "sdrplay rtlsdr hackrf", "CubicSDR" },
+    { "SoapySDRServer", "sdrplay rtlsdr hackrf", "SoapySDR server" },
+    { "hackrf_transfer", "hackrf",        "hackrf_transfer" },
+    { "hackrf_sweep",   "hackrf",         "hackrf_sweep" },
     { "rsp_tcp",        "sdrplay",        "rsp_tcp" },
     { "rtl_tcp",        "rtlsdr",         "rtl_tcp" },
     { "rtl_fm",         "rtlsdr",         "rtl_fm" },
