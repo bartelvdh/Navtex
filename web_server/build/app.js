@@ -234,8 +234,15 @@
     var origen = estado[p + 'source'] === 'rtlsdr' ? 'RTL-SDR' : estado[p + 'source'] === 'sdrplay' ? 'SDRplay' : estado[p + 'source'] === 'kiwi' ? 'KiwiSDR' : '';
     var banda = estado[p + 'band'] === 'hf' ? tr('4209,5 kHz') : tr('518 y 490 kHz');
     if (st === 'off') return { ok: null, texto: tr('Apagado'), detalle: tr('se enciende en Receptores') };
-    if (st === 'receiving' && fresco) return { ok: true, texto: tr('Recibiendo'), detalle: banda + (origen ? ' · ' + origen : '') };
     if (st === 'starting' || (st === 'receiving' && !fresco && isFinite(vivo) && ahora - vivo < 6 * 60000)) return { ok: null, texto: tr('Arrancando'), detalle: banda + (origen ? ' · ' + origen : '') };
+    // lo que dice el SDRplay de su ganancia, y si no admitió el paso de RF pedido
+    var gan = /^LNA (\d+) dB, IF (\d+) dB$/.exec(estado[p + 'rf_gain'] || '');
+    var neg = /^rf step (\d+) refused$/.exec(estado[p + 'notice'] || '');
+    var extra = (gan ? ' · ' + tr('reducción de RF ') + gan[1] + ' dB, ' + tr('de FI ') + gan[2] + ' dB' : '')
+      + (neg ? ' · ' + tr('el equipo no admite el paso de RF ') + neg[1] + tr(': usa el de serie') : '');
+    if (st === 'receiving' && fresco) return { ok: true, texto: tr('Recibiendo'), detalle: banda + (origen ? ' · ' + origen : '') + extra };
+    // quién puede tener el equipo, cuando no se pudo abrir
+    if (st === 'unavailable' && estado[p + 'busy_by']) return { ok: false, texto: tr('Sin equipo'), detalle: (origen || tr('equipo')) + tr(': puede tenerlo ') + estado[p + 'busy_by'] };
     if (st === 'unavailable') return { ok: false, texto: tr('Sin equipo'), detalle: (origen || tr('equipo')) + tr(' desconectado o en uso') };
     return { ok: false, texto: tr('Parado'), detalle: st === '' ? tr('el servicio no ha arrancado') : tr('el servicio está parado') };
   }
@@ -732,6 +739,14 @@
       } else if (equipo === 'sdrplay') {
         r2.appendChild(campo(tr('Toma de antena (RSPdx)'), selector('rx' + n + '-port', [['A', 'A'], ['B', 'B'], ['C', 'C']], v('port', 'A'),
           function (x) { ponerAjuste(p + 'port', x); })));
+        var pasos = [['d', tr('De serie (paso 0)')]];
+        for (var pl = 0; pl <= 27; pl++) pasos.push([String(pl), pl === 0 ? tr('0: toda la ganancia') : String(pl)]);
+        r2.appendChild(campo(tr('Ganancia de RF: paso de reducción'), selector('rx' + n + '-lna', pasos, v('lna', 'd'),
+          function (x) { ponerAjuste(p + 'lna', x); })));
+        var fi = [['agc', tr('Automática')]];
+        for (var gf = 20; gf <= 59; gf += 3) fi.push([String(gf), tr('Fija: −') + gf + ' dB']);
+        r2.appendChild(campo(tr('Ganancia de FI'), selector('rx' + n + '-ifgr', fi, v('ifgr', 'agc'),
+          function (x) { ponerAjuste(p + 'ifgr', x); })));
       } else {
         r2.appendChild(campo(tr('Número de serie (si hay varios)'), texto('rx' + n + '-serial', v('serial', ''), tr('cualquiera'),
           function (x) { ponerAjuste(p + 'serial', x.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32)).then(pintarReceptores); })));

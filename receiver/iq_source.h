@@ -38,6 +38,8 @@ struct iq_options {
     const char *kiwi_host;    /* -K  KiwiSDR: its name or address */
     int kiwi_port;            /*     and its port (8073) */
     const char *kiwi_password; /* -W  its password, when it has one */
+    int sdrplay_lna;          /* -G  SDRplay RF gain reduction step (LNA state): 0 = most gain, the default; -1 = the default */
+    int sdrplay_if_gr;        /* -R  SDRplay IF gain reduction in dB (20 to 59), fixed; 0 = automatic (AGC) */
     int rtl_rate_x1;          /* -r 1  ask the dongle for 252 kS/s, as before 1.10.0, instead of 4x and a filter */
 };
 extern struct iq_options iq_opt;
@@ -52,6 +54,11 @@ extern int (*iq_settings_changed)(void);
 extern char iq_status_prefix[8];
 /* Set by a source when its receiver is unplugged or fails */
 extern volatile sig_atomic_t device_lost;
+
+/* What the receiver says about its gain ("LNA 12 dB, IF 38 dB"), for the status; "" when unknown */
+extern char iq_gain_info[64];
+/* Something the user should know about the settings ("" when nothing) */
+extern char iq_notice[96];
 
 /* Ring buffer: sources push, consume_loop() feeds the demodulator */
 int  iq_ring_init(void);

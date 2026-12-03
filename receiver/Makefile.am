@@ -1,13 +1,14 @@
 bin_PROGRAMS = navtexreceiver
-navtexreceiver_SOURCES = capt_sched.c  message_store.c  decoder.C  fir1cpp.C  fir2cpp.C  fir3cpp.C  nav_b_sm.C  nav_sched.C capt_sched.h  decoder.h  fir1cpp.h  fir2cpp.h  fir3cpp.h  message_store.h  nav_b_sm.h  nav_sched.h wav.c wav.h iq_source.h rtl_source.c rtl_decim.c rtl_decim.h file_source.c kiwi_source.c kiwi_proto.c kiwi_proto.h
+navtexreceiver_SOURCES = capt_sched.c  message_store.c  decoder.C  fir1cpp.C  fir2cpp.C  fir3cpp.C  nav_b_sm.C  nav_sched.C capt_sched.h  decoder.h  fir1cpp.h  fir2cpp.h  fir3cpp.h  message_store.h  nav_b_sm.h  nav_sched.h wav.c wav.h iq_source.h rtl_source.c rtl_decim.c rtl_decim.h sdr_inuse.c sdr_inuse.h file_source.c kiwi_source.c kiwi_proto.c kiwi_proto.h
 AM_CFLAGS= -I/usr/local/lib  -I/usr/local/include
 navtexreceiver_LDADD =  -L/usr/local/lib $(RECEIVER_LIBS)  -lcjson -ldl -lm -lsqlite3
 navtexreceiver_LDFLAGS =  -pthread 
 #pkgdata_DATA = Navtex.db
 
 # make check: the decimator of the RTL-SDR source
-check_PROGRAMS = test_rtl_decim
-TESTS = test_rtl_decim
+check_PROGRAMS = test_rtl_decim test_inuse
+TESTS = test_rtl_decim test_inuse
+test_inuse_SOURCES = test_inuse.c sdr_inuse.c sdr_inuse.h
 test_rtl_decim_SOURCES = test_rtl_decim.c rtl_decim.c rtl_decim.h
 test_rtl_decim_LDADD = -lm
 

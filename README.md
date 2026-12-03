@@ -43,7 +43,7 @@ Probado el 22-11-2026 en un Intel NUC con Debian 13:
 - la interfaz web desde otros equipos de la red;
 - el descodificador, con dos grabaciones reales de NAVTEX.
 
-Probado el mismo día fuera del NUC, con el programa real y esas grabaciones: las reglas del receptor, la exportación, la salida NMEA 0183 por UDP y TCP (sentencias `NRX`, `ALR`, `ACK`, `NRM` y las de gestión de alertas del puente `ALF`, `ALC`, `HBT`, `ACN` y `ARC`) y la alarma de búsqueda y salvamento, esta con un mensaje escrito para la prueba y nunca emitido. `make check` repite 152 comprobaciones.
+Probado el mismo día fuera del NUC, con el programa real y esas grabaciones: las reglas del receptor, la exportación, la salida NMEA 0183 por UDP y TCP (sentencias `NRX`, `ALR`, `ACK`, `NRM` y las de gestión de alertas del puente `ALF`, `ALC`, `HBT`, `ACN` y `ARC`) y la alarma de búsqueda y salvamento, esta con un mensaje escrito para la prueba y nunca emitido. `make check` repite 165 comprobaciones.
 
 Probado el 23-11-2026, versión 1.8.0: instalada y en marcha en ese NUC; el **KiwiSDR**, contra uno de pega que emite una grabación real de NAVTEX (el mensaje se descodifica y se guarda); y la salida a **Signal K**, viendo salir los «deltas» por UDP.
 
@@ -229,6 +229,8 @@ Los servicios lo arrancan con `-n 1` y `-n 2`. A mano sirve para probar un equip
 | `-B mf` \| `hf` | Banda: 518 y 490 kHz a la vez (de serie), o solo 4209,5 kHz |
 | `-b` | Alimenta la antena por el coaxial (bias T) |
 | `-p A` \| `B` \| `C` | SDRplay: toma de antena (RSPdx, RSPdx-R2) |
+| `-G <paso>` | SDRplay: paso de reducción de la ganancia de RF; 0, toda la ganancia (de serie) |
+| `-R <dB>` | SDRplay: reducción fija de la ganancia de FI, de 20 a 59 dB (de serie, automática) |
 | `-i <n>` | RTL-SDR: número de equipo (de serie, 0) |
 | `-S <serie>` | RTL-SDR: elige el equipo por su número de serie |
 | `-D 0` \| `1` \| `2` | RTL-SDR: muestreo directo apagado, rama I o rama Q. Sin indicarlo, según el modelo |
@@ -271,7 +273,7 @@ Como servicio toma el puerto, la dirección y el gpsd de `/etc/default/navtex` (
 | `autoreconf -i && automake --add-missing; autoreconf` | Genera `configure` (tras clonar o actualizar) |
 | `./configure` | Comprueba las librerías y prepara la compilación |
 | `make` | Compila `navtexreceiver` y `navtexwebserver` |
-| `make check` | Pasa las pruebas (152 comprobaciones) |
+| `make check` | Pasa las pruebas (165 comprobaciones) |
 | `sudo make install` | Instala los programas y la interfaz; conserva la base de datos |
 | `sudo make uninstall` | Quita los programas |
 | `make clean` | Borra lo compilado |
@@ -355,6 +357,15 @@ Un receptor escucha una banda o la otra: 518 y 490 kHz van juntas porque están 
 ### SDRplay
 
 Vale con RSP1A, RSP1B, RSP2, RSPdx y RSPdx-R2. En el RSPdx y el RSPdx-R2 se elige la toma de antena (A, B o C); la alimentación por el coaxial solo existe en la toma B.
+
+**Ganancia** (desde la 1.11.0, pestaña Receptores). El SDRplay tiene dos etapas y las dos se pueden fijar:
+
+| Ajuste | Qué es | De serie |
+| :--- | :--- | :--- |
+| Ganancia de RF: paso de reducción | El atenuador de la entrada (LNA). El paso 0 es toda la ganancia y cada paso quita más. Cuántos pasos hay depende del modelo y de la banda | Paso 0, pensado para una antena de NAVTEX |
+| Ganancia de FI | Automática (el AGC del equipo) o una reducción fija de 20 a 59 dB | Automática |
+
+Suba el paso de RF si una emisora cercana o una antena activa saturan el receptor; bájelo con una antena corta. Mientras recibe, el estado enseña la reducción que el equipo dice estar aplicando en cada etapa, en dB. Si el equipo no admite el paso elegido, el receptor arranca con el de serie y lo dice. En la línea de órdenes, `-G <paso>` y `-R <dB>`. **Sin probar con un SDRplay**: en el PC solo se pudo comprobar que compila contra unas cabeceras de pega.
 
 ### RTL-SDR
 
@@ -602,7 +613,7 @@ La interfaz no tiene contraseña: está pensada para la red local o la de a bord
 
 | Síntoma | Causa probable | Qué hacer |
 | :--- | :--- | :--- |
-| Receptor «Sin equipo» | Desconectado, o en uso por otro programa | `lsusb`; pare el otro programa. El receptor lo reintenta cada 15 s |
+| Receptor «Sin equipo» | Desconectado, o en uso por otro programa | `lsusb`; pare el otro programa. El receptor lo reintenta cada 15 s. Desde la 1.11.0 el estado nombra al que puede tenerlo («SDRplay: puede tenerlo SDRconnect»): Wefax, SDRconnect, SDR++, gqrx, rtl_tcp y otros. Es una pista sacada de los programas en marcha, no una certeza |
 | El RTL-SDR no aparece en `lsusb` | Puerto o cable; con `error -71` en `dmesg`, mal contacto o falta de alimentación | Otro puerto, sin alargador, o un concentrador con alimentación propia |
 | «Recibiendo» pero sin mensajes | Aún no ha emitido ninguna estación en alcance, o la antena no tiene alimentación | Mire las próximas emisiones en «Estaciones»; revise la alimentación de la antena |
 | Sin sincronismo en ninguna frecuencia tras varias horas | Antena, toma equivocada o ruido | Compruebe la toma de antena elegida y aleje la antena de fuentes de ruido |

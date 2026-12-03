@@ -17,6 +17,7 @@
 #include "message_store.h"
 #include "wav.h"
 #include "iq_source.h"
+#include "sdr_inuse.h"
 
 void init_fir_filter1();
 void sample_in_1(double sample_I,double sample_Q);
@@ -48,7 +49,10 @@ void init_fir2_wrapper();
 
 short debug_mode;
 
-struct iq_options iq_opt = { 0, 'A', 0, NULL, -1, 0, -1, 0, NULL, 0, NULL, 8073, NULL };
+struct iq_options iq_opt = { 0, 'A', 0, NULL, -1, 0, -1, 0, NULL, 0, NULL, 8073, NULL, -1, 0, 0 };
+char iq_gain_info[64] = "";
+char iq_notice[96] = "";
+#define DEFAULT_LNA_STATE 0   /* LNAstate0 = 0 dB: for use with a Furuno NAVTEX antenna (bartelvdh) */
 
 long iq_centre_hz(void)
 {
@@ -275,6 +279,9 @@ void consume_loop(void)
                 last_heartbeat = last_sample_time;
                 status_now("receiver_alive");
                 status_text("state", "receiving");
+                status_text("rf_gain", iq_gain_info);
+                status_text("notice", iq_notice);
+                status_text("busy_by", "");
                 if (kiwi_has_position) { char kp[48]; snprintf(kp, sizeof(kp), "%.3f,%.3f", kiwi_lat, kiwi_lon); status_text("kiwi_position", kp); }
             }
         }
@@ -332,6 +339,8 @@ void EventCallback(sdrplay_api_EventT eventId, sdrplay_api_TunerSelectT tuner, s
                "sdrplay_api_GainChange", (tuner == sdrplay_api_Tuner_A)? "sdrplay_api_Tuner_A":
                "sdrplay_api_Tuner_B", params->gainParams.gRdB, params->gainParams.lnaGRdB,
                params->gainParams.currGain);
+        // what the receiver is really doing: reduction in the RF stage (LNA) and in the IF
+        snprintf(iq_gain_info, sizeof(iq_gain_info), "LNA %u dB, IF %u dB", (unsigned) params->gainParams.lnaGRdB, (unsigned) params->gainParams.gRdB);
         break;
 
     case sdrplay_api_PowerOverloadChange:
@@ -564,17 +573,20 @@ int sdrplay_source_run(void)
                 chParams->tunerParams.bwType = sdrplay_api_BW_0_200;
                 chParams->tunerParams.ifType = sdrplay_api_IF_Zero;
                 //chParams->tunerParams.ifType = sdrplay_api_IF_0_450;
-                chParams->tunerParams.gain.gRdB = 30;
+                chParams->tunerParams.gain.gRdB = (iq_opt.sdrplay_if_gr >= 20 && iq_opt.sdrplay_if_gr <= 59) ? iq_opt.sdrplay_if_gr : 30;
                 //chParams->tunerParams.gain.LNAstate = 3; // LNAstate3 = 9dB (gain reduction)
                 //chParams->tunerParams.gain.LNAstate = 4; // LNAstate4 = 12dB (gain reduction)
 		//chParams->tunerParams.gain.LNAstate = 5; // LNAstate5 = 15dB (gain reduction)
                 //chParams->tunerParams.gain.LNAstate = 8; // LNAstate4 = 30dB (gain reduction)
-                chParams->tunerParams.gain.LNAstate = 0; // LNAstate0 = 0dB  FOR USE WITH FURUNO NAVTEX ANTENNA
+                // LNAstate0 = 0dB  FOR USE WITH FURUNO NAVTEX ANTENNA; another step from the web page or -G
+                chParams->tunerParams.gain.LNAstate = (unsigned char) (iq_opt.sdrplay_lna >= 0 ? iq_opt.sdrplay_lna : DEFAULT_LNA_STATE);
+                iq_gain_info[0] = '\0';
+                iq_notice[0] = '\0';
         	chParams->ctrlParams.decimation.enable=1;
 		chParams->ctrlParams.decimation.decimationFactor=  H_DECIMATION_FACTOR;
                 // set AGC
                 //chParams->ctrlParams.agc.enable = sdrplay_api_AGC_DISABLE;
-                chParams->ctrlParams.agc.enable = sdrplay_api_AGC_5HZ;
+                chParams->ctrlParams.agc.enable = (iq_opt.sdrplay_if_gr >= 20 && iq_opt.sdrplay_if_gr <= 59) ? sdrplay_api_AGC_DISABLE : sdrplay_api_AGC_5HZ;
             }
             else
             {
@@ -607,7 +619,17 @@ int sdrplay_source_run(void)
             // Now we're ready to start by calling the initialisation function
             // This will configure the device and start streaming
 
-            if ((err = sdrplay_api_Init(chosenDevice->dev, &cbFns, NULL)) != sdrplay_api_Success)
+            err = sdrplay_api_Init(chosenDevice->dev, &cbFns, NULL);
+            if (err != sdrplay_api_Success && err != sdrplay_api_StartPending && iq_opt.sdrplay_lna > DEFAULT_LNA_STATE)
+            {
+                // how many RF steps there are depends on the model and the band:
+                // one it does not have is not a reason to stay deaf
+                printf("sdrplay: cannot start with RF step %d (%s): trying the default, %d\n", iq_opt.sdrplay_lna, sdrplay_api_GetErrorString(err), DEFAULT_LNA_STATE);
+                snprintf(iq_notice, sizeof(iq_notice), "rf step %d refused", iq_opt.sdrplay_lna);
+                chParams->tunerParams.gain.LNAstate = DEFAULT_LNA_STATE;
+                err = sdrplay_api_Init(chosenDevice->dev, &cbFns, NULL);
+            }
+            if (err != sdrplay_api_Success)
             {
                 printf("sdrplay_api_Init failed %s\n", sdrplay_api_GetErrorString(err));
                 if (err == sdrplay_api_StartPending) // This can happen if we're starting in master/slave mode as a slave and the master is not yet running
@@ -635,7 +657,11 @@ int sdrplay_source_run(void)
             }
 
 
+            sdr_inuse_mark("Navtex", "sdrplay", chosenDevice->SerNo);
+            printf("sdrplay: RF step %d, IF %s\n", (int) chParams->tunerParams.gain.LNAstate,
+                   chParams->ctrlParams.agc.enable == sdrplay_api_AGC_DISABLE ? "fixed" : "automatic");
             consume_loop();
+            sdr_inuse_clear();
             failed = device_lost ? 1 : 0;
             if (stop_requested) printf("Stop requested - releasing the receiver\n");
 
@@ -724,7 +750,7 @@ static int in_hf_slot(const char *slots, time_t now)
 // writes everything that matters into `signature`, so a change can be noticed.
 static int read_instance(char *signature, size_t signature_size, int *want_hf)
 {
-    char enabled[4], band[8], slots[200], port[4], bias[4], direct[8], upconv[16], gain[8], ppm[8], rate[4];
+    char enabled[4], band[8], slots[200], port[4], bias[4], direct[8], upconv[16], gain[8], ppm[8], rate[4], lna[4], ifgr[8];
 
     instance_setting("enabled", enabled, sizeof(enabled));
     instance_setting("source", instance_source, sizeof(instance_source));
@@ -738,6 +764,8 @@ static int read_instance(char *signature, size_t signature_size, int *want_hf)
     instance_setting("gain", gain, sizeof(gain));
     instance_setting("ppm", ppm, sizeof(ppm));
     instance_setting("rate", rate, sizeof(rate));
+    instance_setting("lna", lna, sizeof(lna));
+    instance_setting("ifgr", ifgr, sizeof(ifgr));
     {
         char kport[8];
         instance_setting("kiwi_host", instance_kiwi_host, sizeof(instance_kiwi_host));
@@ -765,9 +793,11 @@ static int read_instance(char *signature, size_t signature_size, int *want_hf)
     iq_opt.rtl_gain_tenths = (gain[0] >= '0' && gain[0] <= '9') ? (int) (atof(gain) * 10.0 + 0.5) : strcmp(gain, "auto") == 0 ? -2 : -1;
     iq_opt.rtl_ppm = atoi(ppm);
     iq_opt.rtl_rate_x1 = strcmp(rate, "1") == 0;
+    iq_opt.sdrplay_lna = (lna[0] >= '0' && lna[0] <= '9') ? atoi(lna) : -1;
+    iq_opt.sdrplay_if_gr = (ifgr[0] >= '0' && ifgr[0] <= '9') ? atoi(ifgr) : 0;
 
-    snprintf(signature, signature_size, "%s|%s|%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s", enabled, instance_source, *want_hf,
-             port, bias, instance_serial, direct, upconv, gain, ppm, rate, instance_kiwi_host, iq_opt.kiwi_port, instance_kiwi_pass);
+    snprintf(signature, signature_size, "%s|%s|%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s", enabled, instance_source, *want_hf,
+             port, bias, instance_serial, direct, upconv, gain, ppm, rate, lna, ifgr, instance_kiwi_host, iq_opt.kiwi_port, instance_kiwi_pass);
     return strcmp(enabled, "1") == 0;
 }
 
@@ -829,6 +859,15 @@ static int run_instance(void)
         {
             // unplugged, in use by another program, or not built in: try again later
             status_text("state", "unavailable");
+            status_text("rf_gain", "");
+            {
+                // say which program may be holding it
+                char who[80] = "";
+                if ((strcmp(instance_source, "sdrplay") == 0 || strcmp(instance_source, "rtlsdr") == 0)
+                    && sdr_inuse_who(instance_source, who, sizeof(who)) > 0)
+                    printf("Receiver %d: the %s may be held by %s\n", instance, instance_source, who);
+                status_text("busy_by", who);
+            }
             // a KiwiSDR that is full or refuses is not asked again every few seconds
             int again = strcmp(instance_source, "kiwi") == 0 ? 60 : 15;
             printf("Receiver %d: not available, trying again in %d s\n", instance, again);
@@ -857,6 +896,9 @@ static void usage(const char *prog)
 "  -q          only print events: phasing, messages stored (default as a service)\n"
 "SDRplay:\n"
 "  -p port     antenna port A, B or C (RSPdx, RSPdx-R2)\n"
+"  -G step     RF gain reduction step, 0 = full gain (the default); how many there are\n"
+"              depends on the model and the band\n"
+"  -R dB       fixed IF gain reduction, 20 to 59 dB (default: automatic)\n"
 "RTL-SDR:\n"
 "  -i index    device index (default 0)\n"
 "  -S serial   pick the device by its serial number instead\n"
@@ -889,7 +931,7 @@ int main(int argc, char *argv[])
   // character by character only when somebody is watching
   navtex_verbose = isatty(STDOUT_FILENO) ? 1 : 0;
 
-  while ((c = getopt (argc, argv, "bdhtvqn:s:B:p:i:S:D:u:g:r:P:f:K:W:")) != -1) {
+  while ((c = getopt (argc, argv, "bdhtvqn:s:B:p:i:S:D:u:g:r:P:f:K:W:G:R:")) != -1) {
     switch (c)
       {
       case 'b':
@@ -964,6 +1006,14 @@ int main(int argc, char *argv[])
         if (strcmp(optarg, "auto") == 0) { iq_opt.rtl_gain_tenths = -2; break; }
         iq_opt.rtl_gain_tenths = (int) (atof(optarg) * 10.0 + 0.5);
         if (iq_opt.rtl_gain_tenths < 0 || optarg[0] < '0' || optarg[0] > '9') { printf("invalid gain\n"); return 1; }
+        break;
+      case 'G':
+        iq_opt.sdrplay_lna = atoi(optarg);
+        if (iq_opt.sdrplay_lna < 0 || iq_opt.sdrplay_lna > 27) { printf("invalid RF step (0 to 27)\n"); return 1; }
+        break;
+      case 'R':
+        iq_opt.sdrplay_if_gr = atoi(optarg);
+        if (iq_opt.sdrplay_if_gr < 20 || iq_opt.sdrplay_if_gr > 59) { printf("invalid IF gain reduction (20 to 59)\n"); return 1; }
         break;
       case 'r':
         if (strcmp(optarg, "1") != 0 && strcmp(optarg, "4") != 0) { printf("invalid rate (1 or 4)\n"); return 1; }

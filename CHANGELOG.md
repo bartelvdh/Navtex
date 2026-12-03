@@ -2,6 +2,12 @@
 
 Fork EA7JRS/Navtex del receptor NAVTEX de bartelvdh. Las entradas dicen también qué se probó y qué no. Lo descrito en una fase puede haber cambiado en las posteriores (por ejemplo, los servicios y sus ajustes): el estado actual es el del [README](README.md).
 
+## [1.11.0] - 2026-12-04
+
+- **Ganancia del SDRplay en la página** (Receptores): paso de reducción de la ganancia de RF (antes fijo en 0) y ganancia de FI automática o fija (`rxN.lna`, `rxN.ifgr`, `-G`, `-R`). El estado enseña la reducción que el equipo dice aplicar. Si no admite el paso elegido, arranca con el de serie y lo dice. La toma de antena A / B / C del RSPdx y el RSPdx-R2 y el bias T ya estaban.
+- **Quién tiene el equipo**: cuando un SDRplay o un RTL-SDR no se puede abrir, el estado nombra el programa que puede tenerlo (Wefax, SDRconnect, SDR++, gqrx, rtl_tcp...) en vez de «desconectado o en uso». Navtex deja una nota en `/tmp/aprs-lora-plus-sdr` mientras tiene un receptor; Wefax 0.8.0 y el rotor la leen. Es un aviso, no un bloqueo.
+- **Probado:** `make check`, 165 comprobaciones (13 nuevas del aviso, con carpetas de pega; y con un proceso real llamado como SDRconnect). **Sin probar con un SDRplay**: su parte solo se compiló contra cabeceras de pega.
+
 ## [1.10.0] - 2026-12-04
 
 - **Mejoras de recepción del RTL-SDR, de bartelvdh.** Su receptor siguió avanzando tras la bifurcación; de ahí se traen, escritos de nuevo, los tres ajustes que probó con un RTL-SDR Blog V4:

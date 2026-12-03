@@ -946,6 +946,8 @@ int valid_setting(const char *tag, const char *value) {
         if (strcmp(key, "direct") == 0)   return one_of(value, "auto", "0", "1", "2");
         if (strcmp(key, "upconv") == 0)   return all_of(value, "0123456789", 10);
         if (strcmp(key, "gain") == 0)     return strcmp(value, "auto") == 0 || (value[0] != '\0' && all_of(value, "0123456789.", 5));
+        if (strcmp(key, "lna") == 0)      return strcmp(value, "d") == 0 || (value[0] != '\0' && all_of(value, "0123456789", 2) && atoi(value) <= 27);
+        if (strcmp(key, "ifgr") == 0)     return strcmp(value, "agc") == 0 || (strlen(value) == 2 && all_of(value, "0123456789", 2) && atoi(value) >= 20 && atoi(value) <= 59);
         if (strcmp(key, "rate") == 0)     return one_of(value, "4", "1", NULL, NULL);
         if (strcmp(key, "ppm") == 0)      return value[0] != '\0' && all_of(value, "0123456789-", 4) && strchr(value + 1, '-') == NULL;
         return 0;
