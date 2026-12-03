@@ -38,6 +38,8 @@ Este permiso lo concede el titular de los cambios del fork y cubre esos cambios.
 
 El receptor del que parte este fork, con el demodulador y el descodificador, es de bartelvdh y se publicó bajo licencia MIT. Su aviso de copyright y el texto íntegro de esa licencia se conservan en [LICENSE-MIT-original](LICENSE-MIT-original), como ella misma exige. Ese código puede seguir obteniéndose bajo MIT en [bartelvdh/Navtex](https://github.com/bartelvdh/Navtex).
 
+De los cambios que bartelvdh hizo después de la bifurcación, la versión 1.10.0 toma tres ajustes de recepción del RTL-SDR: muestrear a cuatro veces la velocidad y decimar en el programa (su commit 5957657), ganancia fija del sintonizador cerca de 10 dB (3b3946b) y filtro de FI a 350 kHz (442b212). No se copió su código: `receiver/rtl_decim.*` y los cambios de `receiver/rtl_source.c` están escritos de nuevo y son GPL-3.0-or-later.
+
 Archivos que proceden del original, modificados o no en este fork: `receiver/capt_sched.c`, `decoder.C`, `decoder.h`, `fir1cpp.*`, `fir2cpp.*`, `fir3cpp.*`, `message_store.*`, `nav_b_sm.*`, `nav_sched.*`, `generate_db.*`, `receiver/COPYING` (copia de su licencia), `web_server/https_fileserver.c` y los archivos de autotools. Las modificaciones hechas en ellos son GPL-3.0-or-later.
 
 ## Otras partes

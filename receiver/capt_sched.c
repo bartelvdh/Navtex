@@ -724,7 +724,7 @@ static int in_hf_slot(const char *slots, time_t now)
 // writes everything that matters into `signature`, so a change can be noticed.
 static int read_instance(char *signature, size_t signature_size, int *want_hf)
 {
-    char enabled[4], band[8], slots[200], port[4], bias[4], direct[8], upconv[16], gain[8], ppm[8];
+    char enabled[4], band[8], slots[200], port[4], bias[4], direct[8], upconv[16], gain[8], ppm[8], rate[4];
 
     instance_setting("enabled", enabled, sizeof(enabled));
     instance_setting("source", instance_source, sizeof(instance_source));
@@ -737,6 +737,7 @@ static int read_instance(char *signature, size_t signature_size, int *want_hf)
     instance_setting("upconv", upconv, sizeof(upconv));
     instance_setting("gain", gain, sizeof(gain));
     instance_setting("ppm", ppm, sizeof(ppm));
+    instance_setting("rate", rate, sizeof(rate));
     {
         char kport[8];
         instance_setting("kiwi_host", instance_kiwi_host, sizeof(instance_kiwi_host));
@@ -760,11 +761,13 @@ static int read_instance(char *signature, size_t signature_size, int *want_hf)
     iq_opt.rtl_index = 0;
     iq_opt.rtl_direct_sampling = (direct[0] >= '0' && direct[0] <= '2' && direct[1] == '\0') ? direct[0] - '0' : -1;
     iq_opt.rtl_upconverter_hz = atol(upconv);
-    iq_opt.rtl_gain_tenths = (gain[0] >= '0' && gain[0] <= '9') ? (int) (atof(gain) * 10.0 + 0.5) : -1;
+    // a number: that gain; "auto": the automatic gain of the tuner; never set: the default (10 dB)
+    iq_opt.rtl_gain_tenths = (gain[0] >= '0' && gain[0] <= '9') ? (int) (atof(gain) * 10.0 + 0.5) : strcmp(gain, "auto") == 0 ? -2 : -1;
     iq_opt.rtl_ppm = atoi(ppm);
+    iq_opt.rtl_rate_x1 = strcmp(rate, "1") == 0;
 
-    snprintf(signature, signature_size, "%s|%s|%d|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s", enabled, instance_source, *want_hf,
-             port, bias, instance_serial, direct, upconv, gain, ppm, instance_kiwi_host, iq_opt.kiwi_port, instance_kiwi_pass);
+    snprintf(signature, signature_size, "%s|%s|%d|%s|%s|%s|%s|%s|%s|%s|%s|%s|%d|%s", enabled, instance_source, *want_hf,
+             port, bias, instance_serial, direct, upconv, gain, ppm, rate, instance_kiwi_host, iq_opt.kiwi_port, instance_kiwi_pass);
     return strcmp(enabled, "1") == 0;
 }
 
@@ -861,7 +864,9 @@ static void usage(const char *prog)
 "              when not given: Q branch (Nooelec NESDR SMArt v5, RTL-SDR Blog V3...),\n"
 "              off for an RTL-SDR Blog V4 (built-in upconverter) and when -u is given\n"
 "  -u hertz    local oscillator of an external upconverter, e.g. 125000000\n"
-"  -g gain     tuner gain in dB, e.g. 28.0 (default: automatic). Not used in direct sampling.\n"
+"  -g gain     tuner gain in dB, e.g. 28.0, or auto (default: 10). Not used in direct sampling.\n"
+"  -r 1        ask the dongle for 252000 S/s instead of 1008000 S/s filtered and\n"
+"              decimated by 4 in the program (the default)\n"
 "  -P ppm      crystal correction\n"
 "Recording:\n"
 "  -f file     decode a recording instead of a receiver: 252000 S/s centred on 504 kHz,\n"
@@ -884,7 +889,7 @@ int main(int argc, char *argv[])
   // character by character only when somebody is watching
   navtex_verbose = isatty(STDOUT_FILENO) ? 1 : 0;
 
-  while ((c = getopt (argc, argv, "bdhtvqn:s:B:p:i:S:D:u:g:P:f:K:W:")) != -1) {
+  while ((c = getopt (argc, argv, "bdhtvqn:s:B:p:i:S:D:u:g:r:P:f:K:W:")) != -1) {
     switch (c)
       {
       case 'b':
@@ -956,8 +961,13 @@ int main(int argc, char *argv[])
         if (iq_opt.rtl_upconverter_hz < 0) { printf("invalid upconverter frequency\n"); return 1; }
         break;
       case 'g':
+        if (strcmp(optarg, "auto") == 0) { iq_opt.rtl_gain_tenths = -2; break; }
         iq_opt.rtl_gain_tenths = (int) (atof(optarg) * 10.0 + 0.5);
-        if (iq_opt.rtl_gain_tenths < 0) { printf("invalid gain\n"); return 1; }
+        if (iq_opt.rtl_gain_tenths < 0 || optarg[0] < '0' || optarg[0] > '9') { printf("invalid gain\n"); return 1; }
+        break;
+      case 'r':
+        if (strcmp(optarg, "1") != 0 && strcmp(optarg, "4") != 0) { printf("invalid rate (1 or 4)\n"); return 1; }
+        iq_opt.rtl_rate_x1 = optarg[0] == '1';
         break;
       case 'P':
         iq_opt.rtl_ppm = atoi(optarg);

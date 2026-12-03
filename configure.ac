@@ -1,4 +1,4 @@
-AC_INIT([navtex], [1.9.0])
+AC_INIT([navtex], [1.10.0])
 AM_INIT_AUTOMAKE([foreign])
 AC_PROG_CXX
 AC_PROG_CC
@@ -22,6 +22,7 @@ if test "$have_rtlsdr" = yes; then
   AC_DEFINE([HAVE_LIBRTLSDR],[1],[RTL-SDR receivers])
   RECEIVER_LIBS="$RECEIVER_LIBS -lrtlsdr"
   AC_CHECK_LIB(rtlsdr,rtlsdr_set_bias_tee,[AC_DEFINE([HAVE_RTLSDR_BIAS_TEE],[1],[bias T control])])
+  AC_CHECK_LIB(rtlsdr,rtlsdr_set_tuner_bandwidth,[AC_DEFINE([HAVE_RTLSDR_TUNER_BANDWIDTH],[1],[IF filter of the tuner])])
 fi
 AC_SUBST([RECEIVER_LIBS])
 if test "$have_sdrplay" = no && test "$have_rtlsdr" = no; then

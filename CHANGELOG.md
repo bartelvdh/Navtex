@@ -2,6 +2,18 @@
 
 Fork EA7JRS/Navtex del receptor NAVTEX de bartelvdh. Las entradas dicen también qué se probó y qué no. Lo descrito en una fase puede haber cambiado en las posteriores (por ejemplo, los servicios y sus ajustes): el estado actual es el del [README](README.md).
 
+## [1.10.0] - 2026-12-04
+
+- **Mejoras de recepción del RTL-SDR, de bartelvdh.** Su receptor siguió avanzando tras la bifurcación; de ahí se traen, escritos de nuevo, los tres ajustes que probó con un RTL-SDR Blog V4:
+  - el equipo se muestrea a **1 008 000 muestras/s** y el programa filtra y decima por 4 (`receiver/rtl_decim.c`), en vez de pedirle 252 000 («rtl-sdr gives bad results with 252k sample rate»). Vale para todos, también en muestreo directo;
+  - **ganancia fija de 10 dB** de serie en lugar de la automática del sintonizador («needed with Furuno antennas»);
+  - **filtro de FI del sintonizador a 350 kHz**.
+  Los dos últimos solo actúan con el sintonizador en el camino (Blog V4, conversor externo), no en muestreo directo.
+- **Cambia el valor de serie de la ganancia**: quien no la había tocado pasa de automática a 10 dB. La automática sigue estando: `auto` en la pestaña Receptores o `-g auto`. Quien tenía `auto` guardado la conserva.
+- Ajuste nuevo *Muestreo* por receptor (`rxN.rate`, `-r 1`): vuelve a las 252 000 muestras/s de antes si con un equipo fuese peor.
+- **Probado:** `make check`, 152 comprobaciones (13 nuevas del decimador: los canales de ±14 kHz pasan planos y en su frecuencia, lo que se plegaría sobre ellos queda más de 50 dB abajo, el estado se conserva entre trozos); una grabación real de NAVTEX subida a 1 008 000 muestras/s de 8 bits y pasada por el decimador se descodifica igual que la original. **Sin probar con un RTL-SDR ni con señal del aire.**
+- No se fusiona el resto del original (empaquetado .deb, detección automática, carga dinámica de la API de SDRplay): este fork ya resuelve eso de otra forma.
+
 ## [1.9.0] - 2026-12-03
 
 - **Actualizar desde la página.** Tarjeta *Actualización* en Acerca de: busca una versión nueva en GitHub y la descarga, compila e instala, y reinicia los servicios. La interfaz web solo deja la petición; el trabajo lo hace un ayudante que systemd arranca como root (`navtex-update.path` / `.service`, `tools/actualizar.sh`), montado por `tools/instalar-servicios.sh`. Solo actualiza de la carpeta y del origen de git anotados al montar los servicios, no pisa cambios propios y se niega si el código está dentro de `/opt/Navtex`. `GET /api/update`, `POST /api/update/check` e `/install`.

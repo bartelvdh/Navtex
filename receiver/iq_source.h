@@ -31,13 +31,14 @@ struct iq_options {
     const char *rtl_serial;   /* -S  RTL-SDR serial number (instead of the index) */
     int rtl_direct_sampling;  /* -D  0 off (tuner or built-in upconverter), 1 I branch, 2 Q branch; -1 = from the model */
     long rtl_upconverter_hz;  /* -u  LO of an external upconverter, 0 = none */
-    int rtl_gain_tenths;      /* -g  tuner gain in tenths of dB, -1 = automatic */
+    int rtl_gain_tenths;      /* -g  tuner gain in tenths of dB; -1 = the default, 10 dB; -2 = automatic */
     int rtl_ppm;              /* -P  crystal correction */
     const char *file_path;    /* -f  recording to decode instead of a receiver */
     int file_realtime;        /* -t  play the recording at real speed */
     const char *kiwi_host;    /* -K  KiwiSDR: its name or address */
     int kiwi_port;            /*     and its port (8073) */
     const char *kiwi_password; /* -W  its password, when it has one */
+    int rtl_rate_x1;          /* -r 1  ask the dongle for 252 kS/s, as before 1.10.0, instead of 4x and a filter */
 };
 extern struct iq_options iq_opt;
 

@@ -43,7 +43,7 @@ Probado el 22-11-2026 en un Intel NUC con Debian 13:
 - la interfaz web desde otros equipos de la red;
 - el descodificador, con dos grabaciones reales de NAVTEX.
 
-Probado el mismo día fuera del NUC, con el programa real y esas grabaciones: las reglas del receptor, la exportación, la salida NMEA 0183 por UDP y TCP (sentencias `NRX`, `ALR`, `ACK`, `NRM` y las de gestión de alertas del puente `ALF`, `ALC`, `HBT`, `ACN` y `ARC`) y la alarma de búsqueda y salvamento, esta con un mensaje escrito para la prueba y nunca emitido. `make check` repite 139 comprobaciones.
+Probado el mismo día fuera del NUC, con el programa real y esas grabaciones: las reglas del receptor, la exportación, la salida NMEA 0183 por UDP y TCP (sentencias `NRX`, `ALR`, `ACK`, `NRM` y las de gestión de alertas del puente `ALF`, `ALC`, `HBT`, `ACN` y `ARC`) y la alarma de búsqueda y salvamento, esta con un mensaje escrito para la prueba y nunca emitido. `make check` repite 152 comprobaciones.
 
 Probado el 23-11-2026, versión 1.8.0: instalada y en marcha en ese NUC; el **KiwiSDR**, contra uno de pega que emite una grabación real de NAVTEX (el mensaje se descodifica y se guarda); y la salida a **Signal K**, viendo salir los «deltas» por UDP.
 
@@ -233,7 +233,8 @@ Los servicios lo arrancan con `-n 1` y `-n 2`. A mano sirve para probar un equip
 | `-S <serie>` | RTL-SDR: elige el equipo por su número de serie |
 | `-D 0` \| `1` \| `2` | RTL-SDR: muestreo directo apagado, rama I o rama Q. Sin indicarlo, según el modelo |
 | `-u <hercios>` | RTL-SDR: oscilador de un conversor externo, por ejemplo `125000000` |
-| `-g <dB>` | RTL-SDR: ganancia, por ejemplo `28.0` (de serie, automática; no se usa en muestreo directo) |
+| `-g <dB>` \| `auto` | RTL-SDR: ganancia del sintonizador, por ejemplo `28.0`, o `auto` para la automática (de serie, 10 dB; no se usa en muestreo directo) |
+| `-r 1` | RTL-SDR: pide al equipo 252000 muestras/s, como antes de la 1.10.0, en vez de 1008000 con filtro (de serie) |
 | `-P <ppm>` | RTL-SDR: corrección del cristal |
 | `-f <archivo>` | Descodifica una grabación en vez de un receptor: `.wav` de 16 bits con I y Q (como las de `-d`) o I/Q de 8 bits sin signo (como las de `rtl_sdr`), a 252000 muestras/s centradas en 504 kHz |
 | `-t` | Con `-f`: reproduce la grabación a velocidad real |
@@ -270,7 +271,7 @@ Como servicio toma el puerto, la dirección y el gpsd de `/etc/default/navtex` (
 | `autoreconf -i && automake --add-missing; autoreconf` | Genera `configure` (tras clonar o actualizar) |
 | `./configure` | Comprueba las librerías y prepara la compilación |
 | `make` | Compila `navtexreceiver` y `navtexwebserver` |
-| `make check` | Pasa las pruebas (139 comprobaciones) |
+| `make check` | Pasa las pruebas (152 comprobaciones) |
 | `sudo make install` | Instala los programas y la interfaz; conserva la base de datos |
 | `sudo make uninstall` | Quita los programas |
 | `make clean` | Borra lo compilado |
@@ -365,6 +366,16 @@ Un RTL-SDR no sintoniza por sí solo estas frecuencias. Hay tres formas de llega
 | RTL-SDR Blog V3 y otros con muestreo directo | Rama Q; la rama I se elige a mano |
 | RTL-SDR Blog V4 | Apagado: usa su conversor integrado |
 | Con conversor externo | Apagado; se indica la frecuencia del conversor |
+
+Desde la 1.10.0 el RTL-SDR se recibe con tres ajustes que **bartelvdh** probó en el receptor original con un RTL-SDR Blog V4:
+
+| Ajuste | Qué hace | A qué equipos afecta |
+| :--- | :--- | :--- |
+| Muestreo a 1 008 000 muestras/s | El programa filtra y se queda con una muestra de cada cuatro, en vez de pedir al equipo 252 000, que según él «da malos resultados» | Todos |
+| Ganancia fija de 10 dB | En lugar de la automática del sintonizador; la pensó para antenas activas de NAVTEX (Furuno) | Blog V4 y conversor externo |
+| Filtro de FI del sintonizador a 350 kHz | Deja fuera lo que queda lejos de 490 y 518 kHz | Blog V4 y conversor externo |
+
+En muestreo directo (Nooelec NESDR SMArt v5, Blog V3) la antena no pasa por el sintonizador: solo cambia el muestreo. La ganancia se cambia en la pestaña Receptores (un número en dB, o `auto` para la automática de antes), y ahí mismo *Muestreo* permite volver a las 252 000 muestras/s si con su equipo fuese peor. **En este fork no se ha probado con señal real**: solo que el filtro deja pasar los dos canales y quita lo que se plegaría sobre ellos, y que una grabación real pasada por él se descodifica igual.
 
 Con 8 bits y sin filtros de entrada, un RTL-SDR recibe NAVTEX peor que un SDRplay: en onda media las emisoras de radiodifusión cercanas lo saturan con facilidad. Una antena de NAVTEX, que solo deja pasar su banda, lo resuelve en buena parte.
 
@@ -605,6 +616,7 @@ La interfaz no tiene contraseña: está pensada para la red local o la de a bord
 
 - El receptor original, con el demodulador y el descodificador SITOR-B, es de **bartelvdh**: [bartelvdh/Navtex](https://github.com/bartelvdh/Navtex).
 - Los cambios de este fork son © 2026 Manuel - EA7JRS.
+- Los ajustes de recepción del RTL-SDR de la 1.10.0 (muestreo a 4×, ganancia fija y filtro de FI) son ideas de bartelvdh, de su receptor posterior a la bifurcación; aquí están escritos de nuevo.
 - Desde la versión 1.1.0 el fork se distribuye bajo **GPL-3.0-or-later** ([LICENSE](LICENSE)), con un permiso adicional para enlazarlo con la API de SDRplay.
 - El código original conserva su licencia MIT y su aviso ([LICENSE-MIT-original](LICENSE-MIT-original)).
 - El detalle de cada parte, incluidos los datos de las estaciones, está en [COPYING.md](COPYING.md).

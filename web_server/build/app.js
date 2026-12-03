@@ -739,8 +739,10 @@
           function (x) { ponerAjuste(p + 'direct', x); })));
         r2.appendChild(campo(tr('Conversor externo (Hz; 0 = ninguno)'), texto('rx' + n + '-upconv', v('upconv', '0'), '0',
           function (x) { ponerAjuste(p + 'upconv', x.replace(/\D/g, '').slice(0, 10) || '0').then(pintarReceptores); })));
-        r2.appendChild(campo(tr('Ganancia (dB, o auto)'), texto('rx' + n + '-gain', v('gain', 'auto'), 'auto',
-          function (x) { ponerAjuste(p + 'gain', /^\d{1,2}(\.\d)?$/.test(x) ? x : 'auto').then(pintarReceptores); })));
+        r2.appendChild(campo(tr('Ganancia (dB, o auto)'), texto('rx' + n + '-gain', v('gain', '10'), '10',
+          function (x) { ponerAjuste(p + 'gain', /^\d{1,2}(\.\d)?$/.test(x) ? x : /^\s*auto\s*$/i.test(x) ? 'auto' : '10').then(pintarReceptores); })));
+        r2.appendChild(campo(tr('Muestreo'), selector('rx' + n + '-rate', [['4', tr('1 008 000 muestras/s y filtro (recomendado)')], ['1', tr('252 000 muestras/s (como antes de la 1.10.0)')]], v('rate', '4'),
+          function (x) { ponerAjuste(p + 'rate', x); })));
         r2.appendChild(campo(tr('Corrección (ppm)'), texto('rx' + n + '-ppm', v('ppm', '0'), '0',
           function (x) { ponerAjuste(p + 'ppm', /^-?\d{1,3}$/.test(x) ? x : '0').then(pintarReceptores); })));
       }
