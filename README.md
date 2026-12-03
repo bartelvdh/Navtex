@@ -195,6 +195,8 @@ sudo systemctl start navtex-receiver@1   # recibir NAVTEX con el SDRplay
 sudo systemctl start sdrconnect          # devolvérselo a SDRconnect
 ```
 
+**SDRconnect y el CAT del rotor.** SDRconnect tiene dos programas sobre el mismo SDRplay: el modo servidor (`SDRconnect --server`, puerto 50000) y la API WebSocket (`SDRconnect_headless --websocket_port=5454`), que es la que usa el CAT de [APRS LoRa+ Rotor](https://github.com/EA7JRS/APRS-LoRa-Plus-Rotor). Ninguno puede ir a la vez que un receptor de Navtex con ese SDRplay: si el rotor contesta `catset: rejected`, lo más probable es que Navtex tenga el receptor y SDRconnect esté parado. Para tenerlo todo a la vez, Navtex necesita otro receptor (RTL-SDR o KiwiSDR). Detalle en [CAT.md del rotor](https://github.com/EA7JRS/APRS-LoRa-Plus-Rotor/blob/main/docs/CAT.md#sdrconnect-en-linux-sin-pantalla-dos-programas-y-dos-puertos).
+
 Registro en vivo: `journalctl -u 'navtex-receiver@*' -f`
 
 ## Comandos
