@@ -12,7 +12,7 @@ Navtex · © 2026 Manuel - EA7JRS · fork de [bartelvdh/Navtex](https://github.c
 
 > **Aviso.** Este programa es una ayuda. No sustituye a un receptor NAVTEX homologado donde este sea obligatorio, ni a las publicaciones oficiales.
 
-📘 [Normas y reglamentos que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md)
+📘 [Normas y reglamentos que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md) · 🏷️ [Notas de la 1.11.0](docs/releases/v1.11.0.md)
 
 ## Qué hace
 
