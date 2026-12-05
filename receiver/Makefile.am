@@ -39,8 +39,11 @@ install-data-hook: all-local
 	fi
 	@chmod 775 $(DESTDIR)$(navtexdir)
 	@chmod 664 $(DESTDIR)$(navtexdir)/Navtex.db
-	@if [ -n "$$SUDO_USER" ] && [ -z "$(DESTDIR)" ]; then \
-	  chown "$$SUDO_USER" $(navtexdir) $(navtexdir)/Navtex.db; \
+	@# whose they are: who ran "sudo make install"; in a root session, the user tools/instalar-servicios.sh noted down
+	@if [ -z "$(DESTDIR)" ]; then \
+	  U="$$SUDO_USER"; \
+	  if [ -z "$$U" ] || [ "$$U" = root ]; then U="$$(sed -n 's/^USUARIO=//p' /usr/local/share/navtex/actualizar.conf 2>/dev/null | head -1)"; fi; \
+	  if [ -n "$$U" ] && id "$$U" >/dev/null 2>&1; then chown "$$U" $(navtexdir) $(navtexdir)/Navtex.db; fi; \
 	fi
 
 CLEANFILES = Navtex.db
