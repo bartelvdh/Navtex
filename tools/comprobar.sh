@@ -46,6 +46,7 @@ dato "Hora: $(date -u '+%Y-%m-%d %H:%M:%S UTC')$( tiene timedatectl && [ "$(time
 dato "Disco libre en /opt: $(df -h /opt 2>/dev/null | awk 'NR==2{print $4}') · memoria libre: $(free -h 2>/dev/null | awk '/^Mem/{print $7}')"
 
 DATOS=/opt/Navtex
+REPO_CONF=$(sed -n 's/^REPO=//p' /usr/local/share/navtex/actualizar.conf 2>/dev/null | head -1)
 CONF=/usr/local/share/navtex/actualizar.conf
 PUERTO=$(sed -n 's/^WEB_PORT=//p' /etc/default/navtex 2>/dev/null | head -1); PUERTO=${PUERTO:-8080}
 USUARIO_SVC=$(systemctl show -p User --value navtex-web 2>/dev/null); USUARIO_SVC=${USUARIO_SVC:-$(id -un)}
@@ -85,7 +86,7 @@ if [ -d "$DATOS" ]; then
   [ -f "$DATOS/build/index.html" ] && ok "interfaz web instalada ($(date -r "$DATOS/build/index.html" '+%Y-%m-%d %H:%M'))" || mal "falta $DATOS/build: sudo make install"
   [ -f "$DATOS/Navtex.db" ] && ok "base de datos: $(du -h "$DATOS/Navtex.db" | cut -f1)" || aviso "aún no hay base de datos ($DATOS/Navtex.db)"
   [ "$(stat -c %U "$DATOS")" = "$USUARIO_SVC" ] || aviso "el dueño de $DATOS no es el usuario del servicio ($USUARIO_SVC): sudo sh tools/instalar-servicios.sh"
-  [ -d "$DATOS/.git" ] && aviso "hay un clon de git dentro de $DATOS: el código debe ir en /opt/navtex-src"
+  [ -d "$DATOS/.git" ] && { [ "$REPO_CONF" = /opt/navtex-src ] && dato "en $DATOS queda el código de la instalación antigua: ya no se usa (el bueno está en /opt/navtex-src)" || aviso "hay un clon de git dentro de $DATOS: el código debe ir en /opt/navtex-src"; }
   tiene sqlite3 && [ -f "$DATOS/Navtex.db" ] && dato "mensajes guardados: $(sqlite3 "$DATOS/Navtex.db" 'select count(*) from messages' 2>/dev/null || echo '?')"
 else mal "$DATOS no existe: sudo make install"; fi
 
@@ -97,7 +98,8 @@ if [ -n "$REPO" ] && [ -d "$REPO/.git" ]; then
   [ "$REPO" = /opt/navtex-src ] || aviso "no está en /opt/navtex-src (README, «Si el código está en otra carpeta»)"
   VCOD=$(sed -n 's/^AC_INIT(\[[^]]*\], *\[\([^]]*\)\].*/\1/p' "$REPO/configure.ac" | head -1)
   dato "versión del código: ${VCOD:-?} · rama $(git -C "$REPO" rev-parse --abbrev-ref HEAD 2>/dev/null) · $(git -C "$REPO" log -1 --format='%h %cd' --date=short 2>/dev/null)"
-  CAMB=$(git -C "$REPO" status --porcelain 2>/dev/null | grep -vc '^??')
+  # web_server/Makefile lo reescribe ./configure: no es un cambio hecho a mano
+  CAMB=$(git -C "$REPO" status --porcelain 2>/dev/null | grep -v '^??' | grep -vc ' web_server/Makefile$')
   [ "${CAMB:-0}" -eq 0 ] || aviso "hay $CAMB archivos del código cambiados a mano (git -C $REPO status): el botón de actualizar no los pisará"
   [ -f "$CONF" ] && ok "botón «Actualizar» de la página: preparado" || aviso "botón «Actualizar» sin preparar: sudo sh tools/instalar-servicios.sh desde $REPO"
 else mal "no encuentro la carpeta del código (debería ser /opt/navtex-src; README, apartado Instalación)"; fi

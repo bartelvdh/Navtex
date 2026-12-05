@@ -90,6 +90,9 @@ principal() {
   fi
 
   estado updating descargando "Descargando el código"
+  # web_server/Makefile está en el repositorio y ./configure lo reescribe: se deja como vino antes
+  # de traer lo nuevo, para que nunca cuente como un cambio propio (se vuelve a generar al compilar)
+  g checkout -- web_server/Makefile >> "$REGISTRO" 2>&1 || true
   if [ "$DETRAS" != 0 ]; then
     g merge --ff-only "origin/$RAMA" >> "$REGISTRO" 2>&1 \
       || fallo descargando "No se pudo traer el código nuevo: en la carpeta hay cambios propios. $(tail -1 "$REGISTRO")"

@@ -232,7 +232,7 @@ La base de datos con los mensajes y los ajustes se conservan: la actualización 
 | `fatal: detected dubious ownership` | Está como `root` en una carpeta de su usuario | Salga de root (`exit`) y repita con su usuario |
 | `sudo: tools/instalar-servicios.sh: command not found` | Falta `sh` delante (en versiones antiguas el guion no era ejecutable) | `sudo sh tools/instalar-servicios.sh` |
 | Sigue saliendo la versión anterior | No se reiniciaron los servicios, o el navegador guarda la página vieja | Paso 6 y Ctrl+F5; si no, `make clean && make` y repita desde el 4 |
-| `git pull` dice que hay cambios locales | Se tocó algún archivo del código | `git status` los enseña; `git stash` los aparta |
+| `git pull` dice que hay cambios locales | Se tocó algún archivo del código. Si el único es `web_server/Makefile`, no es suyo: lo reescribe `./configure` | `git status` los enseña; `git checkout -- web_server/Makefile` lo deja como vino, y `git stash` aparta los demás |
 
 **Si el código está en la propia `/opt/Navtex`** (instalaciones muy antiguas): a mano funciona, pero el botón de la página no. `git status` enseña como archivos sin seguir `Navtex.db` y `build/`: son sus datos y la interfaz instalada. No los borre ni use `git clean`.
 
