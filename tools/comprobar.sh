@@ -65,7 +65,9 @@ for p in navtexreceiver navtexwebserver; do
 done
 
 titulo "Navtex · receptor"
-if ls /usr/local/lib/libsdrplay_api.so* /usr/lib/libsdrplay_api.so* >/dev/null 2>&1; then
+SDRPLAY=""
+for f in /usr/local/lib/libsdrplay_api.so* /usr/lib/libsdrplay_api.so* /usr/lib/*/libsdrplay_api.so*; do [ -e "$f" ] && SDRPLAY=$f; done
+if [ -n "$SDRPLAY" ] || { tiene ldconfig && ldconfig -p 2>/dev/null | grep -q libsdrplay_api; }; then
   ok "API de SDRplay instalada"
   servicio sdrplay "el servicio de la API de SDRplay; hace falta con un SDRplay"
 else aviso "API de SDRplay sin instalar (solo hace falta con un SDRplay: sdrplay.com/api)"; fi
