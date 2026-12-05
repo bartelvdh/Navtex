@@ -352,6 +352,10 @@ main (void)
     CHECK (acn_parse ("$IIACN,140500.00,FEC,3,1,A,C*22", &id, &inst, &cmd) == 0, "ACN: another manufacturer's alert");
     CHECK (acn_parse ("$IIACN,140500.00,,3,1,X,C*7B", &id, &inst, &cmd) == 0 && acn_parse ("$IIACK,003*56", &id, &inst, &cmd) == 0, "ACN: unknown command, another sentence");
     CHECK (set_setting ("nrx.bam", "on") == 0 && set_setting ("nrx.bam", "off") == 0 && set_setting ("nrx.bam", "yes") != 0, "bridge alert setting");
+    CHECK (set_setting ("update.notify", "off") == 0 && set_setting ("update.notify", "on") == 0 && set_setting ("update.notify", "1") != 0
+           && set_setting ("update.mode", "auto") == 0 && set_setting ("update.mode", "manual") == 0 && set_setting ("update.mode", "") != 0
+           && set_setting ("update.from", "0") == 0 && set_setting ("update.to", "23") == 0 && set_setting ("update.from", "24") != 0
+           && set_setting ("update.to", "") != 0 && set_setting ("update.to", "3h") != 0, "update notice, mode and window settings");
   }
   CHECK (set_setting ("nrx.format", "iec") == 0 && set_setting ("nrx.format", "furuno") == 0 && set_setting ("nrx.format", "x") != 0, "NRX form");
 

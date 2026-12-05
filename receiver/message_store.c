@@ -926,6 +926,10 @@ int valid_setting(const char *tag, const char *value) {
         // form of the NRX sentence: the one of Furuno's receivers, or the one of IEC 61097-6 (annex C)
         if (strcmp(tag, "nrx.format") == 0) return one_of(value, "furuno", "iec", NULL, NULL);
         if (strcmp(tag, "nrx.bam") == 0) return one_of(value, "on", "off", NULL, NULL);
+        // updating from the page: tell when there is a newer version, install it by itself, and between which local hours
+        if (strcmp(tag, "update.notify") == 0) return one_of(value, "on", "off", NULL, NULL);
+        if (strcmp(tag, "update.mode") == 0) return one_of(value, "manual", "auto", NULL, NULL);
+        if (strcmp(tag, "update.from") == 0 || strcmp(tag, "update.to") == 0) return value[0] != '\0' && all_of(value, "0123456789", 2) && atoi(value) <= 23;
         // space weather now, sent by S.A.T.-APRS+: NOAA scales and the unix time they were read, "R1S0G2T1795370000"
         if (strcmp(tag, "space.wx") == 0)
             return value[0] == '\0' || (strlen(value) >= 16 && strlen(value) <= 18 && value[0] == 'R' && strchr("012345", value[1]) && value[2] == 'S' && strchr("012345", value[3])

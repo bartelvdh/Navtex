@@ -1063,7 +1063,41 @@
         }
       }
       caja.appendChild(fila);
+      opciones();
       linea('nota', tr('La versión nueva se toma del repositorio de GitHub del que se instaló. Necesita Internet. Esta página no tiene contraseña: cualquiera de la red puede pulsar este botón.'));
+    }
+    // Aviso, modo y franja horaria (como la WebUI del iGate): el servidor mira solo y, si se elige, instala solo
+    function aj(k, defecto) { return ajustes[k] !== undefined && ajustes[k] !== '' ? ajustes[k] : defecto; }
+    function poner(k, v) {
+      ajustes[k] = v;
+      return enviar('/api/settings/' + k + '/' + encodeURIComponent(v)).then(function () { pintar(ultimo); avisoVersion(ultimo); })
+        .catch(function (e) { pedir('/api/settings').then(function (j) { ajustes = j && typeof j === 'object' ? j : {}; pintar(ultimo, tr('No se pudo guardar: ') + e.message + '.'); }); });
+    }
+    function horas(id, valor, alCambiar) {
+      var o = [], h;
+      for (h = 0; h < 24; h++) o.push([String(h), (h < 10 ? '0' : '') + h + ':00']);
+      return selector(id, o, String(parseInt(valor, 10) || 0), alCambiar);
+    }
+    function opciones() {
+      var r = crear('div', 'rejilla'), c = crear('input'), l = crear('label', 'casilla'), auto = aj('update.mode', 'manual') === 'auto', d, h;
+      c.type = 'checkbox'; c.id = 'act-avisar'; c.checked = aj('update.notify', 'on') !== 'off';
+      c.addEventListener('change', function () { poner('update.notify', c.checked ? 'on' : 'off'); });
+      l.appendChild(c); l.appendChild(crear('span', '', tr('Avisar cuando haya una versión nueva')));
+      caja.appendChild(l);
+      r.appendChild(campo(tr('Modo'), selector('act-modo', [['manual', tr('Manual')], ['auto', tr('Automática')]], auto ? 'auto' : 'manual', function (x) { poner('update.mode', x); })));
+      d = horas('act-desde', aj('update.from', '3'), function (x) { poner('update.from', x); });
+      h = horas('act-hasta', aj('update.to', '5'), function (x) { poner('update.to', x); });
+      d.disabled = h.disabled = !auto;
+      r.appendChild(campo(tr('Desde las'), d));
+      r.appendChild(campo(tr('hasta las'), h));
+      caja.appendChild(r);
+      linea('nota', tr('Con el aviso o el modo automático, el servidor mira en GitHub a los dos minutos de arrancar y cada seis horas. En automático instala la versión nueva dentro de esa franja (hora local de este equipo, con el reloj en hora): los servicios se reinician y lo que se esté recibiendo en ese momento se pierde.'));
+    }
+    function avisoVersion(u) {
+      var a = $('aviso-version');
+      if (!a) return;
+      a.hidden = !(u && u.helper && u.state === 'available' && aj('update.notify', 'on') !== 'off');
+      if (!a.hidden) $('aviso-version-texto').textContent = tr('Hay una versión nueva: ') + (u.available || '?') + '. ';
     }
     function mirar() {
       return pedir('/api/update').then(function (u) {
@@ -1072,7 +1106,7 @@
         if (eraActiva && !activa && u.state === 'ok' && ultimo && ultimo.state === 'updating') { location.reload(); return; }
         if (u.when && pedido && u.when * 1000 >= pedido - 2000 && !activa) pedido = 0;
         eraActiva = activa; ultimo = u;
-        pintar(u);
+        pintar(u); avisoVersion(u);
         programar(activa || pedido ? 3000 : 0);
       }).catch(function () {
         // durante el reinicio el servidor no contesta: se sigue preguntando
@@ -1082,6 +1116,10 @@
     function programar(ms) { if (reloj) clearTimeout(reloj); reloj = ms ? setTimeout(mirar, ms) : null; }
     // al abrir Configuración (donde está esta tarjeta) se vuelve a mirar
     $('ajustes-boton').addEventListener('click', function () { if (!eraActiva && !pedido) mirar(); });
+    if ($('aviso-version-ver')) $('aviso-version-ver').addEventListener('click', function () { $('ajustes-boton').click(); setTimeout(function () { caja.scrollIntoView({ behavior: 'smooth' }); }, 100); });
+    // los ajustes llegan aparte: con ellos se vuelve a pintar; y cada diez minutos se mira si el servidor ha visto una versión nueva
+    pedir('/api/settings').then(function (j) { if (j && typeof j === 'object') { ajustes = j; if (ultimo) { pintar(ultimo); avisoVersion(ultimo); } } }).catch(function () {});
+    setInterval(function () { if (!eraActiva && !pedido) mirar(); }, 600000);
     mirar();
   })();
 

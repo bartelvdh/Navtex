@@ -601,6 +601,7 @@ main (int argc, char *const *argv)
     if (gpsd == NULL) gpsd = "127.0.0.1:2947";
     gps_start (gpsd);
     nrx_start ();
+    update_start (UPDATE_DIR, UPDATE_CONF, get_setting);
     printf (gpsd[0] != '\0' ? "Position from gpsd at %s\n" : "Position from gpsd disabled%s\n", gpsd);
   }
   fflush (stdout);
