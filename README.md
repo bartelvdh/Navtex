@@ -411,8 +411,8 @@ La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versi
 
 | Modo | Qué hace |
 | :--- | :--- |
-| Sistema | El del equipo (de serie) |
-| Automático | Claro de día y oscuro de noche, por la salida y la puesta del sol en la posición del receptor; sin posición, claro de 8 a 20 h |
+| Automático | **De serie.** Claro de día y oscuro de noche, por la salida y la puesta del sol en la posición del receptor; sin posición, claro de 8 a 20 h |
+| Sistema | El del equipo |
 | Claro, Oscuro | Fijos |
 | Noche | Rojo sobre negro, para no perder la visión nocturna |
 

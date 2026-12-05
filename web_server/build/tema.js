@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later · Copyright (c) 2026 Manuel - EA7JRS
  *
  * El mismo selector que la WebUI del tracker APRS LoRa+:
- *   sistema  el del equipo (de serie)
- *   auto     claro de día y oscuro de noche, por la salida y la puesta del sol en la
+ *   sistema  el del equipo
+ *   auto     (de serie) claro de día y oscuro de noche, por la salida y la puesta del sol en la
  *            posición del receptor; sin posición, claro de 8 a 20 h
  *   claro, oscuro
  *   noche    rojo sobre negro, para no perder la visión nocturna
@@ -14,8 +14,8 @@ window.NAVTEX_TEMA = (function () {
   var MODOS = ['sistema', 'auto', 'claro', 'oscuro', 'noche'];
   function modo() {
     var m = null;
-    try { m = localStorage.getItem('navtex-tema'); } catch (e) { /* sin almacenamiento: el del equipo */ }
-    return MODOS.indexOf(m) >= 0 ? m : 'sistema';
+    try { m = localStorage.getItem('navtex-tema'); } catch (e) { /* sin almacenamiento: el automático */ }
+    return MODOS.indexOf(m) >= 0 ? m : 'auto';
   }
   // ¿Está el sol por encima del horizonte (-0,833 grados)? Fórmulas simplificadas de la NOAA
   function solArriba(lat, lon, d) {
