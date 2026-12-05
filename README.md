@@ -101,13 +101,15 @@ Cada apartado de la interfaz se explica en [La interfaz web](#la-interfaz-web).
 | 6. Montar los servicios | `sudo` (el servicio corre con su usuario, no con `root`) |
 | Actualizar | `git pull` y compilar, su usuario; `make install` y reiniciar, `sudo` |
 
-**1. Dependencias.** *(con `sudo`)* Si va a usar un SDRplay, instale antes su API.
+**1. Dependencias.** *(con `sudo`)* Instala el compilador y las librerías de la tabla de arriba. La librería de RTL-SDR solo hace falta si va a usar ese equipo; instalarla no estorba. Si va a usar un SDRplay, instale **antes** su API (se baja de [sdrplay.com/api](https://www.sdrplay.com/api/)): sin ella el programa se compila sin SDRplay.
 
 ```bash
 sudo apt install git build-essential autoconf automake libcjson-dev libsqlite3-dev libmicrohttpd-dev sqlite3 librtlsdr-dev
 ```
 
-**2. Descargar el código.** *(su usuario; `sudo` solo para crear la carpeta)* En `/opt/navtex-src`, a nombre de su usuario. No en `/opt/Navtex`: esa es la carpeta de la interfaz instalada y de los datos.
+*Ha ido bien si* acaba sin errores (`0 actualizados…` o la lista de lo instalado).
+
+**2. Descargar el código.** *(su usuario; `sudo` solo para crear la carpeta)* Va en `/opt/navtex-src`, a nombre de su usuario. No en `/opt/Navtex`: esa es la carpeta de la interfaz instalada y de los datos, y se crea sola en el paso 5.
 
 ```bash
 sudo mkdir -p /opt/navtex-src && sudo chown "$USER" /opt/navtex-src
@@ -115,7 +117,9 @@ git clone https://github.com/EA7JRS/Navtex.git /opt/navtex-src
 cd /opt/navtex-src
 ```
 
-**3. Compilar.** *(su usuario, sin `sudo`)*
+*Ha ido bien si* `ls` enseña `configure.ac`, `receiver`, `web_server` y `tools`. **Todos los pasos siguientes se dan desde esta carpeta.**
+
+**3. Compilar.** *(su usuario, sin `sudo`)* La primera orden prepara la compilación, la segunda mira qué librerías hay y la tercera compila. En una Raspberry Pi tarda uno o dos minutos.
 
 ```bash
 autoreconf -i && automake --add-missing; autoreconf
@@ -123,48 +127,103 @@ autoreconf -i && automake --add-missing; autoreconf
 make
 ```
 
-`./configure` acaba con una línea como `receivers: SDRplay yes, RTL-SDR yes`: compruebe que el suyo dice `yes`.
+*Ha ido bien si* `./configure` acaba con una línea como `receivers: SDRplay yes, RTL-SDR yes` (compruebe que su equipo dice `yes`; si dice `no`, falta su librería del paso 1: instálela y repita este paso) y `make` termina sin la palabra `Error`.
 
-**4. Comprobar (opcional).** *(su usuario)* Pasa las pruebas de las reglas del receptor, la memoria y las sentencias NMEA; no toca la instalación.
+**4. Comprobar (opcional).** *(su usuario)* Pasa las pruebas de las reglas del receptor, la memoria y las sentencias NMEA. No toca la instalación ni necesita radio.
 
 ```bash
 make check
 ```
 
-**5. Instalar los programas.** *(con `sudo`)* Van a `/usr/local/bin`; la interfaz web y la base de datos, a `/opt/Navtex`.
+*Ha ido bien si* el resumen dice `# FAIL:  0`.
+
+**5. Instalar los programas.** *(con `sudo`)* Copia los dos programas a `/usr/local/bin` y la interfaz web y la base de datos a `/opt/Navtex`. Si ya había una instalación, conserva sus datos. Al instalar sale `Keeping the existing /opt/Navtex/Navtex.db`: es la señal de que la base de datos no se ha tocado.
 
 ```bash
 sudo make install
 ```
 
-**6. Montar los servicios.** *(con `sudo`)* Toma como usuario el que ejecuta `sudo`, o el que se indique con `--usuario`.
+*Ha ido bien si* existe `/opt/Navtex/build/index.html`.
+
+**6. Montar los servicios.** *(con `sudo`)* Crea los servicios de systemd, los deja a nombre de **su usuario** (el que ejecuta `sudo`; nunca `root`), los arranca y los deja puestos para cada arranque del equipo. También anota de qué carpeta se actualizará con el botón de la página. Se puede repetir cuantas veces haga falta: no borra nada y conserva `/etc/default/navtex`.
 
 ```bash
 sudo sh tools/instalar-servicios.sh
 ```
 
-**7. Abrir la interfaz:** `http://<equipo>:8080/`. Elija equipo y banda de cada receptor en la pestaña Receptores. Si hay cortafuegos, abra ese puerto a la red local (y, si usa la salida NMEA 0183 por TCP, también el puerto que elija para ella):
+*Ha ido bien si* al final dice `navtex-web: active` y el estado de los dos receptores, y «Actualización desde la página (Acerca de): sí, desde /opt/navtex-src». Si dice que el cortafuegos no abre el puerto, da también la orden para abrirlo.
+
+**7. El puerto.** La página queda en el **8080**. Si ese puerto ya lo usa otro programa (Navtex usa de serie el 8080 y Wefax el 8081), cámbielo en `/etc/default/navtex` (línea `WEB_PORT=`) y reinicie: `sudo systemctl restart navtex-web`. Si hay cortafuegos, ábralo a su red local (ponga su rango: `10.0.0.0/8`, `172.16.0.0/12` o `192.168.0.0/16`):
 
 ```bash
 sudo ufw allow from 192.168.0.0/16 to any port 8080 proto tcp
 ```
 
+**8. Abrir la interfaz:** `http://<equipo>:8080/` desde cualquier equipo de la red. Elija equipo y banda de cada receptor en la pestaña **Receptores**. Si usa la salida NMEA 0183 por TCP, abra también en el cortafuegos el puerto que elija para ella.
+
+**Si algo no arranca:** `systemctl status navtex-web --no-pager` y `journalctl -u 'navtex-receiver@*' -n 30 --no-pager` dicen por qué.
+
 ### Actualizar
 
-Desde la carpeta del código y **con su usuario** (el dueño de esa carpeta), no como `root`; solo `make install` y el reinicio llevan `sudo`. O con el botón de la página: véase más abajo.
+Hay dos formas, y hacen lo mismo: el botón de la página (Acerca de > **Actualización**, véase [Actualizar desde la página](#actualizar-desde-la-página)) o estas órdenes. La primera vez que se pasa de una versión sin botón, hay que hacerlo a mano.
+
+Desde la carpeta del código y **con su usuario**, no como `root`; solo los pasos 4 a 6 llevan `sudo`:
 
 ```bash
 cd /opt/navtex-src
-git pull
-autoreconf -i && automake --add-missing; autoreconf
-./configure && make
-sudo make install
-sudo systemctl restart navtex-web navtex-receiver@1 navtex-receiver@2
 ```
 
-La base de datos con los mensajes y los ajustes se conserva (`Keeping the existing /opt/Navtex/Navtex.db`). Después, recargue la página con Ctrl+F5: la versión instalada se lee bajo el nombre, en la cabecera, y en `curl -s http://127.0.0.1:8080/api/status`.
+1. **Bajar lo nuevo:**
 
-La carpeta del código puede estar donde quiera (por ejemplo `/opt/navtex-src`), pero no es `/opt/Navtex`: esa es la de los datos, y **no se borra** (guarda `Navtex.db` y la interfaz instalada).
+   ```bash
+   git pull
+   ```
+
+   Debe listar los archivos que cambian, o decir «Ya está actualizado».
+
+2. **Compilar:**
+
+   ```bash
+   autoreconf -i && automake --add-missing; autoreconf
+   ./configure && make
+   ```
+
+3. **Comprobar (opcional):** `make check`.
+
+4. **Instalar:**
+
+   ```bash
+   sudo make install
+   ```
+
+5. **Servicios:** repítalo siempre; no cuesta nada y recoge cualquier cambio de los servicios.
+
+   ```bash
+   sudo sh tools/instalar-servicios.sh
+   ```
+
+6. **Reiniciar:**
+
+   ```bash
+   sudo systemctl restart navtex-web navtex-receiver@1 navtex-receiver@2
+   ```
+
+7. **Comprobar la versión:** recargue la página con Ctrl+F5; la versión se lee bajo el nombre, en la cabecera. Desde el terminal (con su puerto, si lo cambió): `curl -s http://127.0.0.1:8080/api/status` responde un JSON con la versión.
+
+La base de datos con los mensajes y los ajustes se conservan: la actualización solo sustituye los programas y la interfaz.
+
+**Fallos corrientes al actualizar**
+
+| Lo que sale | Por qué | Qué hacer |
+|---|---|---|
+| `fatal: no es un repositorio git` | Está en `/opt/Navtex` (los datos), no en la carpeta del código | `cd /opt/navtex-src` |
+| `make: No hay ninguna regla para construir el objetivo 'install'` | Lo mismo: esa carpeta no tiene el código | `cd /opt/navtex-src` |
+| `fatal: detected dubious ownership` | Está como `root` en una carpeta de su usuario | Salga de root (`exit`) y repita con su usuario |
+| `sudo: tools/instalar-servicios.sh: command not found` | Falta `sh` delante (en versiones antiguas el guion no era ejecutable) | `sudo sh tools/instalar-servicios.sh` |
+| Sigue saliendo la versión anterior | No se reiniciaron los servicios, o el navegador guarda la página vieja | Paso 6 y Ctrl+F5; si no, `make clean && make` y repita desde el 4 |
+| `git pull` dice que hay cambios locales | Se tocó algún archivo del código | `git status` los enseña; `git stash` los aparta |
+
+**Si el código está en la propia `/opt/Navtex`** (instalaciones muy antiguas): a mano funciona, pero el botón de la página no. `git status` enseña como archivos sin seguir `Navtex.db` y `build/`: son sus datos y la interfaz instalada. No los borre ni use `git clean`.
 
 ### Si el código está en otra carpeta
 
