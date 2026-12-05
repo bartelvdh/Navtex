@@ -13,7 +13,7 @@
 #   1. deja /opt/Navtex y su base de datos a nombre del usuario de servicio;
 #   2. crea /etc/default/navtex (puerto de la interfaz web) si no existe;
 #   3. instala la interfaz web y dos receptores (1 y 2), sin root. Qué equipo
-#      usa cada uno y en qué banda se elige en la web, pestaña Receptores;
+#      usa cada uno y en qué banda se elige en la web, en Configuración (la rueda);
 #   4. si hay otros servicios que usan el receptor SDRplay (SDRconnect, SDR++
 #      en modo servidor), el receptor 1 queda incompatible con ellos: arrancar
 #      uno para el otro. En ese caso el receptor 1 no arranca solo;
@@ -132,7 +132,7 @@ else
   systemctl enable navtex-receiver@1.service
   systemctl restart navtex-receiver@1.service
 fi
-echo "El receptor 2 está en marcha y espera a que lo encienda en la web (pestaña Receptores)."
+echo "El receptor 2 está en marcha y espera a que lo encienda en la web (en Configuración, el botón de la rueda)."
 if [ "$ACTUALIZA" = si ]; then
   echo "Actualización desde la página (Acerca de): sí, desde $DIR"
   case "$DIR/" in /opt/Navtex/*) echo "  Aviso: el código está dentro de /opt/Navtex, la carpeta de datos: el botón no actualizará. Clónelo en otra carpeta (por ejemplo /opt/navtex-src) y ejecute esto desde ella." ;; esac

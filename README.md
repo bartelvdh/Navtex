@@ -159,7 +159,7 @@ sudo sh tools/instalar-servicios.sh
 sudo ufw allow from 192.168.0.0/16 to any port 8080 proto tcp
 ```
 
-**8. Abrir la interfaz:** `http://<equipo>:8080/` desde cualquier equipo de la red. Elija equipo y banda de cada receptor en la pestaña **Receptores**. Si usa la salida NMEA 0183 por TCP, abra también en el cortafuegos el puerto que elija para ella.
+**8. Abrir la interfaz:** `http://<equipo>:8080/` desde cualquier equipo de la red. Elija equipo y banda de cada receptor en **Configuración** (el botón de la rueda de la cabecera). Si usa la salida NMEA 0183 por TCP, abra también en el cortafuegos el puerto que elija para ella.
 
 **Si algo no arranca:** `systemctl status navtex-web --no-pager` y `journalctl -u 'navtex-receiver@*' -n 30 --no-pager` dicen por qué.
 
@@ -401,7 +401,7 @@ Todas las llamadas están en [API](#api). La salida NMEA 0183 por TCP se puede m
 
 ## La interfaz web
 
-La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versión debajo y la raya de color. Tiene las tres pestañas (Mensajes, Estaciones y Receptores) y, a la derecha, el botón de pantalla completa, el de configuración, el botón de aspecto, el de idioma y «Acerca de», con la versión, las normas que sigue y los créditos.
+La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versión debajo y la raya de color. Tiene las pestañas Mensajes y Estaciones, el botón de **Configuración** (la rueda: receptores, posición propia, conservación de los mensajes y salidas NMEA / Signal K; antes era la pestaña Receptores) y, a la derecha, el botón de pantalla completa, el de configuración, el botón de aspecto, el de idioma y «Acerca de», con la versión, las normas que sigue y los créditos.
 
 **Idioma.** Español o inglés. De serie, el del navegador; el botón `EN` / `ES` lo cambia y se recuerda en ese navegador. Los mensajes se muestran siempre tal como se reciben.
 
@@ -455,7 +455,7 @@ Un receptor escucha una banda o la otra: 518 y 490 kHz van juntas porque están 
 
 Vale con RSP1A, RSP1B, RSP2, RSPdx y RSPdx-R2. En el RSPdx y el RSPdx-R2 se elige la toma de antena (A, B o C); la alimentación por el coaxial solo existe en la toma B.
 
-**Ganancia** (desde la 1.11.0, pestaña Receptores). El SDRplay tiene dos etapas y las dos se pueden fijar:
+**Ganancia** (desde la 1.11.0, en Configuración). El SDRplay tiene dos etapas y las dos se pueden fijar:
 
 | Ajuste | Qué es | De serie |
 | :--- | :--- | :--- |
@@ -483,7 +483,7 @@ Desde la 1.10.0 el RTL-SDR se recibe con tres ajustes que **bartelvdh** probó e
 | Ganancia fija de 10 dB | En lugar de la automática del sintonizador; la pensó para antenas activas de NAVTEX (Furuno) | Blog V4 y conversor externo |
 | Filtro de FI del sintonizador a 350 kHz | Deja fuera lo que queda lejos de 490 y 518 kHz | Blog V4 y conversor externo |
 
-En muestreo directo (Nooelec NESDR SMArt v5, Blog V3) la antena no pasa por el sintonizador: solo cambia el muestreo. La ganancia se cambia en la pestaña Receptores (un número en dB, o `auto` para la automática de antes), y ahí mismo *Muestreo* permite volver a las 252 000 muestras/s si con su equipo fuese peor. **En este fork no se ha probado con señal real**: solo que el filtro deja pasar los dos canales y quita lo que se plegaría sobre ellos, y que una grabación real pasada por él se descodifica igual.
+En muestreo directo (Nooelec NESDR SMArt v5, Blog V3) la antena no pasa por el sintonizador: solo cambia el muestreo. La ganancia se cambia en Configuración (un número en dB, o `auto` para la automática de antes), y ahí mismo *Muestreo* permite volver a las 252 000 muestras/s si con su equipo fuese peor. **En este fork no se ha probado con señal real**: solo que el filtro deja pasar los dos canales y quita lo que se plegaría sobre ellos, y que una grabación real pasada por él se descodifica igual.
 
 Con 8 bits y sin filtros de entrada, un RTL-SDR recibe NAVTEX peor que un SDRplay: en onda media las emisoras de radiodifusión cercanas lo saturan con facilidad. Una antena de NAVTEX, que solo deja pasar su banda, lo resuelve en buena parte.
 
@@ -606,11 +606,11 @@ El pitido depende del navegador: la mayoría no deja sonar una página hasta que
 
 **Borrar.** El usuario no puede borrar mensajes de la memoria (MSC.508(105), 6.1.1): no hay botón ni llamada de la API para ello (`/api/messages/delete/…` contesta 410). Un mensaje sale solo, al cumplir su tiempo de conservación sin volver a oírse. Hasta la versión 1.6.1 se podían ocultar; al actualizar, los que estuvieran ocultos vuelven a verse.
 
-**Conservación.** De serie, un mensaje se borra a las 72 horas de la última vez que se oyó. Se puede alargar hasta un año (pestaña Receptores). Mientras la estación lo siga emitiendo, no se borra.
+**Conservación.** De serie, un mensaje se borra a las 72 horas de la última vez que se oyó. Se puede alargar hasta un año (en Configuración, el botón de la rueda). Mientras la estación lo siga emitiendo, no se borra.
 
 ## KiwiSDR
 
-Un [KiwiSDR](http://kiwisdr.com) es un receptor de 0 a 30 MHz que se usa por la red; puede ser el suyo o el de otra persona. En **Receptores**, en *Equipo*, elija *KiwiSDR* y escriba su nombre o dirección, el puerto (8073) y la contraseña si la pide.
+Un [KiwiSDR](http://kiwisdr.com) es un receptor de 0 a 30 MHz que se usa por la red; puede ser el suyo o el de otra persona. En **Configuración** (el botón de la rueda), en *Equipo*, elija *KiwiSDR* y escriba su nombre o dirección, el puerto (8073) y la contraseña si la pide.
 
 - **Dos canales en onda media.** Un KiwiSDR da 12 kHz por canal y 518 y 490 kHz están a 28 kHz: Navtex le toma dos canales a la vez, uno en cada frecuencia. En 4209,5 kHz, uno. Un KiwiSDR tiene 4 u 8 canales en total.
 - **Queda conectado.** NAVTEX se escucha todo el día. Los KiwiSDR públicos limitan el tiempo de cada visitante, a veces no admiten dos conexiones desde la misma dirección, y tienen dueño: para esto use uno propio o pida permiso. Si está lleno o corta, Navtex lo dice en su registro y vuelve a probar al minuto.
@@ -619,7 +619,7 @@ Un [KiwiSDR](http://kiwisdr.com) es un receptor de 0 a 30 MHz que se usa por la 
 
 El protocolo es el del cliente de referencia, [kiwiclient](https://github.com/jks-prv/kiwiclient), leído de su código; no se copia nada de él. **Probado** contra un KiwiSDR de pega que emite una grabación real de NAVTEX (Mondolfo, 518 kHz): el mensaje se descodifica y se guarda. **Sin probar con un KiwiSDR de verdad.**
 
-![KiwiSDR y Signal K en la pestaña Receptores](docs/img/kiwi_signalk.png)
+![KiwiSDR y Signal K en Configuración](docs/img/kiwi_signalk.png)
 
 ## Salida NMEA 0183
 
@@ -666,7 +666,7 @@ $CRHBT,30,A,1*10                                        cada 30 s: latido
 
 Por TCP acepta `$--ACN,hhmmss.ss,,3,1,A,C*hh` (reconocer) y `…,Q,C` (repetir la alerta); silenciar (S) y transferir (O) no existen aquí y se contestan con `ARC`. Los formatos están tomados de manuales de equipos que las usan, no de las normas; el identificador (3), la categoría (B) y la prioridad (aviso) de la alerta están sin confirmar.
 
-Se ajusta en la pestaña Receptores:
+Se ajusta en Configuración (el botón de la rueda):
 
 - **UDP**: destino `equipo:puerto` (vale la dirección de difusión de la red, por ejemplo `192.168.1.255:10110`). Una sentencia por datagrama.
 - **TCP**: puerto de un servidor al que se conectan los programas (hasta 8 a la vez).

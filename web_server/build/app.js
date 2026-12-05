@@ -233,7 +233,7 @@
     var fresco = isFinite(vivo) && ahora - vivo < 3 * 60000;
     var origen = estado[p + 'source'] === 'rtlsdr' ? 'RTL-SDR' : estado[p + 'source'] === 'sdrplay' ? 'SDRplay' : estado[p + 'source'] === 'kiwi' ? 'KiwiSDR' : '';
     var banda = estado[p + 'band'] === 'hf' ? tr('4209,5 kHz') : tr('518 y 490 kHz');
-    if (st === 'off') return { ok: null, texto: tr('Apagado'), detalle: tr('se enciende en Receptores') };
+    if (st === 'off') return { ok: null, texto: tr('Apagado'), detalle: tr('se enciende en Configuración') };
     if (st === 'starting' || (st === 'receiving' && !fresco && isFinite(vivo) && ahora - vivo < 6 * 60000)) return { ok: null, texto: tr('Arrancando'), detalle: banda + (origen ? ' · ' + origen : '') };
     // lo que dice el SDRplay de su ganancia, y si no admitió el paso de RF pedido
     var gan = /^LNA (\d+) dB, IF (\d+) dB$/.exec(estado[p + 'rf_gain'] || '');
@@ -634,6 +634,8 @@
     else if (m) texto = tr('En uso: la escrita, ') + m.lat.toFixed(3) + ', ' + m.lon.toFixed(3) + ' (' + localizador(m) + ').';
     else texto = tr('Sin posición.');
     $('posicion-actual').textContent = texto;
+    // En Estaciones solo se dice cuál se usa: se cambia en Configuración
+    $('posicion-resumen').textContent = tr('Mi posición. ') + texto + ' ' + tr('Se cambia en Configuración (el botón de la rueda).');
     posPintada = p;
   }
   // El GPS se mueve: las listas solo se rehacen si la posición cambia de verdad
@@ -896,13 +898,20 @@
   }
 
   // ----------------------------------------------------------------- inicio
+  // Una vista cada vez: las pestañas de la barra y, aparte, Configuración (el botón de la rueda), que es
+  // la vista de los receptores, la posición, la conservación de los mensajes y las salidas
+  var VISTAS = ['mensajes', 'estaciones', 'receptores', 'acerca'];
+  function mostrarVista(v) {
+    Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (q) { q.classList.toggle('activa', q.getAttribute('data-vista') === v); });
+    $('ajustes-boton').classList.toggle('activa', v === 'receptores');
+    $('ajustes-boton').setAttribute('aria-pressed', v === 'receptores' ? 'true' : 'false');
+    VISTAS.forEach(function (n) { $('vista-' + n).hidden = n !== v; });
+    $('estado-ajustes').hidden = true;
+    $('estado-receptores').hidden = true;
+    $('estado-posicion').hidden = true;
+  }
   Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (p) {
-    p.addEventListener('click', function () {
-      Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (q) { q.classList.toggle('activa', q === p); });
-      ['mensajes', 'estaciones', 'receptores', 'acerca'].forEach(function (v) { $('vista-' + v).hidden = v !== p.getAttribute('data-vista'); });
-      $('estado-ajustes').hidden = true;
-      $('estado-receptores').hidden = true;
-    });
+    p.addEventListener('click', function () { mostrarVista(p.getAttribute('data-vista')); });
   });
   Array.prototype.forEach.call(document.querySelectorAll('.chip[data-freq]'), function (c) {
     c.addEventListener('click', function () {
@@ -1076,38 +1085,38 @@
     mirar();
   })();
 
-  // Configuración: atajo de la cabecera a la pantalla de ajustes (Receptores)
+  // Configuración: la pantalla de los receptores, la posición y las salidas se abre con el botón de la rueda (no hay pestaña)
   (function () {
     var b = $('ajustes-boton');
     b.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 4.754a3.246 3.246 0 1 0 0 6.492 3.246 3.246 0 0 0 0-6.492M5.754 8a2.246 2.246 0 1 1 4.492 0 2.246 2.246 0 0 1-4.492 0"/><path d="M9.796 1.343c-.527-1.79-3.065-1.79-3.592 0l-.094.319a.873.873 0 0 1-1.255.52l-.292-.16c-1.64-.892-3.433.902-2.54 2.541l.159.292a.873.873 0 0 1-.52 1.255l-.319.094c-1.79.527-1.79 3.065 0 3.592l.319.094a.873.873 0 0 1 .52 1.255l-.16.292c-.892 1.64.901 3.434 2.541 2.54l.292-.159a.873.873 0 0 1 1.255.52l.094.319c.527 1.79 3.065 1.79 3.592 0l.094-.319a.873.873 0 0 1 1.255-.52l.292.16c1.64.893 3.434-.902 2.54-2.541l-.159-.292a.873.873 0 0 1 .52-1.255l.319-.094c1.79-.527 1.79-3.065 0-3.592l-.319-.094a.873.873 0 0 1-.52-1.255l.16-.292c.893-1.64-.902-3.433-2.541-2.54l-.292.159a.873.873 0 0 1-1.255-.52zm-2.633.283c.246-.835 1.428-.835 1.674 0l.094.319a1.873 1.873 0 0 0 2.693 1.115l.291-.16c.764-.415 1.6.42 1.184 1.185l-.159.292a1.873 1.873 0 0 0 1.116 2.692l.318.094c.835.246.835 1.428 0 1.674l-.319.094a1.873 1.873 0 0 0-1.115 2.693l.16.291c.415.764-.42 1.6-1.185 1.184l-.291-.159a1.873 1.873 0 0 0-2.693 1.116l-.094.318c-.246.835-1.428.835-1.674 0l-.094-.319a1.873 1.873 0 0 0-2.692-1.115l-.292.16c-.764.415-1.6-.42-1.184-1.185l.159-.291A1.873 1.873 0 0 0 1.945 8.93l-.319-.094c-.835-.246-.835-1.428 0-1.674l.319-.094A1.873 1.873 0 0 0 3.06 4.377l-.16-.292c-.415-.764.42-1.6 1.185-1.184l.292.159a1.873 1.873 0 0 0 2.692-1.115z"/></svg>';
     b.title = tr('Configuración');
     b.setAttribute('aria-label', b.title);
-    b.addEventListener('click', function () { $('pestana-receptores').click(); });
+    b.addEventListener('click', function () { mostrarVista('receptores'); });
   })();
 
   $('form-posicion').addEventListener('submit', function (ev) {
     ev.preventDefault();
     var p = leerPosicion($('posicion').value);
-    if (!p) { avisar('estado-ajustes', false, tr('No entiendo esa posición. Ejemplos: 36.53, -6.29 o IM66uq.')); return; }
+    if (!p) { avisar('estado-posicion', false, tr('No entiendo esa posición. Ejemplos: 36.53, -6.29 o IM66uq.')); return; }
     var valor = p.lat.toFixed(4) + ',' + p.lon.toFixed(4);
     ajustes.position = valor;
     enviar('/api/settings/position/' + valor).then(function () {
       $('posicion').value = '';
-      avisar('estado-ajustes', true, tr('Posición guardada.'));
+      avisar('estado-posicion', true, tr('Posición guardada.'));
       pintarPosicion(); pintarAjustes(); pintarProximas(); pintarLista();
-    }).catch(function (e) { avisar('estado-ajustes', false, tr('No se pudo guardar: ') + e.message + '.'); });
+    }).catch(function (e) { avisar('estado-posicion', false, tr('No se pudo guardar: ') + e.message + '.'); });
   });
   $('quitar-posicion').addEventListener('click', function () {
     ajustes.position = '';
     enviar('/api/settings/position/').then(function () { pintarPosicion(); pintarAjustes(); pintarProximas(); pintarLista(); })
-      .catch(function (e) { avisar('estado-ajustes', false, tr('No se pudo guardar: ') + e.message + '.'); });
+      .catch(function (e) { avisar('estado-posicion', false, tr('No se pudo guardar: ') + e.message + '.'); });
   });
 
   $('usar-gps').addEventListener('change', function () {
     ajustes.position_source = $('usar-gps').checked ? 'gps' : 'manual';
     enviar('/api/settings/position_source/' + ajustes.position_source).then(function () {
       pintarPosicion(); pintarAjustes(); pintarProximas(); pintarLista();
-    }).catch(function (e) { avisar('estado-ajustes', false, tr('No se pudo guardar: ') + e.message + '.'); });
+    }).catch(function (e) { avisar('estado-posicion', false, tr('No se pudo guardar: ') + e.message + '.'); });
   });
 
   montarEstado();

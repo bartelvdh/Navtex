@@ -132,6 +132,7 @@ h2 { margin: 0 0 8px; font-size: 18px; }
   font: 700 13px/1 var(--mono); color: var(--suave); background: var(--panel); border: 1px solid var(--borde); border-radius: 999px; cursor: pointer;
 }
 .boton-icono:hover { color: var(--texto); border-color: var(--acento); }
+.boton-icono.activa { background: var(--acento-fondo); border-color: var(--acento); color: var(--acento); }
 .boton-icono:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
 .boton-icono svg { display: block; }
 .tema-elegir { position: relative; }

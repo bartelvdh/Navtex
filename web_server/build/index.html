@@ -28,7 +28,6 @@
     <nav class="pestanas" aria-label="Secciones">
       <button type="button" class="pestana activa" data-vista="mensajes" id="pestana-mensajes">Mensajes <span class="cuenta" id="cuenta-nuevos" hidden></span></button>
       <button type="button" class="pestana" data-vista="estaciones" id="pestana-estaciones">Estaciones</button>
-      <button type="button" class="pestana" data-vista="receptores" id="pestana-receptores">Receptores</button>
       <div class="ajustes-vista">
         <button type="button" class="boton-icono" id="pantalla-boton" aria-label="Pantalla completa" hidden></button>
         <button type="button" class="boton-icono" id="ajustes-boton" aria-label="Configuración"></button>
@@ -86,6 +85,20 @@
     </section>
 
     <section id="vista-estaciones" aria-label="Estaciones" hidden>
+      <p class="nota" id="posicion-resumen"></p>
+      <div class="tarjeta" id="tarjeta-proximas">
+        <h2>Próximas emisiones de las estaciones que sigo</h2>
+        <ol class="proximas" id="proximas"></ol>
+      </div>
+      <div class="tarjetas" id="ajustes"></div>
+      <p class="aviso" id="estado-ajustes" hidden></p>
+      <p class="nota" id="fuente-estaciones"></p>
+      <p class="nota">En la cabecera de cada mensaje, <span class="mono">ZCZC GA12</span>, la primera letra es la estación y la segunda el tema. Seguir una letra muestra los mensajes de todas las estaciones que la usan; las lejanas con la misma letra solo llegan de noche. Los temas A, B, D y L no se pueden quitar, como en un receptor NAVTEX homologado.</p>
+    </section>
+
+    <section id="vista-receptores" aria-label="Configuración" hidden>
+      <p class="nota">Hay dos receptores. Cada uno usa un equipo y escucha una banda: 518 y 490 kHz a la vez, o 4209,5 kHz. Con dos equipos se reciben las tres frecuencias a la vez; con uno solo, puede alternar por horario. Los cambios se aplican solos en unos segundos.</p>
+      <div class="tarjetas" id="receptores"></div>
       <div class="tarjeta" id="tarjeta-posicion">
         <h2>Mi posición</h2>
         <p class="nota">Con la posición, la lista de cada frecuencia se ordena por distancia y dice qué estaciones le quedan en alcance.</p>
@@ -99,20 +112,8 @@
           <button type="button" class="boton" id="quitar-posicion">Quitar</button>
         </form>
         <p class="nota" id="posicion-actual"></p>
+        <p class="aviso" id="estado-posicion" hidden></p>
       </div>
-      <div class="tarjeta" id="tarjeta-proximas">
-        <h2>Próximas emisiones de las estaciones que sigo</h2>
-        <ol class="proximas" id="proximas"></ol>
-      </div>
-      <div class="tarjetas" id="ajustes"></div>
-      <p class="aviso" id="estado-ajustes" hidden></p>
-      <p class="nota" id="fuente-estaciones"></p>
-      <p class="nota">En la cabecera de cada mensaje, <span class="mono">ZCZC GA12</span>, la primera letra es la estación y la segunda el tema. Seguir una letra muestra los mensajes de todas las estaciones que la usan; las lejanas con la misma letra solo llegan de noche. Los temas A, B, D y L no se pueden quitar, como en un receptor NAVTEX homologado.</p>
-    </section>
-
-    <section id="vista-receptores" aria-label="Receptores" hidden>
-      <p class="nota">Hay dos receptores. Cada uno usa un equipo y escucha una banda: 518 y 490 kHz a la vez, o 4209,5 kHz. Con dos equipos se reciben las tres frecuencias a la vez; con uno solo, puede alternar por horario. Los cambios se aplican solos en unos segundos.</p>
-      <div class="tarjetas" id="receptores"></div>
       <div class="tarjeta" id="tarjeta-salida">
         <h2>Mensajes: conservación y salida NMEA</h2>
         <div id="salida"></div>
