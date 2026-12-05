@@ -900,7 +900,7 @@
   // ----------------------------------------------------------------- inicio
   // Una vista cada vez: las pestañas de la barra y, aparte, Configuración (el botón de la rueda), que es
   // la vista de los receptores, la posición, la conservación de los mensajes y las salidas
-  var VISTAS = ['mensajes', 'estaciones', 'receptores', 'acerca'];
+  var VISTAS = ['mensajes', 'estaciones', 'receptores'];
   function mostrarVista(v) {
     Array.prototype.forEach.call(document.querySelectorAll('.pestana'), function (q) { q.classList.toggle('activa', q.getAttribute('data-vista') === v); });
     $('ajustes-boton').classList.toggle('activa', v === 'receptores');
@@ -1015,7 +1015,7 @@
     d.addEventListener('webkitfullscreenchange', pintar);
   })();
 
-  // Actualizar desde la página (Acerca de). La página solo pide y enseña: el trabajo lo hace un ayudante del sistema.
+  // Actualizar desde la página (Configuración, al final). La página solo pide y enseña: el trabajo lo hace un ayudante del sistema.
   (function () {
     var caja = $('actualizar'), reloj = null, eraActiva = false, pedido = 0, ultimo = null;
     var PASOS = { descargando: tr('descargando el código'), compilando: tr('compilando (puede tardar unos minutos)'), instalando: tr('instalando y reiniciando los servicios') };
@@ -1080,8 +1080,8 @@
       });
     }
     function programar(ms) { if (reloj) clearTimeout(reloj); reloj = ms ? setTimeout(mirar, ms) : null; }
-    var pestana = document.querySelector('#pestana-acerca');
-    if (pestana) pestana.addEventListener('click', function () { if (!eraActiva && !pedido) mirar(); });
+    // al abrir Configuración (donde está esta tarjeta) se vuelve a mirar
+    $('ajustes-boton').addEventListener('click', function () { if (!eraActiva && !pedido) mirar(); });
     mirar();
   })();
 

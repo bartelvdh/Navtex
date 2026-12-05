@@ -276,3 +276,5 @@ input[type="text"], input[type="password"] {
 .alarma .boton { border-color: var(--rojo); font-weight: 700; }
 /* En pantallas estrechas el botón de aspecto queda a la izquierda: el menú se abre hacia la derecha */
 @media (max-width: 640px) { .tema-menu { right: auto; left: 0; } }
+/* Título que separa Acerca de dentro de Configuración */
+h2.separa { margin: 28px 0 12px; font-size: 15px; color: var(--suave); text-transform: uppercase; letter-spacing: .06em; }

@@ -18,7 +18,7 @@
 #      en modo servidor), el receptor 1 queda incompatible con ellos: arrancar
 #      uno para el otro. En ese caso el receptor 1 no arranca solo;
 #   5. instala el ayudante de actualización: el botón «Actualizar» de la página
-#      (Acerca de) descarga, compila e instala la versión nueva desde esta carpeta.
+#      (Configuración) descarga, compila e instala la versión nueva desde esta carpeta.
 set -eu
 
 USUARIO="${SUDO_USER:-}"
@@ -134,7 +134,7 @@ else
 fi
 echo "El receptor 2 está en marcha y espera a que lo encienda en la web (en Configuración, el botón de la rueda)."
 if [ "$ACTUALIZA" = si ]; then
-  echo "Actualización desde la página (Acerca de): sí, desde $DIR"
+  echo "Actualización desde la página (Configuración): sí, desde $DIR"
   case "$DIR/" in /opt/Navtex/*) echo "  Aviso: el código está dentro de /opt/Navtex, la carpeta de datos: el botón no actualizará. Clónelo en otra carpeta (por ejemplo /opt/navtex-src) y ejecute esto desde ella." ;; esac
 else
   echo "Actualización desde la página: no (esta carpeta no es un clon de git)"

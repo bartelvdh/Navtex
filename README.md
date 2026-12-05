@@ -151,7 +151,7 @@ sudo make install
 sudo sh tools/instalar-servicios.sh
 ```
 
-*Ha ido bien si* al final dice `navtex-web: active` y el estado de los dos receptores, y «Actualización desde la página (Acerca de): sí, desde /opt/navtex-src». Si dice que el cortafuegos no abre el puerto, da también la orden para abrirlo.
+*Ha ido bien si* al final dice `navtex-web: active` y el estado de los dos receptores, y «Actualización desde la página (Configuración): sí, desde /opt/navtex-src». Si dice que el cortafuegos no abre el puerto, da también la orden para abrirlo.
 
 **7. El puerto.** La página queda en el **8080**. Si ese puerto ya lo usa otro programa (Navtex usa de serie el 8080 y Wefax el 8081), cámbielo en `/etc/default/navtex` (línea `WEB_PORT=`) y reinicie: `sudo systemctl restart navtex-web`. Si hay cortafuegos, ábralo a su red local (ponga su rango: `10.0.0.0/8`, `172.16.0.0/12` o `192.168.0.0/16`):
 
@@ -176,7 +176,7 @@ Con su usuario, sin `sudo`. Cada línea sale como `[ OK ]`, `[AVISO]` (no impide
 
 ### Actualizar
 
-Hay dos formas, y hacen lo mismo: el botón de la página (Acerca de > **Actualización**, véase [Actualizar desde la página](#actualizar-desde-la-página)) o estas órdenes. La primera vez que se pasa de una versión sin botón, hay que hacerlo a mano.
+Hay dos formas, y hacen lo mismo: el botón de la página (Configuración > **Actualización**, véase [Actualizar desde la página](#actualizar-desde-la-página)) o estas órdenes. La primera vez que se pasa de una versión sin botón, hay que hacerlo a mano.
 
 Desde la carpeta del código y **con su usuario**, no como `root`; solo los pasos 4 a 6 llevan `sudo`:
 
@@ -261,7 +261,7 @@ sudo make uninstall                              # quita los programas de /usr/l
 
 ## Actualizar desde la página
 
-En **Acerca de** hay una tarjeta **Actualización**: *Buscar actualización* mira en GitHub si hay una versión nueva y *Actualizar ahora* la descarga, la compila, la instala y reinicia los servicios. La página se recarga sola al acabar. Es lo mismo que los pasos de [Actualizar](#actualizar), sin terminal.
+En **Configuración** (el botón de la rueda), al final, hay una tarjeta **Actualización**: *Buscar actualización* mira en GitHub si hay una versión nueva y *Actualizar ahora* la descarga, la compila, la instala y reinicia los servicios. La página se recarga sola al acabar. Es lo mismo que los pasos de [Actualizar](#actualizar), sin terminal.
 
 - **Cómo funciona.** La interfaz web no tiene privilegios y no actualiza nada: solo deja una petición en `/opt/Navtex/actualizar.pedido`. systemd (`navtex-update.path`) la ve y arranca como root el ayudante `/usr/local/share/navtex/actualizar.sh`, que hace el trabajo y lo va contando en `/opt/Navtex/actualizacion.json`; el detalle de la compilación queda en `/opt/Navtex/actualizacion.log`. El código se descarga y se compila con el dueño de la carpeta del código; solo la instalación va como root.
 - **Qué hace falta.** Que el código sea un clon de git y haber ejecutado desde su carpeta `sudo sh tools/instalar-servicios.sh` con esta versión o una posterior (la primera vez, a mano: es lo que monta el ayudante). Internet.
@@ -401,7 +401,7 @@ Todas las llamadas están en [API](#api). La salida NMEA 0183 por TCP se puede m
 
 ## La interfaz web
 
-La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versión debajo y la raya de color. Tiene las pestañas Mensajes y Estaciones, el botón de **Configuración** (la rueda: receptores, posición propia, conservación de los mensajes y salidas NMEA / Signal K; antes era la pestaña Receptores) y, a la derecha, el botón de pantalla completa, el botón de aspecto, el de idioma y «Acerca de», con la versión, las normas que sigue y los créditos.
+La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versión debajo y la raya de color. Tiene las pestañas Mensajes y Estaciones y, a la derecha, el botón de pantalla completa, el de **Configuración** (la rueda), el de aspecto y el de idioma. Configuración reúne en una pantalla lo que antes eran las pestañas Receptores y Acerca de: los receptores, la posición propia, la conservación de los mensajes, las salidas NMEA / Signal K y, al final, Acerca de (versión, normas que sigue, créditos) con la tarjeta de actualización.
 
 **Idioma.** Español o inglés. De serie, el del navegador; el botón `EN` / `ES` lo cambia y se recuerda en ese navegador. Los mensajes se muestran siempre tal como se reciben.
 
