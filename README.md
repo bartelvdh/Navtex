@@ -401,7 +401,7 @@ Todas las llamadas están en [API](#api). La salida NMEA 0183 por TCP se puede m
 
 ## La interfaz web
 
-La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versión debajo y la raya de color. Tiene las pestañas Mensajes y Estaciones, el botón de **Configuración** (la rueda: receptores, posición propia, conservación de los mensajes y salidas NMEA / Signal K; antes era la pestaña Receptores) y, a la derecha, el botón de pantalla completa, el de configuración, el botón de aspecto, el de idioma y «Acerca de», con la versión, las normas que sigue y los créditos.
+La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versión debajo y la raya de color. Tiene las pestañas Mensajes y Estaciones, el botón de **Configuración** (la rueda: receptores, posición propia, conservación de los mensajes y salidas NMEA / Signal K; antes era la pestaña Receptores) y, a la derecha, el botón de pantalla completa, el botón de aspecto, el de idioma y «Acerca de», con la versión, las normas que sigue y los créditos.
 
 **Idioma.** Español o inglés. De serie, el del navegador; el botón `EN` / `ES` lo cambia y se recuerda en ese navegador. Los mensajes se muestran siempre tal como se reciben.
 
