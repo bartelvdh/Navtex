@@ -90,13 +90,24 @@ Cada apartado de la interfaz se explica en [La interfaz web](#la-interfaz-web).
 
 ## Instalación
 
-**1. Dependencias.** Si va a usar un SDRplay, instale antes su API.
+> **Con qué usuario.** Todas las órdenes de este apartado se dan con **su usuario normal**, no como `root`: las que necesitan permisos de administrador llevan `sudo` delante, y las que no lo llevan no lo necesitan. No abra una sesión de root (`sudo su`, `su -`): `git` protesta en una carpeta que no es suya, `~` deja de ser su carpeta, y los servicios quedarían a nombre de `root`. En cada paso se dice quién lo hace.
+
+| Paso | Quién |
+|---|---|
+| 1. Dependencias | `sudo` |
+| 2. Descargar el código | `sudo` solo para crear `/opt/navtex-src`; el `git clone`, su usuario |
+| 3. Compilar · 4. Comprobar | su usuario |
+| 5. Instalar los programas | `sudo` |
+| 6. Montar los servicios | `sudo` (el servicio corre con su usuario, no con `root`) |
+| Actualizar | `git pull` y compilar, su usuario; `make install` y reiniciar, `sudo` |
+
+**1. Dependencias.** *(con `sudo`)* Si va a usar un SDRplay, instale antes su API.
 
 ```bash
 sudo apt install git build-essential autoconf automake libcjson-dev libsqlite3-dev libmicrohttpd-dev sqlite3 librtlsdr-dev
 ```
 
-**2. Descargar el código.** En `/opt/navtex-src`, a nombre de su usuario. No en `/opt/Navtex`: esa es la carpeta de la interfaz instalada y de los datos.
+**2. Descargar el código.** *(su usuario; `sudo` solo para crear la carpeta)* En `/opt/navtex-src`, a nombre de su usuario. No en `/opt/Navtex`: esa es la carpeta de la interfaz instalada y de los datos.
 
 ```bash
 sudo mkdir -p /opt/navtex-src && sudo chown "$USER" /opt/navtex-src
@@ -104,7 +115,7 @@ git clone https://github.com/EA7JRS/Navtex.git /opt/navtex-src
 cd /opt/navtex-src
 ```
 
-**3. Compilar.**
+**3. Compilar.** *(su usuario, sin `sudo`)*
 
 ```bash
 autoreconf -i && automake --add-missing; autoreconf
@@ -114,19 +125,19 @@ make
 
 `./configure` acaba con una línea como `receivers: SDRplay yes, RTL-SDR yes`: compruebe que el suyo dice `yes`.
 
-**4. Comprobar (opcional).** Pasa las pruebas de las reglas del receptor, la memoria y las sentencias NMEA; no toca la instalación.
+**4. Comprobar (opcional).** *(su usuario)* Pasa las pruebas de las reglas del receptor, la memoria y las sentencias NMEA; no toca la instalación.
 
 ```bash
 make check
 ```
 
-**5. Instalar los programas.** Van a `/usr/local/bin`; la interfaz web y la base de datos, a `/opt/Navtex`.
+**5. Instalar los programas.** *(con `sudo`)* Van a `/usr/local/bin`; la interfaz web y la base de datos, a `/opt/Navtex`.
 
 ```bash
 sudo make install
 ```
 
-**6. Montar los servicios.** Toma como usuario el que ejecuta `sudo`, o el que se indique con `--usuario`.
+**6. Montar los servicios.** *(con `sudo`)* Toma como usuario el que ejecuta `sudo`, o el que se indique con `--usuario`.
 
 ```bash
 sudo sh tools/instalar-servicios.sh
@@ -140,7 +151,7 @@ sudo ufw allow from 192.168.0.0/16 to any port 8080 proto tcp
 
 ### Actualizar
 
-Desde la carpeta del código, con el usuario dueño de esa carpeta (o con el botón de la página: véase más abajo):
+Desde la carpeta del código y **con su usuario** (el dueño de esa carpeta), no como `root`; solo `make install` y el reinicio llevan `sudo`. O con el botón de la página: véase más abajo.
 
 ```bash
 cd /opt/navtex-src
@@ -157,7 +168,7 @@ La carpeta del código puede estar donde quiera (por ejemplo `/opt/navtex-src`),
 
 ### Si el código está en otra carpeta
 
-Las instalaciones anteriores lo tienen en la carpeta personal (`~/Navtex`). Para llevarlo a `/opt/navtex-src` sin perder nada:
+Las instalaciones anteriores lo tienen en la carpeta personal (`~/Navtex`). Para llevarlo a `/opt/navtex-src` sin perder nada, con su usuario (no como `root`: `~` sería `/root`):
 
 ```bash
 sudo mv ~/Navtex /opt/navtex-src
@@ -168,6 +179,8 @@ sudo sh tools/instalar-servicios.sh
 La última orden anota la carpeta nueva para el botón de actualizar de la página. Los datos de `/opt/Navtex` no se tocan.
 
 ### Desinstalar
+
+Con su usuario, desde la carpeta del código; las dos órdenes llevan `sudo`.
 
 ```bash
 sudo sh tools/instalar-servicios.sh --quitar     # para y retira los servicios
