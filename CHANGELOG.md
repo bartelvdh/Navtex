@@ -2,6 +2,11 @@
 
 Fork EA7JRS/Navtex del receptor NAVTEX de bartelvdh. Las entradas dicen también qué se probó y qué no. Lo descrito en una fase puede haber cambiado en las posteriores (por ejemplo, los servicios y sus ajustes): el estado actual es el del [README](README.md).
 
+## Sin publicar
+
+- **`tools/comprobar.sh`**: repasa la instalación desde el terminal (paquetes, programas y librerías, receptor, carpetas, servicios, puerto y versión) y dice qué está bien y qué falta. Solo lee.
+- README: la instalación y la actualización, paso a paso, con qué usuario se da cada orden, el código en `/opt/navtex-src` y los fallos corrientes.
+
 ## [1.11.0] - 2026-12-04
 
 - **Ganancia del SDRplay en la página** (Receptores): paso de reducción de la ganancia de RF (antes fijo en 0) y ganancia de FI automática o fija (`rxN.lna`, `rxN.ifgr`, `-G`, `-R`). El estado enseña la reducción que el equipo dice aplicar. Si no admite el paso elegido, arranca con el de serie y lo dice. La toma de antena A / B / C del RSPdx y el RSPdx-R2 y el bias T ya estaban.

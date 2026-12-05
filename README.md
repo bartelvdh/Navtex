@@ -163,6 +163,17 @@ sudo ufw allow from 192.168.0.0/16 to any port 8080 proto tcp
 
 **Si algo no arranca:** `systemctl status navtex-web --no-pager` y `journalctl -u 'navtex-receiver@*' -n 30 --no-pager` dicen por qué.
 
+### Comprobar la instalación
+
+Un guion repasa todo y dice qué está bien y qué falta: los paquetes para compilar, los programas y sus librerías, el receptor (API de SDRplay, equipos enchufados), la carpeta de datos, la carpeta del código y su versión, los servicios, el puerto y la versión que responde la página. Solo lee, no cambia nada y no enseña contraseñas, así que su salida se puede pegar tal cual para pedir ayuda.
+
+```bash
+cd /opt/navtex-src
+sh tools/comprobar.sh
+```
+
+Con su usuario, sin `sudo`. Cada línea sale como `[ OK ]`, `[AVISO]` (no impide funcionar, o es opcional) o `[FALTA]` (hay que arreglarlo; la propia línea dice cómo), y al final hay un resumen.
+
 ### Actualizar
 
 Hay dos formas, y hacen lo mismo: el botón de la página (Acerca de > **Actualización**, véase [Actualizar desde la página](#actualizar-desde-la-página)) o estas órdenes. La primera vez que se pasa de una versión sin botón, hay que hacerlo a mano.
