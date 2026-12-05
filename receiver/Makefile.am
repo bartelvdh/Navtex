@@ -40,6 +40,9 @@ install-data-hook: all-local
 	@chmod 775 $(DESTDIR)$(navtexdir)
 	@chmod 664 $(DESTDIR)$(navtexdir)/Navtex.db
 	@# whose they are: who ran "sudo make install"; in a root session, the user tools/instalar-servicios.sh noted down
+	@if [ -z "$(DESTDIR)" ] && [ "$$(id -u)" = 0 ] && { [ -z "$$SUDO_USER" ] || [ "$$SUDO_USER" = root ]; }; then \
+	  echo "AVISO: sesion de root. Instale con su usuario normal y sudo (sudo make install): como root las carpetas pueden quedar a nombre de root y los servicios no podran escribir en ellas." >&2; \
+	fi
 	@if [ -z "$(DESTDIR)" ]; then \
 	  U="$$SUDO_USER"; \
 	  if [ -z "$$U" ] || [ "$$U" = root ]; then U="$$(sed -n 's/^USUARIO=//p' /usr/local/share/navtex/actualizar.conf 2>/dev/null | head -1)"; fi; \

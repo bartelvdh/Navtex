@@ -34,6 +34,13 @@ while [ $# -gt 0 ]; do
 done
 
 [ "$(id -u)" = 0 ] || { echo "Ejecútelo con sudo: sudo sh tools/instalar-servicios.sh" >&2; exit 1; }
+# Sesión de root (su -, sudo -i, entrar como root): funciona, pero no es lo previsto. Lo que se crea queda a nombre de
+# root y los servicios, que corren con un usuario normal, luego no pueden escribir en sus carpetas.
+if [ -z "${SUDO_USER:-}" ] || [ "${SUDO_USER:-}" = root ]; then
+  echo "AVISO: está en una sesión de root. Esto se instala con su usuario normal y sudo:" >&2
+  echo "         sudo sh tools/instalar-servicios.sh" >&2
+  echo "       Como root, las carpetas pueden quedar a nombre de root y los servicios no podrán escribir en ellas." >&2
+fi
 DIR="$(cd "$(dirname "$0")/.." && pwd)"
 UNIDADES=/etc/systemd/system
 paso() { printf '\n== %s\n' "$*"; }
