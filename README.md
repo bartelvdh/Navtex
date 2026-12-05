@@ -96,11 +96,12 @@ Cada apartado de la interfaz se explica en [La interfaz web](#la-interfaz-web).
 sudo apt install git build-essential autoconf automake libcjson-dev libsqlite3-dev libmicrohttpd-dev sqlite3 librtlsdr-dev
 ```
 
-**2. Descargar el código.**
+**2. Descargar el código.** En `/opt/navtex-src`, a nombre de su usuario. No en `/opt/Navtex`: esa es la carpeta de la interfaz instalada y de los datos.
 
 ```bash
-git clone https://github.com/EA7JRS/Navtex.git
-cd Navtex
+sudo mkdir -p /opt/navtex-src && sudo chown "$USER" /opt/navtex-src
+git clone https://github.com/EA7JRS/Navtex.git /opt/navtex-src
+cd /opt/navtex-src
 ```
 
 **3. Compilar.**
@@ -139,9 +140,10 @@ sudo ufw allow from 192.168.0.0/16 to any port 8080 proto tcp
 
 ### Actualizar
 
-Desde la carpeta donde se clonó el código (no desde `/opt/Navtex`, que es donde se instala), con el usuario dueño de esa carpeta:
+Desde la carpeta del código, con el usuario dueño de esa carpeta (o con el botón de la página: véase más abajo):
 
 ```bash
+cd /opt/navtex-src
 git pull
 autoreconf -i && automake --add-missing; autoreconf
 ./configure && make
@@ -152,6 +154,18 @@ sudo systemctl restart navtex-web navtex-receiver@1 navtex-receiver@2
 La base de datos con los mensajes y los ajustes se conserva (`Keeping the existing /opt/Navtex/Navtex.db`). Después, recargue la página con Ctrl+F5: la versión instalada se lee bajo el nombre, en la cabecera, y en `curl -s http://127.0.0.1:8080/api/status`.
 
 La carpeta del código puede estar donde quiera (por ejemplo `/opt/navtex-src`), pero no es `/opt/Navtex`: esa es la de los datos, y **no se borra** (guarda `Navtex.db` y la interfaz instalada).
+
+### Si el código está en otra carpeta
+
+Las instalaciones anteriores lo tienen en la carpeta personal (`~/Navtex`). Para llevarlo a `/opt/navtex-src` sin perder nada:
+
+```bash
+sudo mv ~/Navtex /opt/navtex-src
+cd /opt/navtex-src
+sudo sh tools/instalar-servicios.sh
+```
+
+La última orden anota la carpeta nueva para el botón de actualizar de la página. Los datos de `/opt/Navtex` no se tocan.
 
 ### Desinstalar
 
