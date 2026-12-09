@@ -34,11 +34,16 @@
         <div class="tema-elegir">
           <button type="button" class="boton-icono" id="tema-boton" aria-haspopup="true" aria-expanded="false" aria-label="Aspecto"></button>
           <div class="tema-menu" id="tema-menu" role="menu">
-            <button type="button" role="menuitemradio" data-modo="sistema"><span class="ti"></span><span>Sistema</span><small>el del equipo</small></button>
             <button type="button" role="menuitemradio" data-modo="auto"><span class="ti"></span><span>Automático</span><small id="tema-nota-auto">salida y puesta del sol</small></button>
             <button type="button" role="menuitemradio" data-modo="claro"><span class="ti"></span><span>Claro</span></button>
             <button type="button" role="menuitemradio" data-modo="oscuro"><span class="ti"></span><span>Oscuro</span></button>
-            <button type="button" role="menuitemradio" data-modo="noche"><span class="ti"></span><span>Noche</span><small>rojo, conserva la visión nocturna</small></button>
+            <button type="button" role="menuitemradio" data-modo="noche"><span class="ti"></span><span>Nocturno</span><small>baja luminosidad, conserva la visión nocturna</small></button>
+            <div class="tema-colores" id="tema-colores" role="group" aria-label="Color del modo nocturno" hidden>
+              <button type="button" data-color="ambar">Ámbar</button>
+              <button type="button" data-color="rojo">Rojo</button>
+              <button type="button" data-color="verde">Verde</button>
+              <button type="button" data-color="azul">Azul nocturno</button>
+            </div>
           </div>
         </div>
         <button type="button" class="boton-icono" id="idioma-boton" aria-label="Idioma"></button>

@@ -934,26 +934,32 @@
     var SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">';
     var LUNA = '<path d="M6 .278a.77.77 0 0 1 .08.858 7.2 7.2 0 0 0-.878 3.46c0 4.021 3.278 7.277 7.318 7.277q.792-.001 1.533-.16a.79.79 0 0 1 .81.316.73.73 0 0 1-.031.893A8.35 8.35 0 0 1 8.344 16C3.734 16 0 12.286 0 7.71 0 4.266 2.114 1.312 5.124.06A.75.75 0 0 1 6 .278"/>';
     var ICONOS = {
-      sistema: SVG + '<path d="M0 4s0-2 2-2h12s2 0 2 2v6s0 2-2 2h-4q0 1 .25 1.5H11a.5.5 0 0 1 0 1H5a.5.5 0 0 1 0-1h.75Q6 13 6 12H2s-2 0-2-2zm1.398-.855a.76.76 0 0 0-.254.302A1.5 1.5 0 0 0 1 4.01V10c0 .325.078.502.145.602q.105.156.302.254a1.5 1.5 0 0 0 .538.143L2.01 11H14c.325 0 .502-.078.602-.145a.76.76 0 0 0 .254-.302 1.5 1.5 0 0 0 .143-.538L15 9.99V4c0-.325-.078-.502-.145-.602a.76.76 0 0 0-.302-.254A1.5 1.5 0 0 0 13.99 3H2c-.325 0-.502.078-.602.145"/></svg>',
       auto: SVG + '<path d="M8 15A7 7 0 1 0 8 1zm0 1A8 8 0 1 1 8 0a8 8 0 0 1 0 16"/></svg>',
       claro: SVG + '<path d="M8 11a3 3 0 1 1 0-6 3 3 0 0 1 0 6m0 1a4 4 0 1 0 0-8 4 4 0 0 0 0 8M8 0a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 0m0 13a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-1 0v-2A.5.5 0 0 1 8 13m8-5a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2a.5.5 0 0 1 .5.5M3 8a.5.5 0 0 1-.5.5h-2a.5.5 0 0 1 0-1h2A.5.5 0 0 1 3 8m10.657-5.657a.5.5 0 0 1 0 .707l-1.414 1.415a.5.5 0 1 1-.707-.708l1.414-1.414a.5.5 0 0 1 .707 0m-9.193 9.193a.5.5 0 0 1 0 .707L3.05 13.657a.5.5 0 0 1-.707-.707l1.414-1.414a.5.5 0 0 1 .707 0m9.193 2.121a.5.5 0 0 1-.707 0l-1.414-1.414a.5.5 0 0 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .707M4.464 4.465a.5.5 0 0 1-.707 0L2.343 3.05a.5.5 0 1 1 .707-.707l1.414 1.414a.5.5 0 0 1 0 .708"/></svg>',
       oscuro: SVG + LUNA + '</svg>',
       noche: SVG + LUNA + '<path d="M10.794 3.148a.217.217 0 0 1 .412 0l.387 1.162c.173.518.579.924 1.097 1.097l1.162.387a.217.217 0 0 1 0 .412l-1.162.387a1.73 1.73 0 0 0-1.097 1.097l-.387 1.162a.217.217 0 0 1-.412 0l-.387-1.162A1.73 1.73 0 0 0 9.31 6.593l-1.162-.387a.217.217 0 0 1 0-.412l1.162-.387a1.73 1.73 0 0 0 1.097-1.097z"/></svg>'
     };
-    var NOMBRES = { sistema: tr('Sistema'), auto: tr('Automático'), claro: tr('Claro'), oscuro: tr('Oscuro'), noche: tr('Noche') };
+    var NOMBRES = { auto: tr('Automático'), claro: tr('Claro'), oscuro: tr('Oscuro'), noche: tr('Nocturno') };
     var T = window.NAVTEX_TEMA, boton = $('tema-boton'), menu = $('tema-menu');
     function cerrar() { menu.classList.remove('abierto'); boton.setAttribute('aria-expanded', 'false'); }
     function pintar() {
       var m = T.modo(), t = T.aplicar();
       // los iconos son constantes de este archivo, no datos recibidos
       boton.innerHTML = ICONOS[m];
-      boton.title = tr('Aspecto: ') + NOMBRES[m] + (m === 'sistema' || m === 'auto' ? tr(' (ahora ') + NOMBRES[t].toLowerCase() + ')' : '');
+      boton.title = tr('Aspecto: ') + NOMBRES[m] + (m === 'auto' ? tr(' (ahora ') + NOMBRES[t].toLowerCase() + ')' : '');
       boton.setAttribute('aria-label', boton.title);
       Array.prototype.forEach.call(menu.querySelectorAll('button[data-modo]'), function (b) {
         var si = b.getAttribute('data-modo') === m;
         b.classList.toggle('elegido', si);
         b.setAttribute('aria-checked', si ? 'true' : 'false');
         b.querySelector('.ti').innerHTML = ICONOS[b.getAttribute('data-modo')];
+      });
+      // colores del modo nocturno: solo con él elegido
+      $('tema-colores').hidden = m !== 'noche';
+      Array.prototype.forEach.call(menu.querySelectorAll('button[data-color]'), function (b) {
+        var si = b.getAttribute('data-color') === T.color();
+        b.classList.toggle('elegido', si);
+        b.setAttribute('aria-pressed', si ? 'true' : 'false');
       });
       $('tema-nota-auto').textContent = T.posicion() ? tr('claro de día y oscuro de noche (el sol en la posición del receptor)') : tr('claro de 8 a 20 h y oscuro el resto (aún sin posición)');
     }
@@ -963,19 +969,16 @@
       boton.setAttribute('aria-expanded', menu.classList.toggle('abierto') ? 'true' : 'false');
     });
     menu.addEventListener('click', function (e) {
+      var c = e.target.closest('button[data-color]');
+      if (c) { T.ponerColor(c.getAttribute('data-color')); pintar(); return; }
       var b = e.target.closest('button[data-modo]');
       if (!b) return;
       T.poner(b.getAttribute('data-modo'));
       pintar();
-      cerrar();
+      if (b.getAttribute('data-modo') !== 'noche') cerrar();
     });
     document.addEventListener('click', function (e) { if (!menu.contains(e.target)) cerrar(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') cerrar(); });
-    if (window.matchMedia) {
-      var mq = window.matchMedia('(prefers-color-scheme: dark)');
-      var alCambiar = function () { if (T.modo() === 'sistema') pintar(); };
-      if (mq.addEventListener) mq.addEventListener('change', alCambiar); else if (mq.addListener) mq.addListener(alCambiar);
-    }
     setInterval(function () { if (T.modo() === 'auto') pintar(); }, 60000);
     repintarAspecto = pintar;
   })();

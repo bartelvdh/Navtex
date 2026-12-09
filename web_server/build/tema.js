@@ -1,17 +1,24 @@
 /* Navtex · aspecto de la interfaz. Se carga antes de pintar la página.
  * SPDX-License-Identifier: GPL-3.0-or-later · Copyright (c) 2026 Manuel - EA7JRS
  *
- * El mismo selector que la WebUI del tracker APRS LoRa+:
- *   sistema  el del equipo
+ * Los mismos modos que la consola de S.A.T.-APRS+:
  *   auto     (de serie) claro de día y oscuro de noche, por la salida y la puesta del sol en la
  *            posición del receptor; sin posición, claro de 8 a 20 h
  *   claro, oscuro
- *   noche    rojo sobre negro, para no perder la visión nocturna
+ *   noche    «Nocturno»: la paleta táctica de S.A.T.-APRS+, de baja luminosidad para no perder la
+ *            visión nocturna, en ámbar (de serie), rojo, verde o azul nocturno
+ * Quien tenía elegido «Sistema» (ya no está) pasa a automático.
  * La elección se guarda en este navegador.
  */
 window.NAVTEX_TEMA = (function () {
   'use strict';
-  var MODOS = ['sistema', 'auto', 'claro', 'oscuro', 'noche'];
+  var MODOS = ['auto', 'claro', 'oscuro', 'noche'];
+  var COLORES = ['ambar', 'rojo', 'verde', 'azul'];
+  function color() {
+    var c = null;
+    try { c = localStorage.getItem('navtex-tactico'); } catch (e) { /* sin almacenamiento: ámbar */ }
+    return COLORES.indexOf(c) >= 0 ? c : 'ambar';
+  }
   function modo() {
     var m = null;
     try { m = localStorage.getItem('navtex-tema'); } catch (e) { /* sin almacenamiento: el automático */ }
@@ -36,7 +43,6 @@ window.NAVTEX_TEMA = (function () {
   }
   function efectivo(m) {
     m = m || modo();
-    if (m === 'sistema') return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro';
     if (m === 'auto') {
       var p = posicion(), d = new Date();
       return (p ? solArriba(p.lat, p.lon, d) : (d.getHours() >= 8 && d.getHours() < 20)) ? 'claro' : 'oscuro';
@@ -46,15 +52,21 @@ window.NAVTEX_TEMA = (function () {
   function aplicar() {
     var t = efectivo();
     document.documentElement.setAttribute('data-tema', t);
+    document.documentElement.setAttribute('data-tactico', color());
     return t;
   }
   function poner(m) {
     try { localStorage.setItem('navtex-tema', m); } catch (e) { /* no se recuerda, pero se aplica */ }
     return aplicar();
   }
+  function ponerColor(c) {
+    if (COLORES.indexOf(c) < 0) return aplicar();
+    try { localStorage.setItem('navtex-tactico', c); } catch (e) { /* no se recuerda, pero se aplica */ }
+    return aplicar();
+  }
   function ponerPosicion(lat, lon) {
     try { localStorage.setItem('navtex-sol', JSON.stringify({ lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 })); } catch (e) { /* da igual */ }
   }
   try { aplicar(); } catch (e) { /* queda el aspecto del equipo, por la hoja de estilos */ }
-  return { MODOS: MODOS, modo: modo, efectivo: efectivo, aplicar: aplicar, poner: poner, ponerPosicion: ponerPosicion, posicion: posicion };
+  return { MODOS: MODOS, COLORES: COLORES, modo: modo, color: color, ponerColor: ponerColor, efectivo: efectivo, aplicar: aplicar, poner: poner, ponerPosicion: ponerPosicion, posicion: posicion };
 })();

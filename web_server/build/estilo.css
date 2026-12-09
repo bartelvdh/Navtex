@@ -70,26 +70,92 @@
   }
 }
 /* Noche: rojo sobre negro, para no perder la visión nocturna */
+/* Nocturno: la paleta táctica de S.A.T.-APRS+, de baja luminosidad para conservar la visión nocturna,
+   en ámbar (de serie), rojo, verde o azul nocturno */
 :root[data-tema="noche"] {
-  --fondo: #000000;
-  --panel: #0d0303;
-  --borde: #3a1111;
-  --texto: #ff6b6b;
-  --suave: #9c4d4d;
-  --acento: #ff4242;
-  --acento-fondo: #2a0909;
-  --ok: #ff6b6b;
-  --mal: #ff2a2a;
-  --aviso: #ff6b6b;
-  --aviso-fondo: #1c0606;
-  --rojo: #ff4242;
-  --rojo-fondo: #2a0909;
-  --naranja: #e05555;
-  --naranja-fondo: #1c0606;
-  --amarillo: #c95050;
-  --amarillo-fondo: #160505;
-  --info-fondo: #140404;
+  --fondo: #0b0402;
+  --panel: #140804;
+  --borde: #38160a;
+  --texto: #efd2c8;
+  --suave: #c86541;
+  --acento: #d9875e;
+  --acento-fondo: #1e0c05;
+  --ok: #d9875e;
+  --mal: #ff5747;
+  --aviso: #efa22e;
+  --aviso-fondo: #1c0b05;
+  --rojo: #ff5747;
+  --rojo-fondo: #1e0c05;
+  --naranja: #efa22e;
+  --naranja-fondo: #1c0b05;
+  --amarillo: #efa22e;
+  --amarillo-fondo: #1c0b05;
+  --info-fondo: #1c0b05;
+  --hue-noche: -35deg;
   color-scheme: dark;
+}
+:root[data-tema="noche"][data-tactico="rojo"] {
+  --fondo: #0c0202;
+  --panel: #150303;
+  --borde: #3a0808;
+  --texto: #f1c5c5;
+  --suave: #d03939;
+  --acento: #d85a5a;
+  --acento-fondo: #1f0404;
+  --ok: #d85a5a;
+  --mal: #ff6666;
+  --aviso: #f46d34;
+  --aviso-fondo: #1d0404;
+  --rojo: #ff6666;
+  --rojo-fondo: #1f0404;
+  --naranja: #f46d34;
+  --naranja-fondo: #1d0404;
+  --amarillo: #f46d34;
+  --amarillo-fondo: #1d0404;
+  --info-fondo: #1d0404;
+  --hue-noche: -40deg;
+}
+:root[data-tema="noche"][data-tactico="verde"] {
+  --fondo: #030b03;
+  --panel: #051305;
+  --borde: #0d350d;
+  --texto: #cceacc;
+  --suave: #51b851;
+  --acento: #5cc15c;
+  --acento-fondo: #071d07;
+  --ok: #5cc15c;
+  --mal: #faaf2e;
+  --aviso: #afda2f;
+  --aviso-fondo: #071a07;
+  --rojo: #faaf2e;
+  --rojo-fondo: #071d07;
+  --naranja: #afda2f;
+  --naranja-fondo: #071a07;
+  --amarillo: #afda2f;
+  --amarillo-fondo: #071a07;
+  --info-fondo: #071a07;
+  --hue-noche: 80deg;
+}
+:root[data-tema="noche"][data-tactico="azul"] {
+  --fondo: #03060a;
+  --panel: #050b12;
+  --borde: #0f1e33;
+  --texto: #ccd9ea;
+  --suave: #517cb8;
+  --acento: #6da9d5;
+  --acento-fondo: #08101c;
+  --ok: #6da9d5;
+  --mal: #f47187;
+  --aviso: #5ec9c9;
+  --aviso-fondo: #070f19;
+  --rojo: #f47187;
+  --rojo-fondo: #08101c;
+  --naranja: #5ec9c9;
+  --naranja-fondo: #070f19;
+  --amarillo: #5ec9c9;
+  --amarillo-fondo: #070f19;
+  --info-fondo: #070f19;
+  --hue-noche: 175deg;
 }
 * { box-sizing: border-box; }
 /* Lo oculto, oculto: una regla «display» de más abajo no debe volver a enseñarlo */
@@ -120,7 +186,7 @@ a { color: var(--acento); }
 @media (prefers-color-scheme: dark) { :root:not([data-tema="claro"]) .sub.ver { color: #28b5e1; } }
 :root[data-tema="noche"] .sub.ver { color: inherit; }
 :root[data-tema="noche"] .cabecera { border-image: none; border-bottom-color: var(--borde); }
-:root[data-tema="noche"] .logo { filter: grayscale(1) sepia(1) saturate(6) hue-rotate(-50deg) brightness(0.7); }
+:root[data-tema="noche"] .logo { filter: grayscale(1) sepia(1) saturate(6) hue-rotate(var(--hue-noche)) brightness(0.7); }
 h1 { margin: 0; font-size: 20px; line-height: 1.2; }
 h2 { margin: 0 0 8px; font-size: 18px; }
 .sub { margin: 0; color: var(--suave); font-size: 13px; }
@@ -283,3 +349,13 @@ h2.separa { margin: 28px 0 12px; font-size: 15px; color: var(--suave); text-tran
 #aviso-version { margin-bottom: 12px; }
 #aviso-version[hidden] { display: none; }
 button.enlace { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-decoration: underline; cursor: pointer; }
+
+/* colores del modo nocturno, en el menú Aspecto */
+.tema-colores { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 10px 8px 35px; }
+.tema-colores[hidden] { display: none; }
+.tema-menu .tema-colores button { display: inline-flex; width: auto; min-height: 32px; padding: 4px 11px; font-size: 13px; border: 1px solid var(--borde); border-radius: 999px; }
+.tema-menu .tema-colores button.elegido { border-color: var(--acento); box-shadow: none; }
+.tema-colores button[data-color="ambar"] { background: #0b0402; color: #e8b7a1; }
+.tema-colores button[data-color="rojo"] { background: #0c0202; color: #eba3a3; }
+.tema-colores button[data-color="verde"] { background: #030b03; color: #a8dea8; }
+.tema-colores button[data-color="azul"] { background: #03060a; color: #a8c3e0; }
