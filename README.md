@@ -29,7 +29,11 @@ npm run dev
 
 Run `npm run build` in that directory to build the static UI into
 `web_server/build`, which is served by the web server. This replaces the
-existing files in that build directory.
+existing files in that build directory. Build the frontend on your development
+machine before creating the Debian package for the Raspberry Pi; the package
+includes these static files, so Node.js and npm are not needed on the Pi.
+During optional local development, Vite forwards API requests to a web server
+on port 8080 so you can test with live messages and configuration.
 
 # Building and installing the rtl-sdr library for RTL-SDR Blog V4 (and V4L)
 

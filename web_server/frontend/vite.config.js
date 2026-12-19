@@ -9,4 +9,12 @@ export default defineConfig({
     outDir: '../build',
     emptyOutDir: true,
   },
+  server: {
+    proxy: {
+      '/messagelist': 'http://localhost:8080',
+      '/messagetext': 'http://localhost:8080',
+      '/config': 'http://localhost:8080',
+      '/saveconfig': 'http://localhost:8080',
+    },
+  },
 })
