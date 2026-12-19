@@ -1,0 +1,144 @@
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding: 0 clamp(1.5rem, 7vw, 7rem);
+}
+
+.site-header,
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.site-header {
+  min-height: 5.5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+}
+
+.brand-mark {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border-radius: 0.55rem;
+  background: var(--blue);
+  color: white;
+  font-size: 1rem;
+  letter-spacing: 0;
+}
+
+.header-label,
+.eyebrow,
+.api-label,
+.site-footer {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+
+.header-label,
+.site-footer {
+  color: var(--muted);
+}
+
+.welcome {
+  width: min(100%, 42rem);
+  margin: auto;
+  padding: 6rem 0;
+}
+
+.eyebrow {
+  margin: 0 0 1.25rem;
+  color: var(--blue);
+}
+
+h1 {
+  margin: 0;
+  color: var(--ink);
+  font-size: clamp(2.75rem, 8vw, 5rem);
+  font-weight: 650;
+  letter-spacing: -0.065em;
+  line-height: 1.03;
+}
+
+.intro {
+  max-width: 32rem;
+  margin: 1.5rem 0 2.5rem;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1.7;
+}
+
+.api-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.85rem;
+  background: white;
+  box-shadow: 0 0.75rem 2rem rgb(20 38 60 / 5%);
+}
+
+.api-indicator {
+  width: 0.65rem;
+  height: 0.65rem;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.api-label {
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.65rem;
+}
+
+.api-card code {
+  color: var(--ink);
+  font-size: 0.9rem;
+}
+
+.api-note {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.site-footer {
+  min-height: 4.5rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.65rem;
+}
+
+@media (max-width: 520px) {
+  .app-shell {
+    padding-inline: 1.25rem;
+  }
+
+  .header-label {
+    font-size: 0.58rem;
+  }
+
+  .api-card {
+    gap: 0.7rem;
+    padding: 1rem 0.85rem;
+  }
+
+  .api-note {
+    font-size: 0.7rem;
+  }
+}

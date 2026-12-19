@@ -16,6 +16,21 @@ The capture code is split into hardware-specific backends and a hardware-indepen
 
 The receiver and web server use an SQLite database to communicate.
 
+## Web interface development
+
+The React frontend source is in `web_server/frontend`. Start the Vite
+development server with:
+
+```sh
+cd web_server/frontend
+npm install
+npm run dev
+```
+
+Run `npm run build` in that directory to build the static UI into
+`web_server/build`, which is served by the web server. This replaces the
+existing files in that build directory.
+
 # Building and installing the rtl-sdr library for RTL-SDR Blog V4 (and V4L)
 
 This is needed for all of the build or installation options found below.
