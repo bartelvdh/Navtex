@@ -70,6 +70,35 @@ file_free_callback (void *cls)
   fclose (file);
 }
 
+static const char *
+content_type_for_path (const char *path)
+{
+  const char *extension = strrchr (path, '.');
+
+  if (extension == NULL)
+    return "application/octet-stream";
+  if (strcmp (extension, ".html") == 0)
+    return "text/html; charset=utf-8";
+  if (strcmp (extension, ".js") == 0)
+    return "text/javascript; charset=utf-8";
+  if (strcmp (extension, ".css") == 0)
+    return "text/css; charset=utf-8";
+  if (strcmp (extension, ".json") == 0 || strcmp (extension, ".map") == 0)
+    return "application/json";
+  if (strcmp (extension, ".svg") == 0)
+    return "image/svg+xml";
+  if (strcmp (extension, ".png") == 0)
+    return "image/png";
+  if (strcmp (extension, ".ico") == 0)
+    return "image/x-icon";
+  if (strcmp (extension, ".woff2") == 0)
+    return "font/woff2";
+  if (strcmp (extension, ".txt") == 0)
+    return "text/plain; charset=utf-8";
+
+  return "application/octet-stream";
+}
+
 /* HTTP access handler call back */
 //static int
 enum MHD_Result 
@@ -85,6 +114,7 @@ http_ahc (void *cls,
   struct MHD_Response *response;
   int ret;
   FILE *file;
+  const char *file_path;
   struct stat buf;
 
   //printf("URL:%s len:%d\n",url,strlen(url));
@@ -184,21 +214,23 @@ http_ahc (void *cls,
   {
     if( strcmp(url,"/") == 0)
     {
-	  file = fopen ("index.html", "r");
+	  file_path = "index.html";
+	  file = fopen (file_path, "r");
     	  if (file == NULL)
 	  {
 	  }
 	  else
 	  {
-		stat ("index.html", &buf);
+		stat (file_path, &buf);
 	  }
     }
     else
     {
-	    if ( (0 == stat (&url[1], &buf)) &&
+	    file_path = &url[1];
+	    if ( (0 == stat (file_path, &buf)) &&
 		       (S_ISREG (buf.st_mode)) )
 	    {
-		    file = fopen (&url[1], "rb");
+		    file = fopen (file_path, "rb");
 	    }
 	    else
 	    {
@@ -225,6 +257,8 @@ http_ahc (void *cls,
 	  fclose (file);
 	  return MHD_NO;
 	}
+      MHD_add_response_header (response, "Content-Type",
+                               content_type_for_path (file_path));
       ret = MHD_queue_response (connection, MHD_HTTP_OK, response);
       MHD_destroy_response (response);
     }
