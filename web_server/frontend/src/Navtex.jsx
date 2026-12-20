@@ -7,7 +7,6 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
   CircularProgress,
   Stack,
   Typography,
@@ -152,6 +151,9 @@ function Navtex() {
                 sx={{
                   border: 1,
                   borderColor: 'divider',
+                  borderLeftWidth: message.age === 'NEW' ? 4 : 1,
+                  borderLeftColor:
+                    message.age === 'NEW' ? 'primary.main' : 'divider',
                   borderRadius: '8px !important',
                   '&:before': { display: 'none' },
                   overflow: 'hidden',
@@ -190,16 +192,15 @@ function Navtex() {
                   >
                     {message.timestamp}
                   </Typography>
-                  <Chip
-                    size="small"
-                    label={message.age}
-                    color={message.age === 'NEW' ? 'primary' : 'default'}
-                    variant={message.age === 'NEW' ? 'filled' : 'outlined'}
-                  />
                 </AccordionSummary>
                 <AccordionDetails
                   id={messageContentId}
-                  sx={{ borderTop: 1, borderColor: 'divider' }}
+                  onClick={() => handleMessageExpansion(message, false)}
+                  sx={{
+                    borderTop: 1,
+                    borderColor: 'divider',
+                    cursor: 'pointer',
+                  }}
                 >
                   {detailError ? (
                     <Alert severity="error">{detailError}</Alert>
