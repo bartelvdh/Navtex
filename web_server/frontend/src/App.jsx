@@ -8,29 +8,30 @@ function App() {
 
   return (
     <main className="app-shell">
-      <header className="app-header">
-        <p className="eyebrow">NAVTEX RECEIVER</p>
-        <h1 className="app-title">Receiver messages</h1>
-      </header>
+      <div className="topbar">
+        <header className="app-header">
+          <p className="eyebrow">NAVTEX RECEIVER</p>
+        </header>
 
-      <nav className="tabs" aria-label="Receiver views">
-        <button
-          type="button"
-          className={activeTab === 'messages' ? 'tab active' : 'tab'}
-          aria-current={activeTab === 'messages' ? 'page' : undefined}
-          onClick={() => setActiveTab('messages')}
-        >
-          Messages
-        </button>
-        <button
-          type="button"
-          className={activeTab === 'configuration' ? 'tab active' : 'tab'}
-          aria-current={activeTab === 'configuration' ? 'page' : undefined}
-          onClick={() => setActiveTab('configuration')}
-        >
-          Configuration
-        </button>
-      </nav>
+        <nav className="tabs" aria-label="Receiver views">
+          <button
+            type="button"
+            className={activeTab === 'messages' ? 'tab active' : 'tab'}
+            aria-current={activeTab === 'messages' ? 'page' : undefined}
+            onClick={() => setActiveTab('messages')}
+          >
+            Messages
+          </button>
+          <button
+            type="button"
+            className={activeTab === 'configuration' ? 'tab active' : 'tab'}
+            aria-current={activeTab === 'configuration' ? 'page' : undefined}
+            onClick={() => setActiveTab('configuration')}
+          >
+            Configuration
+          </button>
+        </nav>
+      </div>
 
       <section className="view-panel">
         {activeTab === 'messages' ? <Navtex /> : <NavConfig />}

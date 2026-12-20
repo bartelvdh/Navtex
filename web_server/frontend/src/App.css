@@ -5,53 +5,64 @@
   padding: 2rem 0 3rem;
 }
 
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.75rem;
+  margin-bottom: 1.75rem;
+}
+
 .app-header {
-  padding: 1.5rem 0 2rem;
+  min-width: 0;
 }
 
 .eyebrow {
-  margin: 0 0 0.6rem;
+  margin: 0;
   color: var(--blue);
   font-size: 0.72rem;
   font-weight: 750;
   letter-spacing: 0.14em;
 }
 
-.app-title {
-  margin: 0;
-  color: var(--ink);
-  font-size: clamp(2rem, 5vw, 3rem);
-  font-weight: 650;
-  letter-spacing: -0.045em;
-}
-
 .tabs {
   display: flex;
-  gap: 0.5rem;
-  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: white;
 }
 
 .tab {
-  padding: 0.85rem 1rem;
+  padding: 0.55rem 0.85rem;
   border: 0;
-  border-bottom: 2px solid transparent;
+  border-radius: 0.45rem;
   background: transparent;
   color: var(--muted);
   cursor: pointer;
   font-weight: 600;
 }
 
-.tab:hover,
-.tab.active {
+.tab:hover {
+  background: #f1f5f8;
   color: var(--blue);
 }
 
 .tab.active {
-  border-bottom-color: var(--blue);
+  background: var(--blue);
+  color: white;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 .view-panel {
-  padding-top: 1.75rem;
+  padding-top: 0;
 }
 
 .section-heading,
@@ -282,8 +293,13 @@
     padding-top: 1rem;
   }
 
-  .app-header {
-    padding: 1rem 0 1.5rem;
+  .topbar {
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .tabs {
+    margin-left: auto;
   }
 
   .message-table th,
