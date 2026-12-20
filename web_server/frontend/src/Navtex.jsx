@@ -83,6 +83,13 @@ function Navtex() {
 
     try {
       const text = await fetchMessageText(message.id)
+      setMessages((currentMessages) =>
+        currentMessages.map((currentMessage) =>
+          currentMessage.id === message.id
+            ? { ...currentMessage, age: '' }
+            : currentMessage,
+        ),
+      )
       if (detailRequestId.current === requestId) {
         setMessageText(text)
       }
