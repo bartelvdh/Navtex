@@ -35,6 +35,13 @@ includes these static files, so Node.js and npm are not needed on the Pi.
 During optional local development, Vite forwards API requests to a web server
 on port 8080 so you can test with live messages and configuration.
 
+Newly received messages record their decoded character count (excluding
+inserted line breaks), decoder error count, and whether the NAVTEX end marker
+was detected (three of the four expected `N` characters are sufficient). The
+error count includes only `*` markers inserted for decoding errors. Existing
+databases are migrated in place when opened; records received before this
+metadata was added show the values as unknown.
+
 # Building and installing the rtl-sdr library for RTL-SDR Blog V4 (and V4L)
 
 This is needed for all of the build or installation options found below.
