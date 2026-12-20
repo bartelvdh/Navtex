@@ -7,6 +7,7 @@ import {
   Alert,
   Box,
   Button,
+  Chip,
   CircularProgress,
   Stack,
   Typography,
@@ -145,6 +146,15 @@ function Navtex() {
           {messages.map((message) => {
             const expanded = expandedMessageId === message.id
             const messageContentId = `message-content-${message.id}`
+            const hasQualityData =
+              Number.isInteger(message.char_count) &&
+              message.char_count > 0 &&
+              Number.isInteger(message.error_count)
+            const errorRate = hasQualityData
+              ? (message.error_count / message.char_count) * 100
+              : null
+            const isComplete = message.is_complete === 1
+            const isIncomplete = message.is_complete === 0
 
             return (
               <Accordion
@@ -199,6 +209,29 @@ function Navtex() {
                   >
                     {message.timestamp}
                   </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {hasQualityData
+                      ? `${message.error_count}/${message.char_count} errors (${errorRate.toFixed(1)}%)`
+                      : 'Error rate unavailable'}
+                  </Typography>
+                  <Chip
+                    size="small"
+                    label={
+                      isComplete
+                        ? 'Complete'
+                        : isIncomplete
+                          ? 'Incomplete'
+                          : 'Status unknown'
+                    }
+                    color={
+                      isComplete
+                        ? 'success'
+                        : isIncomplete
+                          ? 'warning'
+                          : 'default'
+                    }
+                    variant="outlined"
+                  />
                 </AccordionSummary>
                 <AccordionDetails
                   id={messageContentId}

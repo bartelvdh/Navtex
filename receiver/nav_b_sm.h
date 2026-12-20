@@ -97,6 +97,8 @@ class byte_state_machine {
 	char line_buffer[5000];  // 5000 because there cannot be more than 4000 characters transmitted in a 10 min slot
 	char message_buffer[5000];  // 5000 because there cannot be more than 4000 characters transmitted in a 10 min slot
 	char message_bbbb[10];
+	int message_error_count;
+	int line_error_count;
 	int status;
 	int byte_mode;
 	int bits_received;

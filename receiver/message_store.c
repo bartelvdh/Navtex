@@ -51,13 +51,104 @@ long calculate_time_difference(char *timestamp) {
 }
 
 
+static int get_schema_version(sqlite3 *db, int *version) {
+        sqlite3_stmt *stmt = NULL;
+        int rc = sqlite3_prepare_v2(db, "PRAGMA user_version", -1, &stmt, NULL);
+        if (rc != SQLITE_OK) {
+                return rc;
+        }
+
+        rc = sqlite3_step(stmt);
+        if (rc == SQLITE_ROW) {
+                *version = sqlite3_column_int(stmt, 0);
+                rc = SQLITE_OK;
+        }
+
+        int finalize_rc = sqlite3_finalize(stmt);
+        if (rc == SQLITE_OK && finalize_rc != SQLITE_OK) {
+                rc = finalize_rc;
+        }
+        return rc;
+}
+
+static int ensure_message_schema(sqlite3 *db) {
+        int version = 0;
+        int rc = get_schema_version(db, &version);
+        if (rc != SQLITE_OK || version >= 1) {
+                if (rc != SQLITE_OK) {
+                        fprintf(stderr, "Failed to read SQLite schema version: %s\n", sqlite3_errmsg(db));
+                }
+                return rc;
+        }
+
+        char *error = NULL;
+        rc = sqlite3_exec(db, "BEGIN IMMEDIATE", NULL, NULL, &error);
+        if (rc != SQLITE_OK) {
+                fprintf(stderr, "Failed to begin SQLite schema migration: %s\n",
+                        error != NULL ? error : sqlite3_errmsg(db));
+                sqlite3_free(error);
+                return rc;
+        }
+        sqlite3_free(error);
+        error = NULL;
+
+        rc = get_schema_version(db, &version);
+        if (rc == SQLITE_OK && version < 1) {
+                rc = sqlite3_exec(
+                        db,
+                        "ALTER TABLE messages ADD COLUMN char_count INTEGER;"
+                        "ALTER TABLE messages ADD COLUMN error_count INTEGER;"
+                        "ALTER TABLE messages ADD COLUMN is_complete INTEGER;"
+                        "PRAGMA user_version = 1;",
+                        NULL,
+                        NULL,
+                        &error);
+        }
+        if (rc == SQLITE_OK) {
+                rc = sqlite3_exec(db, "COMMIT", NULL, NULL, &error);
+        }
+        if (rc != SQLITE_OK) {
+                fprintf(stderr, "Failed to migrate SQLite message schema: %s\n",
+                        error != NULL ? error : sqlite3_errmsg(db));
+                sqlite3_free(error);
+                sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+                return rc;
+        }
+
+        sqlite3_free(error);
+        return SQLITE_OK;
+}
+
 void open_db(sqlite3 **db) {
-        sqlite3_open(DATA_FILE, db);
+        *db = NULL;
+        int rc = sqlite3_open(DATA_FILE, db);
+        if (rc != SQLITE_OK) {
+                fprintf(stderr, "Failed to open SQLite database: %s\n",
+                        *db != NULL ? sqlite3_errmsg(*db) : sqlite3_errstr(rc));
+                if (*db != NULL) {
+                        sqlite3_close(*db);
+                        *db = NULL;
+                }
+                return;
+        }
+
+        if (ensure_message_schema(*db) != SQLITE_OK) {
+                sqlite3_close(*db);
+                *db = NULL;
+        }
 }
 
 
-int add_message(char *bbbb, char *message, int freq) {
+int add_message(char *bbbb, char *message, int freq, int error_count, int is_complete) {
         char timestamp_str[TS_SIZE];
+        int char_count = 0;
+        for (const unsigned char *character = (const unsigned char *)message;
+             *character != '\0';
+             character++) {
+                if (*character != '\n' && *character != '\r') {
+                        char_count++;
+                }
+        }
 
         sqlite3 *db;
         sqlite3_stmt *stmt;
@@ -76,11 +167,14 @@ int add_message(char *bbbb, char *message, int freq) {
 	sqlite3_step(stmt); 
         sqlite3_finalize(stmt);
 
-	sqlite3_prepare_v2(db, "insert into messages (bbbb,message,timestamp,age,freq) values ( ?1 , ?2 , ?3 ,'NEW',?4)", -1, &stmt, NULL);
+	sqlite3_prepare_v2(db, "insert into messages (bbbb,message,timestamp,age,freq,char_count,error_count,is_complete) values ( ?1 , ?2 , ?3 ,'NEW',?4,?5,?6,?7)", -1, &stmt, NULL);
         sqlite3_bind_text(stmt, 1, bbbb,          -1, SQLITE_STATIC);
         sqlite3_bind_text(stmt, 2, message,       -1, SQLITE_STATIC);
         sqlite3_bind_text(stmt, 3, timestamp_str, -1, SQLITE_STATIC);
         sqlite3_bind_int(stmt, 4, freq);
+        sqlite3_bind_int(stmt, 5, char_count);
+        sqlite3_bind_int(stmt, 6, error_count);
+        sqlite3_bind_int(stmt, 7, is_complete);
  
 	if (sqlite3_step(stmt) == SQLITE_DONE) 
 	{ 
@@ -116,7 +210,7 @@ cJSON *json = cJSON_CreateArray();
         }
 
         //sqlite3_prepare_v2(db, "select id,bbbb,timestamp,age,freq from messages order by timestamp desc", -1, &stmt, NULL);
-        sqlite3_prepare_v2(db, "select messages.id as id,bbbb,timestamp,age,freq from messages, config AS CO1, config AS CO2 where (freq=518 and CO1.tag='stations518' and instr(CO1.value,substr(bbbb,1,1))>0 and CO2.tag='messages518' and instr(CO2.value,substr(bbbb,2,1)) > 0) OR  (freq=490 and CO1.tag='stations490' and instr(CO1.value,substr(bbbb,1,1))>0 and CO2.tag='messages490' and instr(CO2.value,substr(bbbb,2,1)) > 0) order by timestamp desc", -1, &stmt, NULL);
+        sqlite3_prepare_v2(db, "select messages.id as id,bbbb,timestamp,age,freq,char_count,error_count,is_complete from messages, config AS CO1, config AS CO2 where (freq=518 and CO1.tag='stations518' and instr(CO1.value,substr(bbbb,1,1))>0 and CO2.tag='messages518' and instr(CO2.value,substr(bbbb,2,1)) > 0) OR  (freq=490 and CO1.tag='stations490' and instr(CO1.value,substr(bbbb,1,1))>0 and CO2.tag='messages490' and instr(CO2.value,substr(bbbb,2,1)) > 0) order by timestamp desc", -1, &stmt, NULL);
 
 
 
@@ -195,6 +289,9 @@ cJSON *json = cJSON_CreateArray();
                  //               printf("%d, ", sqlite3_column_int(stmt, i));
                                 break;
                         case (SQLITE_FLOAT):
+                                break;
+                        case (SQLITE_NULL):
+                                cJSON_AddNullToObject(element, sqlite3_column_name(stmt, i));
                                 break;
                         default:
                                 break;

@@ -1,7 +1,7 @@
 #include "nav_b_sm.h"
 #include <stdbool.h>
 
-extern "C" int add_message(char *bbbb,char *message, int freq);
+extern "C" int add_message(char *bbbb, char *message, int freq, int error_count, int is_complete);
 
 
 
@@ -33,6 +33,8 @@ void byte_state_machine::init()
    line_buffer[0]=    '\0';
    message_buffer[0]= '\0';
    message_bbbb[0]=   '\0';
+   message_error_count=0;
+   line_error_count=0;
 
    phase_det_disable_timer=0;
 
@@ -46,7 +48,13 @@ void byte_state_machine::message_abort()
 	printf("message abort\n");
    	if(message_reception_ongoing)
 	{
-		add_message(message_bbbb,message_buffer,freq);
+        if (line_buffer[0] != '\0')
+        {
+            strcat(message_buffer,line_buffer);
+            strcat(message_buffer,"\n");
+        }
+        message_error_count += line_error_count;
+        add_message(message_bbbb,message_buffer,freq,message_error_count,0);
 	}
 	init();
 }
@@ -63,6 +71,7 @@ void byte_state_machine::message_line_out()
 		{
 			strcat(message_buffer,line_buffer);
 			strcat(message_buffer,"\n");
+			message_error_count += line_error_count;
 			printf("line added: %s\n",line_buffer);
 		}
 
@@ -71,6 +80,7 @@ void byte_state_machine::message_line_out()
 		{
 			strcpy(message_buffer,line_buffer);
 			strcat(message_buffer,"\n");
+			message_error_count=line_error_count;
 			strncat(message_bbbb,line_buffer+pmatch[2].rm_so, pmatch[2].rm_eo - pmatch[2].rm_so);
 			strncat(message_bbbb,line_buffer+pmatch[3].rm_so, pmatch[3].rm_eo - pmatch[3].rm_so);
 			message_bbbb[4]='\0';
@@ -84,16 +94,18 @@ void byte_state_machine::message_line_out()
 			{
 				if(message_reception_ongoing) 
 				{
-					add_message(message_bbbb,message_buffer,freq);
+					add_message(message_bbbb,message_buffer,freq,message_error_count,1);
 				}
 				message_buffer[0]= '\0';
 				message_bbbb[0]= '\0';
+				message_error_count=0;
 				printf("============ END OF MESSAGE ============\n");
    				message_reception_ongoing=false;
 			}
 		}
 
    		line_buffer[0]= '\0';
+		line_error_count=0;
 }
 
 
@@ -105,6 +117,7 @@ void byte_state_machine::message_byte_out(unsigned char byte_in)
 	     // ERROR
 	     printf("*");
 	     strcat(line_buffer, "*");
+	     line_error_count++;
 	}
 	else if (code_to_ltrs[byte_in] == 'l')
 	{
