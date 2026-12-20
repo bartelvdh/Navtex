@@ -170,6 +170,21 @@ make
 sudo make install
 ```
 
+With the default `/usr/local` prefix, `make install` installs the database
+template under `/usr/local/share/navtex` and initializes the runtime database
+at `/var/lib/navtex/Navtex.db` if it does not already exist. Existing databases
+are preserved. Because `sudo make install` creates the runtime files as root,
+make them writable by the account that will run the processes. For example, to
+run them as your current user:
+
+```sh
+sudo chown "$(id -un):$(id -gn)" /var/lib/navtex /var/lib/navtex/Navtex.db
+```
+
+Use the service account instead if you run them under a dedicated user. Staged
+installs using `DESTDIR` do not create the runtime database, so package builds
+can continue to initialize it in their package setup step.
+
 
 
 # Get time from GPS

@@ -8,7 +8,10 @@ navtexreceiver_LDFLAGS =  -pthread
 navtexdatadir = $(datadir)/navtex
 nodist_navtexdata_DATA = Navtex.db
 
-AM_CPPFLAGS = -DDATA_FILE=\"/var/lib/navtex/Navtex.db\"
+navtexstatedir = /var/lib/navtex
+navtexdbfile = $(navtexstatedir)/Navtex.db
+
+AM_CPPFLAGS = -DDATA_FILE=\"$(navtexdbfile)\"
 
 
 # Distribute the script with the source package
@@ -20,3 +23,11 @@ all-local: Navtex.db
 Navtex.db:
 	@echo "Generating empty SQLite database..."
 	$(srcdir)/generate_db.sh
+
+install-data-hook:
+	@if test -z "$(DESTDIR)"; then \
+		$(MKDIR_P) "$(navtexstatedir)"; \
+		if test ! -e "$(navtexdbfile)"; then \
+			$(INSTALL_DATA) "$(builddir)/Navtex.db" "$(navtexdbfile)"; \
+		fi; \
+	fi
