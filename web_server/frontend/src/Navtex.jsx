@@ -1,4 +1,17 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Alert,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Stack,
+  Typography,
+} from '@mui/material'
 import { fetchMessageText, fetchMessages } from './api.js'
 
 function getErrorMessage(error) {
@@ -15,11 +28,13 @@ async function requestMessages() {
 
 function Navtex() {
   const [messages, setMessages] = useState([])
-  const [selectedMessage, setSelectedMessage] = useState(null)
+  const [expandedMessageId, setExpandedMessageId] = useState(null)
   const [messageText, setMessageText] = useState('')
   const [loading, setLoading] = useState(true)
   const [detailLoading, setDetailLoading] = useState(false)
   const [error, setError] = useState('')
+  const [detailError, setDetailError] = useState('')
+  const detailRequestId = useRef(0)
 
   const refreshMessages = useCallback(async () => {
     const result = await requestMessages()
@@ -54,104 +69,169 @@ function Navtex() {
     }
   }, [])
 
-  async function openMessage(message) {
-    setSelectedMessage(message)
+  async function handleMessageExpansion(message, expanded) {
+    const requestId = ++detailRequestId.current
+    setExpandedMessageId(expanded ? message.id : null)
+
+    if (!expanded) {
+      setDetailLoading(false)
+      return
+    }
+
     setMessageText('')
+    setDetailError('')
     setDetailLoading(true)
-    setError('')
 
     try {
-      setMessageText(await fetchMessageText(message.id))
+      const text = await fetchMessageText(message.id)
+      if (detailRequestId.current === requestId) {
+        setMessageText(text)
+      }
     } catch (requestError) {
-      setError(getErrorMessage(requestError))
+      if (detailRequestId.current === requestId) {
+        setDetailError(getErrorMessage(requestError))
+      }
     } finally {
-      setDetailLoading(false)
+      if (detailRequestId.current === requestId) {
+        setDetailLoading(false)
+      }
     }
-  }
-
-  async function closeMessage() {
-    setSelectedMessage(null)
-    setMessageText('')
-    await refreshMessages()
-  }
-
-  if (selectedMessage) {
-    return (
-      <div className="message-detail">
-        <button className="back-button" type="button" onClick={closeMessage}>
-          &larr; Back to messages
-        </button>
-        <div className="detail-heading">
-          <div>
-            <p className="eyebrow">NAVTEX MESSAGE</p>
-            <h2>{selectedMessage.bbbb} · {selectedMessage.type}</h2>
-          </div>
-          <span className="frequency">{selectedMessage.freq} kHz</span>
-        </div>
-        <p className="message-meta">{selectedMessage.timestamp}</p>
-        {error && <p className="error-message" role="alert">{error}</p>}
-        {detailLoading ? (
-          <p className="status-message">Loading message…</p>
-        ) : (
-          <pre className="message-content">{messageText}</pre>
-        )}
-      </div>
-    )
   }
 
   return (
     <div className="messages-view">
-      <div className="section-heading">
-        <div>
-          <h2>Received messages</h2>
-          <p>Select a message to read its full text.</p>
-        </div>
-        <button className="secondary-button" type="button" onClick={refreshMessages}>
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="space-between"
+        spacing={2}
+        sx={{ mb: 2 }}
+      >
+        <Box>
+          <Typography variant="h5" component="h1">
+            Received messages
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            Select a message to read its full text.
+          </Typography>
+        </Box>
+        <Button
+          variant="outlined"
+          onClick={refreshMessages}
+          disabled={loading}
+        >
           Refresh
-        </button>
-      </div>
+        </Button>
+      </Stack>
 
-      {error && <p className="error-message" role="alert">{error}</p>}
+      {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading ? (
-        <p className="status-message">Loading messages…</p>
+        <Stack direction="row" alignItems="center" spacing={1}>
+          <CircularProgress size={20} />
+          <Typography color="text.secondary">Loading messages…</Typography>
+        </Stack>
       ) : messages.length === 0 ? (
-        <p className="empty-state">No messages match the current configuration.</p>
+        <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
+          No messages match the current configuration.
+        </Typography>
       ) : (
-        <div className="table-scroll">
-          <table className="message-table">
-            <thead>
-              <tr>
-                <th scope="col">Code</th>
-                <th scope="col">Frequency</th>
-                <th scope="col">Type</th>
-                <th scope="col">Received</th>
-                <th scope="col">Age</th>
-              </tr>
-            </thead>
-            <tbody>
-              {messages.map((message) => (
-                <tr
-                  key={message.id}
-                  className={message.age === 'NEW' ? 'new-message' : undefined}
+        <Stack spacing={1}>
+          {messages.map((message) => {
+            const expanded = expandedMessageId === message.id
+            const messageContentId = `message-content-${message.id}`
+
+            return (
+              <Accordion
+                key={message.id}
+                expanded={expanded}
+                onChange={(_, isExpanded) =>
+                  handleMessageExpansion(message, isExpanded)
+                }
+                disableGutters
+                elevation={0}
+                sx={{
+                  border: 1,
+                  borderColor: 'divider',
+                  borderRadius: '8px !important',
+                  '&:before': { display: 'none' },
+                  overflow: 'hidden',
+                }}
+              >
+                <AccordionSummary
+                  expandIcon={<ExpandMoreIcon />}
+                  aria-controls={messageContentId}
+                  id={`message-header-${message.id}`}
+                  sx={{
+                    '& .MuiAccordionSummary-content': {
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: { xs: 1, sm: 2 },
+                    },
+                  }}
                 >
-                  <td>
-                    <button
-                      className="message-link"
-                      type="button"
-                      onClick={() => openMessage(message)}
+                  <Typography
+                    sx={{
+                      minWidth: '5rem',
+                      fontWeight: message.age === 'NEW' ? 700 : 600,
+                    }}
+                  >
+                    {message.bbbb}
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {message.freq} kHz
+                  </Typography>
+                  <Typography variant="body2" color="text.secondary">
+                    {message.type}
+                  </Typography>
+                  <Typography
+                    variant="body2"
+                    color="text.secondary"
+                    sx={{ ml: { sm: 'auto' } }}
+                  >
+                    {message.timestamp}
+                  </Typography>
+                  <Chip
+                    size="small"
+                    label={message.age}
+                    color={message.age === 'NEW' ? 'primary' : 'default'}
+                    variant={message.age === 'NEW' ? 'filled' : 'outlined'}
+                  />
+                </AccordionSummary>
+                <AccordionDetails
+                  id={messageContentId}
+                  sx={{ borderTop: 1, borderColor: 'divider' }}
+                >
+                  {detailError ? (
+                    <Alert severity="error">{detailError}</Alert>
+                  ) : detailLoading ? (
+                    <Stack direction="row" alignItems="center" spacing={1}>
+                      <CircularProgress size={20} />
+                      <Typography color="text.secondary">
+                        Loading message…
+                      </Typography>
+                    </Stack>
+                  ) : (
+                    <Box
+                      component="pre"
+                      sx={{
+                        m: 0,
+                        overflowX: 'auto',
+                        overflowWrap: 'anywhere',
+                        whiteSpace: 'pre-wrap',
+                        fontFamily:
+                          'ui-monospace, SFMono-Regular, Menlo, monospace',
+                        fontSize: '0.9rem',
+                        lineHeight: 1.6,
+                      }}
                     >
-                      {message.bbbb}
-                    </button>
-                  </td>
-                  <td>{message.freq} kHz</td>
-                  <td>{message.type}</td>
-                  <td>{message.timestamp}</td>
-                  <td>{message.age}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                      {messageText}
+                    </Box>
+                  )}
+                </AccordionDetails>
+              </Accordion>
+            )
+          })}
+        </Stack>
       )}
     </div>
   )

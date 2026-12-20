@@ -5,66 +5,6 @@
   padding: 2rem 0 3rem;
 }
 
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 2.75rem;
-  margin-bottom: 1.75rem;
-}
-
-.app-header {
-  min-width: 0;
-}
-
-.eyebrow {
-  margin: 0;
-  color: var(--blue);
-  font-size: 0.72rem;
-  font-weight: 750;
-  letter-spacing: 0.14em;
-}
-
-.tabs {
-  display: flex;
-  flex-shrink: 0;
-  gap: 0.2rem;
-  padding: 0.2rem;
-  border: 1px solid var(--line);
-  border-radius: 0.65rem;
-  background: white;
-}
-
-.tab {
-  padding: 0.55rem 0.85rem;
-  border: 0;
-  border-radius: 0.45rem;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.tab:hover {
-  background: #f1f5f8;
-  color: var(--blue);
-}
-
-.tab.active {
-  background: var(--blue);
-  color: white;
-}
-
-.tab:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 2px;
-}
-
-.view-panel {
-  padding-top: 0;
-}
-
 .section-heading,
 .detail-heading {
   display: flex;
@@ -88,88 +28,6 @@
   font-size: 0.9rem;
 }
 
-.secondary-button,
-.back-button {
-  border: 1px solid var(--line);
-  border-radius: 0.45rem;
-  background: white;
-  color: var(--ink);
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-}
-
-.secondary-button {
-  padding: 0.55rem 0.85rem;
-}
-
-.secondary-button:hover,
-.back-button:hover {
-  border-color: var(--blue);
-  color: var(--blue);
-}
-
-.back-button {
-  margin-bottom: 1.5rem;
-  padding: 0.5rem 0.75rem;
-}
-
-.table-scroll {
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  background: white;
-}
-
-.message-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.message-table th,
-.message-table td {
-  padding: 0.85rem 1rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.message-table th {
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.message-table td {
-  color: var(--ink);
-  font-size: 0.9rem;
-}
-
-.message-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.message-table tbody tr:hover {
-  background: #f7fafc;
-}
-
-.message-table .new-message td {
-  font-weight: 700;
-}
-
-.message-link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--blue);
-  cursor: pointer;
-  font: inherit;
-  text-decoration: underline;
-  text-underline-offset: 0.15em;
-}
-
 .empty-state,
 .status-message {
   color: var(--muted);
@@ -189,37 +47,6 @@
   background: #fff5f4;
   color: #8c2821;
   font-size: 0.9rem;
-}
-
-.detail-heading {
-  align-items: flex-end;
-  margin: 0.5rem 0 0.5rem;
-}
-
-.detail-heading .eyebrow {
-  margin-bottom: 0.4rem;
-}
-
-.frequency {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.message-meta {
-  margin-bottom: 1rem;
-}
-
-.message-content {
-  overflow-x: auto;
-  margin: 0;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 0.6rem;
-  background: white;
-  color: var(--ink);
-  font: 0.95rem/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 
 .frequency-section {
@@ -300,11 +127,6 @@
 
   .tabs {
     margin-left: auto;
-  }
-
-  .message-table th,
-  .message-table td {
-    padding: 0.7rem;
   }
 
   .frequency-section {
