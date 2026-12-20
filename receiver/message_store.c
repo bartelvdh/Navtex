@@ -27,7 +27,7 @@ void get_current_timestamp(char *cts)
 
    timestamp = time(NULL);
    gmtime_r(&timestamp, &timeinfo); 
-   strftime(cts, TS_SIZE, "%Y-%m-%d %H:%M", &timeinfo);
+   strftime(cts, TS_SIZE, "%Y-%m-%d %H:%M:%S", &timeinfo);
 }
 
 
@@ -38,7 +38,10 @@ long calculate_time_difference(char *timestamp) {
 
     // Parse the input timestamp string into struct tm
     memset(&tm, 0, sizeof(struct tm)); // Initialize the structure to zero
-    strptime(timestamp, "%Y-%m-%d %H:%M", &tm);
+    if (strptime(timestamp, "%Y-%m-%d %H:%M:%S", &tm) == NULL) {
+        memset(&tm, 0, sizeof(struct tm));
+        strptime(timestamp, "%Y-%m-%d %H:%M", &tm);
+    }
 
     // Convert struct tm to time_t (seconds since epoch)
     given_time = my_timegm(&tm);
