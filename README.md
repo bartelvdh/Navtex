@@ -33,7 +33,9 @@ existing files in that build directory. Build the frontend on your development
 machine before creating the Debian package for the Raspberry Pi; the package
 includes these static files, so Node.js and npm are not needed on the Pi.
 During optional local development, Vite forwards API requests to a web server
-on port 8080 so you can test with live messages and configuration.
+on port 8080 so you can test with live messages and configuration. A source
+`make install` deploys the contents of `web_server/build` alongside the server;
+the default web root is `/usr/local/share/navtex/www`.
 
 Newly received messages record their decoded character count (excluding
 inserted line breaks), decoder error count, and whether the NAVTEX end marker
