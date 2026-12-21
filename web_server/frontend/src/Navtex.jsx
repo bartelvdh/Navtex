@@ -18,6 +18,20 @@ function getErrorMessage(error) {
   return error instanceof Error ? error.message : 'An unexpected error occurred.'
 }
 
+function getMessageCodeClass(messageCode) {
+  const classesByType = {
+    A: 'message-code--navigation',
+    B: 'message-code--met-warning',
+    C: 'message-code--ice',
+    D: 'message-code--search-rescue',
+    E: 'message-code--met-forecast',
+    F: 'message-code--pilot',
+    L: 'message-code--navigation',
+  }
+
+  return classesByType[messageCode?.[1]] ?? 'message-code--other'
+}
+
 async function requestMessages() {
   try {
     return { messages: await fetchMessages(), error: '' }
@@ -188,14 +202,13 @@ function Navtex() {
                     },
                   }}
                 >
-                  <Typography
-                    sx={{
-                      minWidth: '5rem',
-                      fontWeight: message.age === 'NEW' ? 700 : 600,
-                    }}
+                  <Box
+                    component="span"
+                    className={`message-code ${getMessageCodeClass(message.bbbb)}`}
+                    sx={{ fontWeight: message.age === 'NEW' ? 700 : 600 }}
                   >
                     {message.bbbb}
-                  </Typography>
+                  </Box>
                   <Typography variant="body2" color="text.secondary">
                     {message.freq} kHz
                   </Typography>
