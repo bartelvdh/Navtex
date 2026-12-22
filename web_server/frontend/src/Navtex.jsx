@@ -309,11 +309,7 @@ function Navtex() {
                   rowGap={0.5}
                   sx={{ px: 2, pb: 1.5 }}
                 >
-                  <Typography variant="body2" color="text.secondary">
-                    {hasQualityData
-                      ? `error rate ${errorRate.toFixed(1)}%`
-                      : 'error rate unavailable'}
-                  </Typography>
+
                   <Typography
                     variant="body2"
                     sx={{
@@ -326,6 +322,11 @@ function Navtex() {
                     }}
                   >
                     {receiptStatus}
+                  </Typography>
+                                    <Typography variant="body2" color="text.secondary">
+                    {hasQualityData
+                      ? `error rate ${errorRate.toFixed(1)}%`
+                      : 'error rate unavailable'}
                   </Typography>
                 </Stack>
               </Box>
