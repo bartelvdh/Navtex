@@ -250,10 +250,18 @@ function Navtex() {
                     >
                       {message.bbbb}
                     </Box>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ fontSize: '0.95rem', fontWeight: 600 }}
+                    >
                       {message.freq} kHz
                     </Typography>
-                    <Typography variant="body2" color="text.secondary">
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ fontSize: '0.95rem', fontWeight: 600 }}
+                    >
                       {message.type}
                     </Typography>
                     <Typography
@@ -305,13 +313,10 @@ function Navtex() {
                 <Stack
                   direction="row"
                   flexWrap="wrap"
-                  columnGap={2}
-                  rowGap={0.5}
-                  sx={{ px: 2, pb: 1.5 }}
+                  sx={{ px: 2, pb: 1.5, columnGap: 2, rowGap: 0.5 }}
                 >
-
                   <Typography
-                    variant="body2"
+                    variant="caption"
                     sx={{
                       color: isComplete
                         ? 'success.dark'
@@ -323,7 +328,7 @@ function Navtex() {
                   >
                     {receiptStatus}
                   </Typography>
-                                    <Typography variant="body2" color="text.secondary">
+                  <Typography variant="caption" color="text.secondary">
                     {hasQualityData
                       ? `error rate ${errorRate.toFixed(1)}%`
                       : 'error rate unavailable'}
