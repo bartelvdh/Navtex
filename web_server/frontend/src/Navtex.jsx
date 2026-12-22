@@ -7,7 +7,6 @@ import {
   Alert,
   Box,
   Button,
-  Chip,
   CircularProgress,
   Stack,
   Typography,
@@ -30,6 +29,34 @@ function getMessageCodeClass(messageCode) {
   }
 
   return classesByType[messageCode?.[1]] ?? 'message-code--other'
+}
+
+function getRelativeReceivedTime(timestamp) {
+  if (typeof timestamp !== 'string') {
+    return null
+  }
+
+  const receivedAt = Date.parse(`${timestamp.replace(' ', 'T')}Z`)
+  if (!Number.isFinite(receivedAt)) {
+    return null
+  }
+
+  const minutesAgo = Math.floor(Math.max(0, Date.now() - receivedAt) / 60000)
+  if (minutesAgo === 0) {
+    return 'just now'
+  }
+
+  const days = Math.floor(minutesAgo / 1440)
+  const hours = Math.floor((minutesAgo % 1440) / 60)
+  const remainingMinutes = minutesAgo % 60
+
+  if (days > 0) {
+    return `${days} day${days === 1 ? '' : 's'}${hours > 0 ? ` ${hours}h` : ''} ago`
+  }
+  if (hours > 0) {
+    return `${hours}h${remainingMinutes > 0 ? ` ${remainingMinutes} min` : ''} ago`
+  }
+  return `${minutesAgo} min ago`
 }
 
 async function requestMessages() {
@@ -160,6 +187,7 @@ function Navtex() {
           {messages.map((message) => {
             const expanded = expandedMessageId === message.id
             const messageContentId = `message-content-${message.id}`
+            const relativeReceivedTime = getRelativeReceivedTime(message.timestamp)
             const hasQualityData =
               Number.isInteger(message.char_count) &&
               message.char_count > 0 &&
@@ -169,120 +197,138 @@ function Navtex() {
               : null
             const isComplete = message.is_complete === 1
             const isIncomplete = message.is_complete === 0
+            const receiptStatus = isComplete
+              ? 'fully received'
+              : isIncomplete
+                ? 'partially received'
+                : 'receipt status unavailable'
 
             return (
-              <Accordion
+              <Box
                 key={message.id}
-                expanded={expanded}
-                onChange={(_, isExpanded) =>
-                  handleMessageExpansion(message, isExpanded)
-                }
-                disableGutters
-                elevation={0}
                 sx={{
                   border: 1,
                   borderColor: 'divider',
                   borderLeftWidth: message.age === 'NEW' ? 4 : 1,
                   borderLeftColor:
                     message.age === 'NEW' ? 'primary.main' : 'divider',
-                  borderRadius: '8px !important',
-                  '&:before': { display: 'none' },
+                  borderRadius: '8px',
                   overflow: 'hidden',
+                  bgcolor: 'background.paper',
                 }}
               >
-                <AccordionSummary
-                  expandIcon={<ExpandMoreIcon />}
-                  aria-controls={messageContentId}
-                  id={`message-header-${message.id}`}
+                <Accordion
+                  expanded={expanded}
+                  onChange={(_, isExpanded) =>
+                    handleMessageExpansion(message, isExpanded)
+                  }
+                  disableGutters
+                  elevation={0}
                   sx={{
-                    '& .MuiAccordionSummary-content': {
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: { xs: 1, sm: 2 },
-                    },
+                    m: 0,
+                    bgcolor: 'transparent',
+                    '&:before': { display: 'none' },
+                    '&.Mui-expanded': { m: 0 },
                   }}
                 >
-                  <Box
-                    component="span"
-                    className={`message-code ${getMessageCodeClass(message.bbbb)}`}
-                    sx={{ fontWeight: message.age === 'NEW' ? 700 : 600 }}
+                  <AccordionSummary
+                    expandIcon={<ExpandMoreIcon />}
+                    aria-controls={messageContentId}
+                    id={`message-header-${message.id}`}
+                    sx={{
+                      '& .MuiAccordionSummary-content': {
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: { xs: 1, sm: 2 },
+                      },
+                    }}
                   >
-                    {message.bbbb}
-                  </Box>
+                    <Box
+                      component="span"
+                      className={`message-code ${getMessageCodeClass(message.bbbb)}`}
+                      sx={{ fontWeight: message.age === 'NEW' ? 700 : 600 }}
+                    >
+                      {message.bbbb}
+                    </Box>
+                    <Typography variant="body2" color="text.secondary">
+                      {message.freq} kHz
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {message.type}
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ ml: { sm: 'auto' } }}
+                    >
+                      {message.timestamp}
+                      {relativeReceivedTime && ` (${relativeReceivedTime})`}
+                    </Typography>
+                  </AccordionSummary>
+                  <AccordionDetails
+                    id={messageContentId}
+                    onClick={() => handleMessageExpansion(message, false)}
+                    sx={{
+                      borderTop: 1,
+                      borderColor: 'divider',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {detailError ? (
+                      <Alert severity="error">{detailError}</Alert>
+                    ) : detailLoading ? (
+                      <Stack direction="row" alignItems="center" spacing={1}>
+                        <CircularProgress size={20} />
+                        <Typography color="text.secondary">
+                          Loading message…
+                        </Typography>
+                      </Stack>
+                    ) : (
+                      <Box
+                        component="pre"
+                        sx={{
+                          m: 0,
+                          overflowX: 'auto',
+                          overflowWrap: 'anywhere',
+                          whiteSpace: 'pre-wrap',
+                          fontFamily:
+                            'ui-monospace, SFMono-Regular, Menlo, monospace',
+                          fontSize: '0.9rem',
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        {messageText}
+                      </Box>
+                    )}
+                  </AccordionDetails>
+                </Accordion>
+                <Stack
+                  direction="row"
+                  flexWrap="wrap"
+                  columnGap={2}
+                  rowGap={0.5}
+                  sx={{ px: 2, pb: 1.5 }}
+                >
                   <Typography variant="body2" color="text.secondary">
-                    {message.freq} kHz
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {message.type}
+                    {hasQualityData
+                      ? `error rate ${errorRate.toFixed(1)}%`
+                      : 'error rate unavailable'}
                   </Typography>
                   <Typography
                     variant="body2"
-                    color="text.secondary"
-                    sx={{ ml: { sm: 'auto' } }}
+                    sx={{
+                      color: isComplete
+                        ? 'success.dark'
+                        : isIncomplete
+                          ? 'warning.dark'
+                          : 'text.secondary',
+                      fontWeight: 600,
+                    }}
                   >
-                    {message.timestamp}
+                    {receiptStatus}
                   </Typography>
-                  <Typography variant="body2" color="text.secondary">
-                    {hasQualityData
-                      ? `${message.error_count}/${message.char_count} errors (${errorRate.toFixed(1)}%)`
-                      : 'Error rate unavailable'}
-                  </Typography>
-                  <Chip
-                    size="small"
-                    label={
-                      isComplete
-                        ? 'Complete'
-                        : isIncomplete
-                          ? 'Incomplete'
-                          : 'Status unknown'
-                    }
-                    color={
-                      isComplete
-                        ? 'success'
-                        : isIncomplete
-                          ? 'warning'
-                          : 'default'
-                    }
-                    variant="outlined"
-                  />
-                </AccordionSummary>
-                <AccordionDetails
-                  id={messageContentId}
-                  onClick={() => handleMessageExpansion(message, false)}
-                  sx={{
-                    borderTop: 1,
-                    borderColor: 'divider',
-                    cursor: 'pointer',
-                  }}
-                >
-                  {detailError ? (
-                    <Alert severity="error">{detailError}</Alert>
-                  ) : detailLoading ? (
-                    <Stack direction="row" alignItems="center" spacing={1}>
-                      <CircularProgress size={20} />
-                      <Typography color="text.secondary">
-                        Loading message…
-                      </Typography>
-                    </Stack>
-                  ) : (
-                    <Box
-                      component="pre"
-                      sx={{
-                        m: 0,
-                        overflowX: 'auto',
-                        overflowWrap: 'anywhere',
-                        whiteSpace: 'pre-wrap',
-                        fontFamily:
-                          'ui-monospace, SFMono-Regular, Menlo, monospace',
-                        fontSize: '0.9rem',
-                        lineHeight: 1.6,
-                      }}
-                    >
-                      {messageText}
-                    </Box>
-                  )}
-                </AccordionDetails>
-              </Accordion>
+                </Stack>
+              </Box>
             )
           })}
         </Stack>
