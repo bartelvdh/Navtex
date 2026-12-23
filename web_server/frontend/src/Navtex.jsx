@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
 import {
   Accordion,
@@ -6,7 +6,7 @@ import {
   AccordionSummary,
   Alert,
   Box,
-  Button,
+  Chip,
   CircularProgress,
   Stack,
   Typography,
@@ -69,6 +69,8 @@ async function requestMessages() {
 
 function Navtex() {
   const [messages, setMessages] = useState([])
+  const [frequencyFilter, setFrequencyFilter] = useState('all')
+  const [meteoOnly, setMeteoOnly] = useState(false)
   const [expandedMessageId, setExpandedMessageId] = useState(null)
   const [messageText, setMessageText] = useState('')
   const [loading, setLoading] = useState(true)
@@ -76,15 +78,7 @@ function Navtex() {
   const [error, setError] = useState('')
   const [detailError, setDetailError] = useState('')
   const detailRequestId = useRef(0)
-
-  const refreshMessages = useCallback(async () => {
-    const result = await requestMessages()
-    if (result.messages) {
-      setMessages(result.messages)
-    }
-    setError(result.error)
-    setLoading(false)
-  }, [])
+  const meteoTimer = useRef(null)
 
   useEffect(() => {
     let active = true
@@ -109,6 +103,33 @@ function Navtex() {
       window.clearInterval(intervalId)
     }
   }, [])
+
+  useEffect(
+    () => () => window.clearTimeout(meteoTimer.current),
+    [],
+  )
+
+  function showMeteoMessages() {
+    window.clearTimeout(meteoTimer.current)
+    setMeteoOnly(true)
+    meteoTimer.current = window.setTimeout(() => {
+      setMeteoOnly(false)
+      meteoTimer.current = null
+    }, 5000)
+  }
+
+  const visibleMessages = messages.filter((message) => {
+    const matchesFrequency =
+      frequencyFilter === 'all' ||
+      Number(message.freq) === Number(frequencyFilter)
+    const matchesMeteo =
+      !meteoOnly || ['B', 'E'].includes(message.bbbb?.[1])
+
+    return matchesFrequency && matchesMeteo
+  })
+  const unreadCount = visibleMessages.filter(
+    (message) => message.age === 'NEW',
+  ).length
 
   async function handleMessageExpansion(message, expanded) {
     const requestId = ++detailRequestId.current
@@ -148,28 +169,37 @@ function Navtex() {
 
   return (
     <div className="messages-view">
-      <Stack
-        direction="row"
-        alignItems="center"
-        justifyContent="space-between"
-        spacing={2}
-        sx={{ mb: 2 }}
-      >
-        <Box>
-          <Typography variant="h5" component="h1">
-            Received messages
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            Select a message to read its full text.
-          </Typography>
-        </Box>
-        <Button
-          variant="outlined"
-          onClick={refreshMessages}
-          disabled={loading}
-        >
-          Refresh
-        </Button>
+      <Stack spacing={1.25} sx={{ mb: 2 }}>
+        <Typography variant="body2" color="text.secondary">
+          {visibleMessages.length}{' '}
+          {visibleMessages.length === 1 ? 'message' : 'messages'},{' '}
+          {unreadCount > 0 ? `${unreadCount} unread` : 'all read'}
+        </Typography>
+        <Stack direction="row" flexWrap="wrap" sx={{ gap: 1 }}>
+          {[
+            ['all', 'All'],
+            ['518', '518 kHz'],
+            ['490', '490 kHz'],
+          ].map(([value, label]) => (
+            <Chip
+              key={value}
+              label={label}
+              clickable
+              color={frequencyFilter === value ? 'primary' : 'default'}
+              variant={frequencyFilter === value ? 'filled' : 'outlined'}
+              aria-pressed={frequencyFilter === value}
+              onClick={() => setFrequencyFilter(value)}
+            />
+          ))}
+          <Chip
+            label="Meteo messages"
+            clickable
+            color={meteoOnly ? 'primary' : 'default'}
+            variant={meteoOnly ? 'filled' : 'outlined'}
+            aria-pressed={meteoOnly}
+            onClick={showMeteoMessages}
+          />
+        </Stack>
       </Stack>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
@@ -178,13 +208,13 @@ function Navtex() {
           <CircularProgress size={20} />
           <Typography color="text.secondary">Loading messages…</Typography>
         </Stack>
-      ) : messages.length === 0 ? (
+      ) : visibleMessages.length === 0 ? (
         <Typography color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
           No messages match the current configuration.
         </Typography>
       ) : (
         <Stack spacing={1}>
-          {messages.map((message) => {
+          {visibleMessages.map((message) => {
             const expanded = expandedMessageId === message.id
             const messageContentId = `message-content-${message.id}`
             const relativeReceivedTime = getRelativeReceivedTime(message.timestamp)
@@ -302,7 +332,7 @@ function Navtex() {
                           fontFamily:
                             'ui-monospace, SFMono-Regular, Menlo, monospace',
                           fontSize: '0.9rem',
-                          lineHeight: 1.6,
+                          lineHeight: 1.4,
                         }}
                       >
                         {messageText}
@@ -313,7 +343,15 @@ function Navtex() {
                 <Stack
                   direction="row"
                   flexWrap="wrap"
-                  sx={{ px: 2, pb: 1.5, columnGap: 2, rowGap: 0.5 }}
+                  sx={{
+                    px: 2,
+                    pt: expanded ? 1 : 0,
+                    pb: 0.75,
+                    borderTop: expanded ? 1 : 0,
+                    borderColor: 'divider',
+                    columnGap: 2,
+                    rowGap: 0.5,
+                  }}
                 >
                   <Typography
                     variant="caption"
@@ -330,7 +368,9 @@ function Navtex() {
                   </Typography>
                   <Typography variant="caption" color="text.secondary">
                     {hasQualityData
-                      ? `error rate ${errorRate.toFixed(1)}%`
+                      ? message.error_count === 0
+                        ? 'no errors'
+                        : `error rate ${errorRate.toFixed(1)}%`
                       : 'error rate unavailable'}
                   </Typography>
                 </Stack>
