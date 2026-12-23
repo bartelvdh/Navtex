@@ -60,6 +60,26 @@ function getRelativeReceivedTime(timestamp) {
   return `${minutesAgo} min ago`
 }
 
+function formatCoordinate(value, degreeWidth, positiveHemisphere, negativeHemisphere) {
+  const absoluteValue = Math.abs(value)
+  let degrees = Math.floor(absoluteValue)
+  let minutes = Number(((absoluteValue - degrees) * 60).toFixed(1))
+
+  if (minutes === 60) {
+    degrees += 1
+    minutes = 0
+  }
+
+  const hemisphere = value < 0 ? negativeHemisphere : positiveHemisphere
+  return `${String(degrees).padStart(degreeWidth, '0')}°${minutes
+    .toFixed(1)
+    .padStart(4, '0')}${hemisphere}`
+}
+
+function formatCoordinates(latitude, longitude) {
+  return `${formatCoordinate(latitude, 2, 'N', 'S')} ${formatCoordinate(longitude, 3, 'E', 'W')}`
+}
+
 async function requestMessages() {
   try {
     return { messages: await fetchMessages(), error: '' }
@@ -183,7 +203,7 @@ function Navtex() {
     Number.isFinite(gps.lat) &&
     Number.isFinite(gps.lon)
   const gpsLocation = hasGpsPosition
-    ? `Lat ${gps.lat.toFixed(5)} · Lon ${gps.lon.toFixed(5)}`
+    ? formatCoordinates(gps.lat, gps.lon)
     : gpsError
       ? 'GPS update failed'
       : !gps
@@ -251,11 +271,8 @@ function Navtex() {
           <Paper
             variant="outlined"
             aria-label="GPS status"
-            sx={{ px: 1.5, py: 0.75, minWidth: { sm: 220 } }}
+            sx={{ px: 1.5, py: 0.75, ml: { sm: 'auto' }, minWidth: { sm: 220 } }}
           >
-            <Typography variant="caption" color="text.secondary">
-              GPS
-            </Typography>
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {gpsLocation}
             </Typography>
