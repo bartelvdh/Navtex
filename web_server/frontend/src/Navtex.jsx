@@ -256,67 +256,69 @@ function Navtex() {
 
   return (
     <div className="messages-view">
-      <Stack spacing={1.25} sx={{ mb: 2 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 2,
+          mb: 2,
+        }}
+      >
         <Stack
-          direction="row"
-          alignItems="center"
-          justifyContent="space-between"
-          flexWrap="wrap"
-          spacing={1}
+          spacing={1.25}
+          sx={{ minWidth: 0, flex: '1 1 auto' }}
         >
           <Typography variant="body2" color="text.secondary">
             {visibleMessages.length}{' '}
             {visibleMessages.length === 1 ? 'message' : 'messages'},{' '}
             {unreadCount > 0 ? `${unreadCount} unread` : 'all read'}
           </Typography>
-          <Paper
-            variant="outlined"
-            aria-label="GPS status"
-            sx={{ px: 1.5, py: 0.75, ml: 'auto', minWidth: { sm: 220 } }}
-          >
-            <Typography variant="body2" sx={{ fontWeight: 600 }}>
-              {gpsLocation}
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              {satelliteCount}
-            </Typography>
-            {gpsError && (
-              <Typography
-                variant="caption"
-                color="error"
-                component="div"
-              >
-                {gpsError}
-              </Typography>
-            )}
-          </Paper>
-        </Stack>
-        <Stack direction="row" flexWrap="wrap" sx={{ gap: 1 }}>
-          {[
-            ['all', 'All'],
-            ['518', '518 kHz'],
-            ['490', '490 kHz'],
-          ].map(([value, label]) => (
+          <Stack direction="row" flexWrap="wrap" sx={{ gap: 1 }}>
+            {[
+              ['all', 'All'],
+              ['518', '518 kHz'],
+              ['490', '490 kHz'],
+            ].map(([value, label]) => (
+              <Chip
+                key={value}
+                label={label}
+                clickable
+                color={frequencyFilter === value ? 'primary' : 'default'}
+                variant={frequencyFilter === value ? 'filled' : 'outlined'}
+                aria-pressed={frequencyFilter === value}
+                onClick={() => setFrequencyFilter(value)}
+              />
+            ))}
             <Chip
-              key={value}
-              label={label}
+              label="Meteo messages"
               clickable
-              color={frequencyFilter === value ? 'primary' : 'default'}
-              variant={frequencyFilter === value ? 'filled' : 'outlined'}
-              aria-pressed={frequencyFilter === value}
-              onClick={() => setFrequencyFilter(value)}
+              color={meteoOnly ? 'primary' : 'default'}
+              variant={meteoOnly ? 'filled' : 'outlined'}
+              aria-pressed={meteoOnly}
+              onClick={showMeteoMessages}
             />
-          ))}
-          <Chip
-            label="Meteo messages"
-            clickable
-            color={meteoOnly ? 'primary' : 'default'}
-            variant={meteoOnly ? 'filled' : 'outlined'}
-            aria-pressed={meteoOnly}
-            onClick={showMeteoMessages}
-          />
+          </Stack>
         </Stack>
-      </Stack>
+        <Paper
+          variant="outlined"
+          aria-label="GPS status"
+          sx={{ px: 1.5, py: 0.75, ml: 'auto', minWidth: { sm: 220 } }}
+        >
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+            {gpsLocation}
+          </Typography>
+          <Typography variant="caption" color="text.secondary">
+            {satelliteCount}
+          </Typography>
+          {gpsError && (
+            <Typography variant="caption" color="error" component="div">
+              {gpsError}
+            </Typography>
+          )}
+        </Paper>
+      </Box>
 
       {error && <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert>}
       {loading ? (
