@@ -79,6 +79,7 @@ function Navtex() {
   const [detailError, setDetailError] = useState('')
   const detailRequestId = useRef(0)
   const meteoTimer = useRef(null)
+  const previousMeteoOnly = useRef(false)
 
   useEffect(() => {
     let active = true
@@ -108,6 +109,20 @@ function Navtex() {
     () => () => window.clearTimeout(meteoTimer.current),
     [],
   )
+
+  useEffect(() => {
+    if (
+      previousMeteoOnly.current &&
+      !meteoOnly &&
+      expandedMessageId !== null
+    ) {
+      document
+        .getElementById(`message-${expandedMessageId}`)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
+    }
+
+    previousMeteoOnly.current = meteoOnly
+  }, [expandedMessageId, meteoOnly])
 
   function showMeteoMessages() {
     window.clearTimeout(meteoTimer.current)
@@ -236,6 +251,7 @@ function Navtex() {
             return (
               <Box
                 key={message.id}
+                id={`message-${message.id}`}
                 sx={{
                   border: 1,
                   borderColor: 'divider',
@@ -310,6 +326,7 @@ function Navtex() {
                       borderTop: 1,
                       borderColor: 'divider',
                       cursor: 'pointer',
+                      pb: 1,
                     }}
                   >
                     {detailError ? (
