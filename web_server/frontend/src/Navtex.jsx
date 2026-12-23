@@ -258,9 +258,10 @@ function Navtex() {
     <div className="messages-view">
       <Stack spacing={1.25} sx={{ mb: 2 }}>
         <Stack
-          direction={{ xs: 'column', sm: 'row' }}
-          alignItems={{ xs: 'stretch', sm: 'center' }}
+          direction="row"
+          alignItems="center"
           justifyContent="space-between"
+          flexWrap="wrap"
           spacing={1}
         >
           <Typography variant="body2" color="text.secondary">
@@ -271,7 +272,7 @@ function Navtex() {
           <Paper
             variant="outlined"
             aria-label="GPS status"
-            sx={{ px: 1.5, py: 0.75, ml: { sm: 'auto' }, minWidth: { sm: 220 } }}
+            sx={{ px: 1.5, py: 0.75, ml: 'auto', minWidth: { sm: 220 } }}
           >
             <Typography variant="body2" sx={{ fontWeight: 600 }}>
               {gpsLocation}
