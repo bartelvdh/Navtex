@@ -18,6 +18,42 @@ export async function fetchMessages() {
   return messages
 }
 
+export async function fetchGps() {
+  const gps = await getJson('/api/gps')
+  const hasPosition = gps?.lat !== undefined || gps?.lon !== undefined
+  const hasSatelliteData = gps?.used !== undefined || gps?.visible !== undefined
+  const validPosition =
+    !hasPosition ||
+    (typeof gps.lat === 'number' &&
+      Number.isFinite(gps.lat) &&
+      gps.lat >= -90 &&
+      gps.lat <= 90 &&
+      typeof gps.lon === 'number' &&
+      Number.isFinite(gps.lon) &&
+      gps.lon >= -180 &&
+      gps.lon <= 180)
+  const validSatelliteData =
+    !hasSatelliteData ||
+    (Number.isInteger(gps.used) &&
+      gps.used >= 0 &&
+      Number.isInteger(gps.visible) &&
+      gps.visible >= 0)
+
+  if (
+    typeof gps !== 'object' ||
+    gps === null ||
+    Array.isArray(gps) ||
+    typeof gps.enabled !== 'boolean' ||
+    typeof gps.connected !== 'boolean' ||
+    !validPosition ||
+    !validSatelliteData
+  ) {
+    throw new Error('The GPS response has an unexpected format.')
+  }
+
+  return gps
+}
+
 export async function fetchMessageText(id) {
   const result = await getJson(`/messagetext/${encodeURIComponent(id)}`)
 

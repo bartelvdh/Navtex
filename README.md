@@ -16,6 +16,10 @@ The capture code is split into hardware-specific backends and a hardware-indepen
 
 The receiver and web server use an SQLite database to communicate.
 
+The web server exposes the latest gpsd state at `GET /api/gps`. It connects to
+gpsd at `127.0.0.1:2947` and returns JSON with connection and fix status;
+latitude and longitude are included when a valid 2D or 3D fix is available.
+
 ## Web interface development
 
 The React frontend source is in `web_server/frontend`. Start the Vite

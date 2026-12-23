@@ -2,7 +2,7 @@
   width: min(100% - 2rem, 76rem);
   min-height: 100vh;
   margin: 0 auto;
-  padding: 2rem 0 3rem;
+  padding: 1rem 0 3rem;
 }
 
 .message-code {

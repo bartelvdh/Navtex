@@ -43,6 +43,7 @@
 #include <gnutls/gnutls.h>
 //#include <gcrypt.h>
 #include "../receiver/message_store.h"
+#include "gps.h"
 
 #define BUF_SIZE 1024
 #define MAX_URL_LEN 255
@@ -131,7 +132,32 @@ http_ahc (void *cls,
       return MHD_YES;
     }
   *ptr = NULL;                  /* reset when done */
-  if( strncmp(url,"/messagelist",11) == 0)
+  if (strcmp (url, "/api/gps") == 0)
+  {
+      char *gps = gps_json ();
+      if (gps == NULL)
+      {
+          fprintf (stderr, "Failed to create GPS JSON response\n");
+          return MHD_NO;
+      }
+
+      response = MHD_create_response_from_buffer (strlen (gps),
+                                                  (void *) gps,
+                                                  MHD_RESPMEM_MUST_COPY);
+      if (response == NULL)
+      {
+          free (gps);
+          fprintf (stderr, "Failed to create GPS HTTP response\n");
+          return MHD_NO;
+      }
+      MHD_add_response_header (response, MHD_HTTP_HEADER_ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+      MHD_add_response_header (response, "Content-Type", "application/json; charset=utf-8");
+      MHD_add_response_header (response, "Cache-Control", "no-store");
+      ret = MHD_queue_response (connection, MHD_HTTP_OK, response);
+      MHD_destroy_response (response);
+      free (gps);
+  }
+  else if( strncmp(url,"/messagelist",11) == 0)
   {
       char *ml; 
       ml = get_message_list();
@@ -284,6 +310,8 @@ main (int argc, char *const *argv)
   { 
     port_nr = 8080;
   }
+
+  gps_start ("127.0.0.1:2947");
     
       /* TODO check if this is truly necessary -  disallow usage of the blocking /dev/random */
       /* gcry_control(GCRYCTL_ENABLE_QUICK_RANDOM, 0); */

@@ -16,9 +16,11 @@ clean:
 	rm -f *.o navtexwebserver
 message_store.o: ../receiver/message_store.c ../receiver/message_store.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c ../receiver/message_store.c -o message_store.o
-https_fileserver.o: https_fileserver.c ../receiver/message_store.h
+gps.o: gps.c gps.h
+	$(CC) $(CPPFLAGS) $(CFLAGS) -c gps.c -o gps.o
+https_fileserver.o: https_fileserver.c ../receiver/message_store.h gps.h
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c https_fileserver.c
-navtexwebserver: https_fileserver.o message_store.o
+navtexwebserver: https_fileserver.o message_store.o gps.o
 	$(CC) $(LDFLAGS) -o $@ $^ $(LDLIBS)
 
 install-binPROGRAMS: navtexwebserver

@@ -8,10 +8,11 @@ import {
   Box,
   Chip,
   CircularProgress,
+  Paper,
   Stack,
   Typography,
 } from '@mui/material'
-import { fetchMessageText, fetchMessages } from './api.js'
+import { fetchGps, fetchMessageText, fetchMessages } from './api.js'
 
 function getErrorMessage(error) {
   return error instanceof Error ? error.message : 'An unexpected error occurred.'
@@ -69,6 +70,8 @@ async function requestMessages() {
 
 function Navtex() {
   const [messages, setMessages] = useState([])
+  const [gps, setGps] = useState(null)
+  const [gpsError, setGpsError] = useState('')
   const [frequencyFilter, setFrequencyFilter] = useState('all')
   const [meteoOnly, setMeteoOnly] = useState(false)
   const [expandedMessageId, setExpandedMessageId] = useState(null)
@@ -102,6 +105,36 @@ function Navtex() {
     return () => {
       active = false
       window.clearInterval(intervalId)
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    let timeoutId
+
+    async function updateGps() {
+      try {
+        const status = await fetchGps()
+        if (active) {
+          setGps(status)
+          setGpsError('')
+        }
+      } catch (requestError) {
+        if (active) {
+          setGpsError(getErrorMessage(requestError))
+        }
+      } finally {
+        if (active) {
+          timeoutId = window.setTimeout(updateGps, 5000)
+        }
+      }
+    }
+
+    updateGps()
+
+    return () => {
+      active = false
+      window.clearTimeout(timeoutId)
     }
   }, [])
 
@@ -145,6 +178,25 @@ function Navtex() {
   const unreadCount = visibleMessages.filter(
     (message) => message.age === 'NEW',
   ).length
+  const hasGpsPosition =
+    gps?.connected &&
+    Number.isFinite(gps.lat) &&
+    Number.isFinite(gps.lon)
+  const gpsLocation = hasGpsPosition
+    ? `Lat ${gps.lat.toFixed(5)} · Lon ${gps.lon.toFixed(5)}`
+    : gpsError
+      ? 'GPS update failed'
+      : !gps
+        ? 'Loading GPS status…'
+        : !gps.enabled
+          ? 'GPS reader disabled'
+          : !gps.connected
+            ? 'GPSD disconnected'
+            : 'Waiting for a GPS fix'
+  const satelliteCount =
+    Number.isInteger(gps?.used) && Number.isInteger(gps?.visible)
+      ? `${gps.used}/${gps.visible} satellites`
+      : 'Satellite count unavailable'
 
   async function handleMessageExpansion(message, expanded) {
     const requestId = ++detailRequestId.current
@@ -185,11 +237,42 @@ function Navtex() {
   return (
     <div className="messages-view">
       <Stack spacing={1.25} sx={{ mb: 2 }}>
-        <Typography variant="body2" color="text.secondary">
-          {visibleMessages.length}{' '}
-          {visibleMessages.length === 1 ? 'message' : 'messages'},{' '}
-          {unreadCount > 0 ? `${unreadCount} unread` : 'all read'}
-        </Typography>
+        <Stack
+          direction={{ xs: 'column', sm: 'row' }}
+          alignItems={{ xs: 'stretch', sm: 'center' }}
+          justifyContent="space-between"
+          spacing={1}
+        >
+          <Typography variant="body2" color="text.secondary">
+            {visibleMessages.length}{' '}
+            {visibleMessages.length === 1 ? 'message' : 'messages'},{' '}
+            {unreadCount > 0 ? `${unreadCount} unread` : 'all read'}
+          </Typography>
+          <Paper
+            variant="outlined"
+            aria-label="GPS status"
+            sx={{ px: 1.5, py: 0.75, minWidth: { sm: 220 } }}
+          >
+            <Typography variant="caption" color="text.secondary">
+              GPS
+            </Typography>
+            <Typography variant="body2" sx={{ fontWeight: 600 }}>
+              {gpsLocation}
+            </Typography>
+            <Typography variant="caption" color="text.secondary">
+              {satelliteCount}
+            </Typography>
+            {gpsError && (
+              <Typography
+                variant="caption"
+                color="error"
+                component="div"
+              >
+                {gpsError}
+              </Typography>
+            )}
+          </Paper>
+        </Stack>
         <Stack direction="row" flexWrap="wrap" sx={{ gap: 1 }}>
           {[
             ['all', 'All'],
