@@ -14,7 +14,8 @@ Fork EA7JRS/Navtex del receptor NAVTEX de bartelvdh. Las entradas dicen también
 - **Todo lo que se ajusta, en el botón de la rueda**: desaparecen de la cabecera las pestañas Receptores y Acerca de. La rueda (Configuración) abre una sola pantalla con los receptores, «Mi posición» (antes en Estaciones; allí queda una línea que dice cuál se usa), la conservación de los mensajes, las salidas y, al final, Acerca de con la tarjeta de actualización. La cabecera queda en Mensajes y Estaciones. Probado en el navegador con la página servida aparte; las capturas del README son las de antes.
 - **`tools/comprobar.sh`**: repasa la instalación desde el terminal (paquetes, programas y librerías, receptor, carpetas, servicios, puerto y versión) y dice qué está bien y qué falta. Solo lee.
 - README: la instalación y la actualización, paso a paso, con qué usuario se da cada orden, el código en `/opt/navtex-src` y los fallos corrientes.
-- **Probado:** `make check`, 194 comprobaciones (43 del planificador de la actualización, nuevas). **Sin probar en un equipo con systemd**: la actualización automática ni el ayudante `navtex-update`. Las capturas del README son de antes de la 1.12.0.
+- **Probado:** `make check`, 194 comprobaciones (43 del planificador de la actualización, nuevas). **Sin probar en un equipo con systemd**: la actualización automática ni el ayudante `navtex-update`.
+- **Capturas del README rehechas** con la 1.12.0: el servidor web real con mensajes de muestra marcados como tal («EJEMPLO. MENSAJE DE MUESTRA, NO RECIBIDO.»), no recibidos del aire. README al día con Configuración en la rueda y el modo Nocturno.
 
 ## [1.11.0] - 2026-12-04
 

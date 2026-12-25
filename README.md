@@ -55,9 +55,9 @@ Probado el 23-11-2026, versión 1.8.0: instalada y en marcha en ese NUC; el **Ki
 | :---: | :---: |
 | [![Mensajes](docs/img/mensajes.png)](docs/img/mensajes.png) | [![Estaciones](docs/img/estaciones.png)](docs/img/estaciones.png) |
 | Lista por frecuencia y tema, con el texto, la calidad de la recepción y «Conservar siempre» | Las 263 estaciones por distancia, con su próxima emisión y qué se sigue |
-| **Receptores** | **Aspecto** |
-| [![Receptores](docs/img/receptores.png)](docs/img/receptores.png) | [![Aspecto](docs/img/aspecto.png)](docs/img/aspecto.png) |
-| Equipo (SDRplay, RTL-SDR o KiwiSDR) y banda de cada receptor, conservación, salida NMEA 0183 y Signal K | Sistema, automático por el sol, claro, oscuro o noche; español o inglés |
+| **Configuración** | **Aspecto** |
+| [![Configuración](docs/img/receptores.png)](docs/img/receptores.png) | [![Aspecto](docs/img/aspecto.png)](docs/img/aspecto.png) |
+| La rueda: equipo (SDRplay, RTL-SDR o KiwiSDR) y banda de cada receptor, mi posición, conservación, salida NMEA 0183 y Signal K, y Acerca de | Automático por el sol, claro, oscuro o nocturno (ámbar, rojo, verde o azul); español o inglés |
 
 Cada apartado de la interfaz se explica en [La interfaz web](#la-interfaz-web).
 
@@ -407,16 +407,15 @@ La cabecera es la de la WebUI de APRS LoRa+: el logotipo, el nombre con la versi
 
 **Idioma.** Español o inglés. De serie, el del navegador; el botón `EN` / `ES` lo cambia y se recuerda en ese navegador. Los mensajes se muestran siempre tal como se reciben.
 
-**Aspecto.** Su botón abre el mismo menú que la WebUI del tracker APRS LoRa+:
+**Aspecto.** Su botón abre el mismo menú que S.A.T.-APRS+, Wefax y la WebUI del tracker APRS LoRa+. El elegido se recuerda en ese navegador:
 
 ![El menú de aspecto](docs/img/aspecto.png)
 
 | Modo | Qué hace |
 | :--- | :--- |
 | Automático | **De serie.** Claro de día y oscuro de noche, por la salida y la puesta del sol en la posición del receptor; sin posición, claro de 8 a 20 h |
-| Sistema | El del equipo |
 | Claro, Oscuro | Fijos |
-| Noche | Rojo sobre negro, para no perder la visión nocturna |
+| Nocturno | Baja luminosidad, para no perder la visión nocturna. Con la paleta táctica de S.A.T.-APRS+: ámbar (de serie), rojo, verde o azul nocturno, elegido en el mismo menú |
 
 ### Mensajes
 
@@ -430,18 +429,19 @@ Un mensaje de búsqueda y salvamento (tema D) pone arriba un aviso rojo, con pit
 
 ![Estaciones ordenadas por distancia a la posición propia](docs/img/estaciones.png)
 
-- **Mi posición:** la del GPS si lo hay; si no, la que se escriba (latitud y longitud en grados decimales, o un localizador).
+- **Mi posición:** una línea dice cuál se usa: la del GPS si lo hay; si no, la que se escriba en Configuración (latitud y longitud en grados decimales, o un localizador).
 - **Por frecuencia:** las estaciones de la más cercana a la más lejana, con su letra, alcance, idioma y próxima emisión, y cuáles quedan en alcance. Se siguen con un toque, o todas las que están en alcance de una vez.
 - **Próximas emisiones** de las estaciones que se siguen.
 - **Temas:** los temas A, B, D y L (avisos a los navegantes, avisos meteorológicos y salvamento) no se pueden quitar, como en un receptor homologado.
 
 En la cabecera de cada mensaje, `ZCZC GA12`, la primera letra es la estación y la segunda el tema. Seguir una letra muestra los mensajes de todas las estaciones que la usan.
 
-### Receptores
+### Configuración
 
-![Los dos receptores, con la banda por horario](docs/img/receptores.png)
+![Configuración: los dos receptores, con la banda por horario](docs/img/receptores.png)
 
-Para cada uno de los dos receptores: encendido, equipo (SDRplay, RTL-SDR o KiwiSDR), banda y los ajustes del equipo. El receptor aplica los cambios en unos segundos. Debajo, **Mensajes: conservación y salida NMEA**: las horas que se conserva un mensaje, el destino UDP, el puerto del servidor TCP, la forma de la sentencia `NRX` y el destino de **Signal K por UDP**.
+Se abre con el botón de la rueda. Para cada uno de los dos receptores: encendido, equipo (SDRplay, RTL-SDR o KiwiSDR), banda y los ajustes del equipo. El receptor aplica los cambios en unos segundos. Debajo, **Mensajes: conservación y salida NMEA**: las horas que se conserva un mensaje, el destino UDP, el puerto del servidor TCP, la forma de la sentencia `NRX` y el destino de **Signal K por UDP**.
+Entre medias, **Mi posición** (la del GPS o una escrita, para ordenar las estaciones por distancia) y, al final, **Acerca de**: versión, normas que sigue, créditos y la tarjeta de actualización (véase [Actualizar desde la página](#actualizar-desde-la-página)).
 
 | Banda | Qué escucha |
 | :--- | :--- |
