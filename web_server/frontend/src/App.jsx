@@ -10,6 +10,9 @@ import {
   Typography,
   createTheme,
 } from '@mui/material'
+import MarkunreadOutlinedIcon from '@mui/icons-material/MarkunreadOutlined'
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
+import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import NavConfig from './NavConfig.jsx'
 import Navtex from './Navtex.jsx'
 import ReceiverSettings from './ReceiverSettings.jsx'
@@ -27,6 +30,26 @@ const theme = createTheme({
   },
 })
 
+function ResponsiveTabLabel({ label, Icon }) {
+  return (
+    <>
+      <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+        {label}
+      </Box>
+      <Box
+        component="span"
+        aria-hidden="true"
+        sx={{
+          display: { xs: 'inline-flex', sm: 'none' },
+          alignItems: 'center',
+        }}
+      >
+        <Icon fontSize="small" />
+      </Box>
+    </>
+  )
+}
+
 function App() {
   const [activeTab, setActiveTab] = useState('messages')
 
@@ -42,7 +65,11 @@ function App() {
             px: { xs: 2, sm: 3 },
           }}
         >
-          <Typography variant="h6" component="p" sx={{ fontWeight: 700 }}>
+          <Typography
+            variant="h6"
+            component="p"
+            sx={{ fontWeight: 700, fontSize: { xs: '0.9rem', sm: '1.25rem' } }}
+          >
             NAVTEX RECEIVER
           </Typography>
           <Tabs
@@ -54,9 +81,11 @@ function App() {
             textColor="inherit"
             sx={{
               ml: 'auto',
-              minHeight: 64,
+              minHeight: { xs: 56, sm: 64 },
               '& .MuiTab-root': {
-                minHeight: 64,
+                minWidth: { xs: 48, sm: 90 },
+                px: { xs: 1, sm: 2 },
+                minHeight: { xs: 56, sm: 64 },
                 color: 'rgba(255, 255, 255, 0.78)',
                 fontSize: '0.95rem',
                 fontWeight: 600,
@@ -68,19 +97,22 @@ function App() {
           >
             <Tab
               value="messages"
-              label="Messages"
+              label={<ResponsiveTabLabel label="Messages" Icon={MarkunreadOutlinedIcon} />}
+              aria-label="Messages"
               id="receiver-tab-messages"
               aria-controls="receiver-panel-messages"
             />
             <Tab
               value="configuration"
-              label="Configuration"
+              label={<ResponsiveTabLabel label="Configuration" Icon={TuneRoundedIcon} />}
+              aria-label="Configuration"
               id="receiver-tab-configuration"
               aria-controls="receiver-panel-configuration"
             />
             <Tab
               value="settings"
-              label="Settings"
+              label={<ResponsiveTabLabel label="Settings" Icon={SettingsOutlinedIcon} />}
+              aria-label="Settings"
               id="receiver-tab-settings"
               aria-controls="receiver-panel-settings"
             />
