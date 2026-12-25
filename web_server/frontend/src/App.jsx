@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 import NavConfig from './NavConfig.jsx'
 import Navtex from './Navtex.jsx'
+import ReceiverSettings from './ReceiverSettings.jsx'
 import './App.css'
 
 const theme = createTheme({
@@ -48,6 +49,8 @@ function App() {
             value={activeTab}
             onChange={(_, value) => setActiveTab(value)}
             aria-label="Receiver views"
+            variant="scrollable"
+            scrollButtons="auto"
             textColor="inherit"
             sx={{
               ml: 'auto',
@@ -75,6 +78,12 @@ function App() {
               id="receiver-tab-configuration"
               aria-controls="receiver-panel-configuration"
             />
+            <Tab
+              value="settings"
+              label="Settings"
+              id="receiver-tab-settings"
+              aria-controls="receiver-panel-settings"
+            />
           </Tabs>
         </Toolbar>
       </AppBar>
@@ -96,6 +105,15 @@ function App() {
           hidden={activeTab !== 'configuration'}
         >
           {activeTab === 'configuration' && <NavConfig />}
+        </Box>
+        <Box
+          component="section"
+          id="receiver-panel-settings"
+          role="tabpanel"
+          aria-labelledby="receiver-tab-settings"
+          hidden={activeTab !== 'settings'}
+        >
+          {activeTab === 'settings' && <ReceiverSettings />}
         </Box>
       </Box>
     </ThemeProvider>

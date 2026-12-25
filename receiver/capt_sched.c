@@ -32,6 +32,9 @@ static void *capture_devices(void *context)
     const CaptureOptions *options = context;
 
     for (;;) {
+        refresh_rtlsdr_devices();
+        refresh_sdrplay_devices();
+
         if (options->backend == CAPTURE_BACKEND_AUTO) {
             CaptureOptions rtl_options = *options;
             rtl_options.backend = CAPTURE_BACKEND_RTLSDR;

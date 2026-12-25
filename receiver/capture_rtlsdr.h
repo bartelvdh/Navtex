@@ -4,5 +4,6 @@
 #include "capture_options.h"
 
 int capture_rtlsdr(const CaptureOptions *options);
+int refresh_rtlsdr_devices(void);
 
 #endif

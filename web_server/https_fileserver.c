@@ -185,32 +185,62 @@ http_ahc (void *cls,
       MHD_destroy_response (response);
       free_json_str(ml);
   }
+  else if (strcmp(url, "/devices") == 0)
+  {
+      char *devices = get_devices();
+      if (devices == NULL)
+      {
+          fprintf(stderr, "Failed to create receiver device response\n");
+          return MHD_NO;
+      }
+
+      response = MHD_create_response_from_buffer(strlen(devices), devices,
+                                                  MHD_RESPMEM_MUST_COPY);
+      if (response == NULL)
+      {
+          free(devices);
+          fprintf(stderr, "Failed to create receiver device HTTP response\n");
+          return MHD_NO;
+      }
+      MHD_add_response_header(response, MHD_HTTP_HEADER_ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+      MHD_add_response_header(response, "Content-Type", "application/json; charset=utf-8");
+      MHD_add_response_header(response, "Cache-Control", "no-store");
+      ret = MHD_queue_response(connection, MHD_HTTP_OK, response);
+      MHD_destroy_response(response);
+      free(devices);
+  }
   else if( strncmp(url,"/saveconfig",11) == 0)
   {
-      char* nconfig;
-      char* ntag;
-      char urlcpy[80];
+      const char *tag = MHD_lookup_connection_value(
+              connection, MHD_GET_ARGUMENT_KIND, "tag");
+      const char *value = MHD_lookup_connection_value(
+              connection, MHD_GET_ARGUMENT_KIND, "value");
+      char *path_copy = NULL;
 
-	strcpy(urlcpy,url);
-
-      char* token = strtok(urlcpy, "/");
- 
-      // Keep printing tokens while one of the
-      // delimiters present in str[].
-      if (token != NULL) {
-          ntag = strtok(NULL, "/");
-      }
-      if (token != NULL) {
-          nconfig = strtok(NULL, "/");
-      }
-      else 
+      if (tag == NULL || value == NULL)
       {
-          return (-1);
+          path_copy = strdup(url);
+          if (path_copy == NULL)
+          {
+              return MHD_NO;
+          }
+          char *path_tag = strtok(path_copy, "/");
+          tag = path_tag != NULL ? strtok(NULL, "/") : NULL;
+          value = tag != NULL ? strtok(NULL, "/") : NULL;
       }
-	
+      if (tag == NULL || value == NULL)
+      {
+          free(path_copy);
+          return MHD_NO;
+      }
 
-
-      update_config(ntag,nconfig);
+      char *saved = update_config((char *)tag, (char *)value);
+      free(path_copy);
+      if (saved == NULL)
+      {
+          return MHD_NO;
+      }
+      free(saved);
       response = MHD_create_response_from_buffer (0,
                                                   (void *) NULL,
                                                   MHD_RESPMEM_PERSISTENT);

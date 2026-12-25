@@ -77,7 +77,7 @@ static int get_schema_version(sqlite3 *db, int *version) {
 static int ensure_message_schema(sqlite3 *db) {
         int version = 0;
         int rc = get_schema_version(db, &version);
-        if (rc != SQLITE_OK || version >= 1) {
+        if (rc != SQLITE_OK || version >= 2) {
                 if (rc != SQLITE_OK) {
                         fprintf(stderr, "Failed to read SQLite schema version: %s\n", sqlite3_errmsg(db));
                 }
@@ -103,6 +103,28 @@ static int ensure_message_schema(sqlite3 *db) {
                         "ALTER TABLE messages ADD COLUMN error_count INTEGER;"
                         "ALTER TABLE messages ADD COLUMN is_complete INTEGER;"
                         "PRAGMA user_version = 1;",
+                        NULL,
+                        NULL,
+                        &error);
+        }
+        if (rc == SQLITE_OK && version < 2) {
+                rc = sqlite3_exec(
+                        db,
+                        "CREATE TABLE IF NOT EXISTS devices ("
+                        "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                        "brand TEXT NOT NULL,"
+                        "type TEXT NOT NULL,"
+                        "serial TEXT NOT NULL);"
+                        "CREATE UNIQUE INDEX IF NOT EXISTS config_tag_unique "
+                        "ON config(tag);"
+                        "INSERT OR IGNORE INTO config (tag, value) VALUES "
+                        "('Rx1brand', ''),"
+                        "('Rx1type', ''),"
+                        "('Rx1sn', ''),"
+                        "('Rx1port', ''),"
+                        "('Rx1biasT', '0'),"
+                        "('Rx1gain', '10');"
+                        "PRAGMA user_version = 2;",
                         NULL,
                         NULL,
                         &error);
@@ -134,6 +156,7 @@ void open_db(sqlite3 **db) {
                 }
                 return;
         }
+        sqlite3_busy_timeout(*db, 5000);
 
         if (ensure_message_schema(*db) != SQLITE_OK) {
                 sqlite3_close(*db);
@@ -469,34 +492,141 @@ return result;
 
 
 char *update_config(char* tag,char* value) {
-char sql_statement[200];
-cJSON *json = cJSON_CreateArray();
-
         sqlite3 *db;
-        sqlite3_stmt *stmt;
+        sqlite3_stmt *stmt = NULL;
         open_db(&db);
 
         if (db == NULL)
         {
-                printf("Failed to open DB\n");
-                return ((char *) 0);
+                fprintf(stderr, "Failed to open DB while updating configuration\n");
+                return NULL;
         }
-        sprintf(sql_statement,"update config set value='%s' where tag='%s' ", value, tag);
-
-        sqlite3_prepare_v2(db, sql_statement, -1, &stmt, NULL);
-
-        sqlite3_step(stmt);
-
+        int rc = sqlite3_prepare_v2(db,
+                "INSERT INTO config (tag, value) VALUES (?1, ?2) "
+                "ON CONFLICT(tag) DO UPDATE SET value = excluded.value",
+                -1, &stmt, NULL);
+        if (rc == SQLITE_OK) {
+                sqlite3_bind_text(stmt, 1, tag, -1, SQLITE_TRANSIENT);
+                sqlite3_bind_text(stmt, 2, value, -1, SQLITE_TRANSIENT);
+                rc = sqlite3_step(stmt);
+                if (rc == SQLITE_DONE) {
+                        rc = SQLITE_OK;
+                }
+        }
         sqlite3_finalize(stmt);
+        if (rc != SQLITE_OK) {
+                fprintf(stderr, "Failed to update configuration: %s\n", sqlite3_errmsg(db));
+        }
+        sqlite3_close(db);
+        return rc == SQLITE_OK ? strdup("{}") : NULL;
+}
 
-	sqlite3_close(db);
+char *get_devices() {
+        cJSON *json = cJSON_CreateArray();
+        sqlite3 *db;
+        sqlite3_stmt *stmt = NULL;
 
+        if (json == NULL) {
+                return NULL;
+        }
+        open_db(&db);
+        if (db == NULL) {
+                cJSON_Delete(json);
+                return NULL;
+        }
 
+        int rc = sqlite3_prepare_v2(db,
+                "SELECT brand, type, serial FROM devices ORDER BY brand, type, serial",
+                -1, &stmt, NULL);
+        if (rc != SQLITE_OK) {
+                fprintf(stderr, "Failed to read receiver devices: %s\n", sqlite3_errmsg(db));
+                sqlite3_close(db);
+                cJSON_Delete(json);
+                return NULL;
+        }
+        while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
+                cJSON *device = cJSON_CreateObject();
+                if (device == NULL ||
+                    cJSON_AddStringToObject(device, "brand",
+                            (const char *)sqlite3_column_text(stmt, 0)) == NULL ||
+                    cJSON_AddStringToObject(device, "type",
+                            (const char *)sqlite3_column_text(stmt, 1)) == NULL ||
+                    cJSON_AddStringToObject(device, "serial",
+                            (const char *)sqlite3_column_text(stmt, 2)) == NULL) {
+                        cJSON_Delete(device);
+                        sqlite3_finalize(stmt);
+                        sqlite3_close(db);
+                        cJSON_Delete(json);
+                        return NULL;
+                }
+                cJSON_AddItemToArray(json, device);
+        }
+        sqlite3_finalize(stmt);
+        sqlite3_close(db);
+        if (rc != SQLITE_DONE) {
+                cJSON_Delete(json);
+                return NULL;
+        }
 
-char *json_str = cJSON_Print(json);
-char *result = strdup(json_str); 
-cJSON_Delete(json);
-return result;
+        char *json_str = cJSON_Print(json);
+        char *result = json_str != NULL ? strdup(json_str) : NULL;
+        cJSON_free(json_str);
+        cJSON_Delete(json);
+        return result;
+}
+
+int replace_devices_for_brand(const char *brand, const ReceiverDevice *devices,
+                              size_t device_count) {
+        sqlite3 *db;
+        sqlite3_stmt *delete_stmt = NULL;
+        sqlite3_stmt *insert_stmt = NULL;
+        int rc;
+
+        open_db(&db);
+        if (db == NULL) {
+                return -1;
+        }
+
+        rc = sqlite3_exec(db, "BEGIN IMMEDIATE", NULL, NULL, NULL);
+        if (rc == SQLITE_OK) {
+                rc = sqlite3_prepare_v2(db, "DELETE FROM devices WHERE brand = ?1",
+                                        -1, &delete_stmt, NULL);
+        }
+        if (rc == SQLITE_OK) {
+                sqlite3_bind_text(delete_stmt, 1, brand, -1, SQLITE_TRANSIENT);
+                rc = sqlite3_step(delete_stmt);
+                if (rc == SQLITE_DONE) {
+                        rc = SQLITE_OK;
+                }
+        }
+        sqlite3_finalize(delete_stmt);
+
+        if (rc == SQLITE_OK) {
+                rc = sqlite3_prepare_v2(db,
+                        "INSERT INTO devices (brand, type, serial) VALUES (?1, ?2, ?3)",
+                        -1, &insert_stmt, NULL);
+        }
+        for (size_t i = 0; rc == SQLITE_OK && i < device_count; i++) {
+                sqlite3_bind_text(insert_stmt, 1, devices[i].brand, -1, SQLITE_TRANSIENT);
+                sqlite3_bind_text(insert_stmt, 2, devices[i].type, -1, SQLITE_TRANSIENT);
+                sqlite3_bind_text(insert_stmt, 3, devices[i].serial, -1, SQLITE_TRANSIENT);
+                rc = sqlite3_step(insert_stmt);
+                if (rc == SQLITE_DONE) {
+                        rc = sqlite3_reset(insert_stmt);
+                }
+        }
+        sqlite3_finalize(insert_stmt);
+
+        if (rc == SQLITE_OK) {
+                rc = sqlite3_exec(db, "COMMIT", NULL, NULL, NULL);
+        }
+        if (rc != SQLITE_OK) {
+                fprintf(stderr, "Failed to refresh %s device inventory: %s\n",
+                        brand, sqlite3_errmsg(db));
+                sqlite3_exec(db, "ROLLBACK", NULL, NULL, NULL);
+        }
+        sqlite3_close(db);
+        return rc == SQLITE_OK ? 0 : -1;
 }
 
 

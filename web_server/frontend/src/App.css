@@ -191,6 +191,14 @@
   font-size: 0.8rem;
 }
 
+.gain-control {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
 @media (max-width: 600px) {
   .app-shell {
     width: min(100% - 1.25rem, 76rem);

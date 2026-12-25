@@ -9,6 +9,7 @@
 #include "capture_sdrplay.h"
 #include "iq_pipeline.h"
 #include "capture_options.h"
+#include "message_store.h"
 
 ///////////// NAVTEX/SITOR-B /////////////
 #define NAVTEX_UPPER 518000
@@ -139,6 +140,83 @@ static void unload_sdrplay_api(void)
                 error != NULL ? error : "unknown error");
     }
     sdrplay_api_library = NULL;
+}
+
+static const char *sdrplay_device_type(unsigned char hardware_version,
+                                       char *unknown_type, size_t unknown_type_size)
+{
+    switch (hardware_version) {
+    case SDRPLAY_RSP1A_ID:
+        return "rsp1a";
+    case SDRPLAY_RSP1B_ID:
+        return "rsp1b";
+    case SDRPLAY_RSP2_ID:
+        return "rsp2";
+    case SDRPLAY_RSPdx_ID:
+        return "rspdx";
+    case SDRPLAY_RSPdxR2_ID:
+        return "rspdxr2";
+    case SDRPLAY_RSPduo_ID:
+        return "rspduo";
+    default:
+        snprintf(unknown_type, unknown_type_size, "sdrplay-%u",
+                 (unsigned int)hardware_version);
+        return unknown_type;
+    }
+}
+
+int refresh_sdrplay_devices(void)
+{
+    sdrplay_api_DeviceT devices[6];
+    sdrplay_api_ErrT error;
+    unsigned int device_count = 0;
+    int locked = 0;
+    int result = -1;
+
+    if (load_sdrplay_api() != 0) {
+        return -1;
+    }
+    if ((error = sdrplay_api_Open()) != sdrplay_api_Success) {
+        fprintf(stderr, "Unable to open SDRplay API for device discovery: %s\n",
+                sdrplay_api_GetErrorString(error));
+        goto cleanup;
+    }
+
+    sdrplay_api_LockDeviceApi();
+    locked = 1;
+    error = sdrplay_api_GetDevices(devices, &device_count,
+                                   sizeof(devices) / sizeof(devices[0]));
+    sdrplay_api_UnlockDeviceApi();
+    locked = 0;
+    if (error != sdrplay_api_Success) {
+        fprintf(stderr, "Unable to enumerate SDRplay devices: %s\n",
+                sdrplay_api_GetErrorString(error));
+        goto close_api;
+    }
+
+    ReceiverDevice inventory[6] = {0};
+    if (device_count > sizeof(devices) / sizeof(devices[0])) {
+        device_count = sizeof(devices) / sizeof(devices[0]);
+    }
+    for (unsigned int i = 0; i < device_count; i++) {
+        char unknown_type[32];
+        snprintf(inventory[i].brand, sizeof(inventory[i].brand), "%s", "SDRplay");
+        snprintf(inventory[i].type, sizeof(inventory[i].type), "%s",
+                 sdrplay_device_type(devices[i].hwVer, unknown_type,
+                                     sizeof(unknown_type)));
+        snprintf(inventory[i].serial, sizeof(inventory[i].serial), "%s",
+                 devices[i].SerNo);
+    }
+    result = replace_devices_for_brand("SDRplay", inventory, device_count);
+
+close_api:
+    if (locked) {
+        sdrplay_api_UnlockDeviceApi();
+    }
+    sdrplay_api_Close();
+cleanup:
+    unload_sdrplay_api();
+    return result;
 }
 
 void StreamACallback(short *xi, short *xq, sdrplay_api_StreamCbParamsT *params, unsigned int numSamples, unsigned int reset, void *cbContext)

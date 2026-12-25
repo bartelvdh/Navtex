@@ -1,8 +1,19 @@
+#include <stddef.h>
+
+typedef struct {
+        char brand[32];
+        char type[128];
+        char serial[128];
+} ReceiverDevice;
+
 char *get_message_list();
 void get_current_timestamp(char *cts);
 char *get_message_text(unsigned int m_id);
 char *get_config();
 char *update_config(char* tag,char* value); 
+char *get_devices();
+int replace_devices_for_brand(const char *brand, const ReceiverDevice *devices,
+                              size_t device_count);
 
 int add_message(char *bbbb, char *message, int freq, int error_count, int is_complete);
 char *slots_plan() ;

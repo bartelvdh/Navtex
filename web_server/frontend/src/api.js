@@ -80,8 +80,27 @@ export async function fetchConfig() {
   return config
 }
 
+export async function fetchDevices() {
+  const devices = await getJson('/devices')
+
+  if (
+    !Array.isArray(devices) ||
+    devices.some(
+      (device) =>
+        typeof device.brand !== 'string' ||
+        typeof device.type !== 'string' ||
+        typeof device.serial !== 'string',
+    )
+  ) {
+    throw new Error('The receiver device response has an unexpected format.')
+  }
+
+  return devices
+}
+
 export async function saveConfig(tag, value) {
-  const path = `/saveconfig/${encodeURIComponent(tag)}/${encodeURIComponent(value)}`
+  const query = new URLSearchParams({ tag, value })
+  const path = `/saveconfig?${query.toString()}`
   const response = await fetch(path, { cache: 'no-store' })
 
   if (!response.ok) {

@@ -1,0 +1,256 @@
+import { useEffect, useState } from 'react'
+import {
+  Button,
+  Checkbox,
+  FormControl,
+  FormControlLabel,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from '@mui/material'
+import { fetchConfig, fetchDevices, saveConfig } from './api.js'
+
+const requiredTags = [
+  'Rx1brand',
+  'Rx1type',
+  'Rx1sn',
+  'Rx1port',
+  'Rx1biasT',
+  'Rx1gain',
+]
+const portTypes = new Map([
+  ['rspdx', ['A', 'B', 'C']],
+  ['rspdxr2', ['A', 'B', 'C']],
+  ['rsp2', ['A', 'B']],
+])
+
+function getErrorMessage(error) {
+  return error instanceof Error ? error.message : 'An unexpected error occurred.'
+}
+
+function deviceKey(device) {
+  return JSON.stringify([device.brand, device.type, device.serial])
+}
+
+function ReceiverSettings() {
+  const [settings, setSettings] = useState(null)
+  const [devices, setDevices] = useState([])
+  const [gainDraft, setGainDraft] = useState('10')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+
+    async function loadSettings() {
+      try {
+        const [config, availableDevices] = await Promise.all([
+          fetchConfig(),
+          fetchDevices(),
+        ])
+        const nextSettings = Object.fromEntries(
+          config.map(({ tag, value }) => [tag, value]),
+        )
+        const missingTag = requiredTags.find((tag) => !(tag in nextSettings))
+
+        if (missingTag) {
+          throw new Error(`The receiver settings are missing "${missingTag}".`)
+        }
+
+        if (active) {
+          setSettings(nextSettings)
+          setGainDraft(nextSettings.Rx1gain)
+          setDevices(availableDevices)
+        }
+      } catch (requestError) {
+        if (active) {
+          setError(getErrorMessage(requestError))
+        }
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
+    }
+
+    loadSettings()
+    return () => {
+      active = false
+    }
+  }, [])
+
+  async function saveValues(values) {
+    setSaving(true)
+    setError('')
+
+    try {
+      for (const [tag, value] of Object.entries(values)) {
+        await saveConfig(tag, value)
+        setSettings((current) => ({ ...current, [tag]: value }))
+      }
+    } catch (requestError) {
+      setError(getErrorMessage(requestError))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) {
+    return <p className="status-message">Loading receiver settings…</p>
+  }
+
+  if (!settings) {
+    return <p className="error-message" role="alert">{error}</p>
+  }
+
+  const selectedDevice = devices.find(
+    (device) =>
+      device.brand === settings.Rx1brand &&
+      device.type === settings.Rx1type &&
+      device.serial === settings.Rx1sn,
+  )
+  const availablePorts = selectedDevice
+    ? portTypes.get(selectedDevice.type.toLowerCase()) ?? []
+    : []
+  const biasTAvailable =
+    selectedDevice?.brand === 'rtl-sdr' ||
+    (selectedDevice?.brand === 'SDRplay' &&
+      availablePorts.length > 0 &&
+      settings.Rx1port === 'B')
+  const gainValue = Number(gainDraft)
+  const validGain =
+    gainDraft.trim() !== '' && Number.isFinite(gainValue) && gainValue >= 0
+
+  function chooseDevice(key) {
+    const device = devices.find((candidate) => deviceKey(candidate) === key)
+    if (!device) {
+      return
+    }
+
+    void saveValues({
+      Rx1brand: device.brand,
+      Rx1type: device.type,
+      Rx1sn: device.serial,
+      Rx1port:
+        device.brand === 'SDRplay' &&
+        portTypes.has(device.type.toLowerCase())
+          ? 'A'
+          : '',
+      Rx1biasT: '0',
+    })
+  }
+
+  return (
+    <div className="configuration-view" aria-busy={saving}>
+      <div className="section-heading">
+        <div>
+          <h2>Receiver device</h2>
+          <p>Select the SDR to use as receiver 1.</p>
+        </div>
+        {saving && <span className="status-message">Saving…</span>}
+      </div>
+
+      {error && <p className="error-message" role="alert">{error}</p>}
+
+      <section className="frequency-section">
+        <FormControl fullWidth>
+          <InputLabel id="rx1-device-label">Device</InputLabel>
+          <Select
+            labelId="rx1-device-label"
+            label="Device"
+            value={selectedDevice ? deviceKey(selectedDevice) : ''}
+            disabled={saving}
+            onChange={(event) => chooseDevice(event.target.value)}
+          >
+            <MenuItem value="">
+              <em>Select a detected device</em>
+            </MenuItem>
+            {devices.map((device, index) => (
+              <MenuItem
+                key={`${deviceKey(device)}-${index}`}
+                value={deviceKey(device)}
+              >
+                {device.brand} — {device.type}
+                {device.serial ? ` (${device.serial})` : ''}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+        {devices.length === 0 && (
+          <p className="configuration-note">
+            No SDR devices have been detected by the receiver process.
+          </p>
+        )}
+      </section>
+
+      {selectedDevice && (
+        <section className="frequency-section">
+          <h3>Device options</h3>
+          {availablePorts.length > 0 && (
+            <FormControl sx={{ minWidth: 180, mb: 2 }}>
+              <InputLabel id="rx1-port-label">Port</InputLabel>
+              <Select
+                labelId="rx1-port-label"
+                label="Port"
+                value={availablePorts.includes(settings.Rx1port) ? settings.Rx1port : 'A'}
+                disabled={saving}
+                onChange={(event) => {
+                  const port = event.target.value
+                  void saveValues({
+                    Rx1port: port,
+                    ...(port === 'B' ? {} : { Rx1biasT: '0' }),
+                  })
+                }}
+              >
+                {availablePorts.map((port) => (
+                  <MenuItem key={port} value={port}>{port}</MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          )}
+
+          <FormControlLabel
+            control={
+              <Checkbox
+                checked={biasTAvailable && settings.Rx1biasT === '1'}
+                disabled={saving || !biasTAvailable}
+                onChange={(event) => {
+                  void saveValues({ Rx1biasT: event.target.checked ? '1' : '0' })
+                }}
+              />
+            }
+            label="Enable bias-T"
+          />
+
+          {selectedDevice.brand === 'rtl-sdr' && (
+            <div className="gain-control">
+              <TextField
+                label="Gain (dB)"
+                type="number"
+                inputProps={{ min: 0, step: 0.1 }}
+                value={gainDraft}
+                disabled={saving}
+                onChange={(event) => setGainDraft(event.target.value)}
+                sx={{ width: 180 }}
+              />
+              <Button
+                variant="contained"
+                disabled={saving || !validGain || String(gainValue) === settings.Rx1gain}
+                onClick={() => void saveValues({ Rx1gain: String(gainValue) })}
+              >
+                Save gain
+              </Button>
+            </div>
+          )}
+        </section>
+      )}
+      <p className="configuration-note">
+        These settings are saved to the database and are not applied to capture yet.
+      </p>
+    </div>
+  )
+}
+
+export default ReceiverSettings

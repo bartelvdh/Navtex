@@ -8,6 +8,7 @@
 
 #include "capture_options.h"
 #include "iq_pipeline.h"
+#include "message_store.h"
 
 #define NAVTEX_CENTER_FREQUENCY 504000U
 #define IQ_SAMPLE_RATE IQ_PIPELINE_BASE_SAMPLE_RATE
@@ -98,6 +99,41 @@ static int find_rtlsdr_blog_v4(uint32_t *device_index, int report_errors)
         fprintf(stderr, "No RTL-SDR Blog V4 or V4L device found\n");
     }
     return -1;
+}
+
+int refresh_rtlsdr_devices(void)
+{
+    uint32_t detected_count = rtlsdr_get_device_count();
+    ReceiverDevice *devices = detected_count > 0
+        ? calloc(detected_count, sizeof(*devices))
+        : NULL;
+    size_t device_count = 0;
+
+    if (detected_count > 0 && devices == NULL) {
+        fprintf(stderr, "Unable to allocate RTL-SDR device inventory\n");
+        return -1;
+    }
+
+    for (uint32_t i = 0; i < detected_count; i++) {
+        char manufacturer[USB_STRING_SIZE] = {0};
+        char product[USB_STRING_SIZE] = {0};
+        char serial[USB_STRING_SIZE] = {0};
+
+        if (rtlsdr_get_device_usb_strings(i, manufacturer, product, serial) != 0) {
+            fprintf(stderr, "Unable to read USB identity for RTL-SDR device %u\n", i);
+            continue;
+        }
+
+        ReceiverDevice *device = &devices[device_count++];
+        snprintf(device->brand, sizeof(device->brand), "%s", "rtl-sdr");
+        snprintf(device->type, sizeof(device->type), "%s",
+                 product[0] != '\0' ? product : manufacturer);
+        snprintf(device->serial, sizeof(device->serial), "%s", serial);
+    }
+
+    int result = replace_devices_for_brand("rtl-sdr", devices, device_count);
+    free(devices);
+    return result;
 }
 
 static void rtl_sdr_callback(unsigned char *buffer, uint32_t length, void *context)
