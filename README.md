@@ -12,7 +12,7 @@ Navtex · © 2026 Manuel - EA7JRS · fork de [bartelvdh/Navtex](https://github.c
 
 > **Aviso.** Este programa es una ayuda. No sustituye a un receptor NAVTEX homologado donde este sea obligatorio, ni a las publicaciones oficiales.
 
-📘 [Normas y reglamentos que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md) · 🏷️ [Notas de la 1.11.0](docs/releases/v1.11.0.md)
+📘 [Normas y reglamentos que contempla](docs/NORMAS.md) · 📝 [Historial de cambios](CHANGELOG.md) · 🏷️ [Notas de la 1.12.0](docs/releases/v1.12.0.md)
 
 ## Qué hace
 
@@ -43,7 +43,7 @@ Probado el 22-11-2026 en un Intel NUC con Debian 13:
 - la interfaz web desde otros equipos de la red;
 - el descodificador, con dos grabaciones reales de NAVTEX.
 
-Probado el mismo día fuera del NUC, con el programa real y esas grabaciones: las reglas del receptor, la exportación, la salida NMEA 0183 por UDP y TCP (sentencias `NRX`, `ALR`, `ACK`, `NRM` y las de gestión de alertas del puente `ALF`, `ALC`, `HBT`, `ACN` y `ARC`) y la alarma de búsqueda y salvamento, esta con un mensaje escrito para la prueba y nunca emitido. `make check` repite 165 comprobaciones.
+Probado el mismo día fuera del NUC, con el programa real y esas grabaciones: las reglas del receptor, la exportación, la salida NMEA 0183 por UDP y TCP (sentencias `NRX`, `ALR`, `ACK`, `NRM` y las de gestión de alertas del puente `ALF`, `ALC`, `HBT`, `ACN` y `ARC`) y la alarma de búsqueda y salvamento, esta con un mensaje escrito para la prueba y nunca emitido. `make check` repite 194 comprobaciones.
 
 Probado el 23-11-2026, versión 1.8.0: instalada y en marcha en ese NUC; el **KiwiSDR**, contra uno de pega que emite una grabación real de NAVTEX (el mensaje se descodifica y se guarda); y la salida a **Signal K**, viendo salir los «deltas» por UDP.
 
@@ -372,7 +372,7 @@ Como servicio toma el puerto, la dirección y el gpsd de `/etc/default/navtex` (
 | `autoreconf -i && automake --add-missing; autoreconf` | Genera `configure` (tras clonar o actualizar) |
 | `./configure` | Comprueba las librerías y prepara la compilación |
 | `make` | Compila `navtexreceiver` y `navtexwebserver` |
-| `make check` | Pasa las pruebas (165 comprobaciones) |
+| `make check` | Pasa las pruebas (194 comprobaciones) |
 | `sudo make install` | Instala los programas y la interfaz; conserva la base de datos |
 | `sudo make uninstall` | Quita los programas |
 | `make clean` | Borra lo compilado |

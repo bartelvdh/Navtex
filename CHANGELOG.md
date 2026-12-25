@@ -4,6 +4,8 @@ Fork EA7JRS/Navtex del receptor NAVTEX de bartelvdh. Las entradas dicen también
 
 ## Sin publicar
 
+## [1.12.0] - 2026-12-25
+
 - **Aspecto: modo Nocturno con la paleta táctica de S.A.T.-APRS+**: el antiguo «Noche» (rojo sobre negro) pasa a «Nocturno», con los mismos tonos de baja luminosidad que la consola de S.A.T.-APRS+ en ámbar (de serie), rojo, verde y azul nocturno; el color se elige en el propio menú Aspecto y se recuerda en el navegador. El menú queda en Automático, Claro, Oscuro y Nocturno, como en S.A.T.-APRS+: el modo «Sistema» desaparece y quien lo tenía pasa a Automático.
 - **Aviso al instalar desde una sesión de root** (`su -`, `sudo -i`): `tools/instalar-servicios.sh` y `make install` dicen que se instala con el usuario normal y `sudo`, y por qué.
 - **`make install` en una sesión de root** (sin `sudo`): la carpeta de datos queda para el usuario que anotó `tools/instalar-servicios.sh`, no para root. Con la carpeta a nombre de root la página no podía dejar la petición y *Buscar actualización* contestaba «el servidor respondió 500».
@@ -12,6 +14,7 @@ Fork EA7JRS/Navtex del receptor NAVTEX de bartelvdh. Las entradas dicen también
 - **Todo lo que se ajusta, en el botón de la rueda**: desaparecen de la cabecera las pestañas Receptores y Acerca de. La rueda (Configuración) abre una sola pantalla con los receptores, «Mi posición» (antes en Estaciones; allí queda una línea que dice cuál se usa), la conservación de los mensajes, las salidas y, al final, Acerca de con la tarjeta de actualización. La cabecera queda en Mensajes y Estaciones. Probado en el navegador con la página servida aparte; las capturas del README son las de antes.
 - **`tools/comprobar.sh`**: repasa la instalación desde el terminal (paquetes, programas y librerías, receptor, carpetas, servicios, puerto y versión) y dice qué está bien y qué falta. Solo lee.
 - README: la instalación y la actualización, paso a paso, con qué usuario se da cada orden, el código en `/opt/navtex-src` y los fallos corrientes.
+- **Probado:** `make check`, 194 comprobaciones (43 del planificador de la actualización, nuevas). **Sin probar en un equipo con systemd**: la actualización automática ni el ayudante `navtex-update`. Las capturas del README son de antes de la 1.12.0.
 
 ## [1.11.0] - 2026-12-04
 
