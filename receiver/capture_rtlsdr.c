@@ -17,15 +17,25 @@
 #define RTL_TUNER_IF_BANDWIDTH 350000U
 #define CONVERSION_BUFFER_SAMPLES 2048
 #define USB_STRING_SIZE 256
-#define RTL_TARGET_TUNER_GAIN 100
 
 typedef struct {
     rtlsdr_dev_t *device;
     unsigned char pending_i;
     int has_pending_i;
+    atomic_bool *cancel_requested;
 } RtlSdrCallbackContext;
 
-static int set_tuner_gain_near_target(rtlsdr_dev_t *device)
+static pthread_mutex_t active_device_mutex = PTHREAD_MUTEX_INITIALIZER;
+static rtlsdr_dev_t *active_device;
+
+static int capture_cancelled(const CaptureOptions *options)
+{
+    return options->cancel_requested != NULL &&
+           atomic_load(options->cancel_requested);
+}
+
+static int set_tuner_gain_near_target(rtlsdr_dev_t *device,
+                                      int target_gain_tenth_db)
 {
     int gain_count = rtlsdr_get_tuner_gains(device, NULL);
     int *gains;
@@ -50,9 +60,9 @@ static int set_tuner_gain_near_target(rtlsdr_dev_t *device)
 
     selected_gain = gains[0];
     for (int i = 1; i < gain_count; i++) {
-        long current_distance = labs((long)gains[i] - RTL_TARGET_TUNER_GAIN);
+        long current_distance = labs((long)gains[i] - target_gain_tenth_db);
         long selected_distance =
-            labs((long)selected_gain - RTL_TARGET_TUNER_GAIN);
+            labs((long)selected_gain - target_gain_tenth_db);
         if (current_distance < selected_distance) {
             selected_gain = gains[i];
         }
@@ -66,8 +76,8 @@ static int set_tuner_gain_near_target(rtlsdr_dev_t *device)
     }
 
     fprintf(stderr, "RTL-SDR manual tuner gain set to %.1f dB "
-                    "(nearest supported value to 10.0 dB)\n",
-            selected_gain / 10.0);
+                    "(nearest supported value to %.1f dB)\n",
+            selected_gain / 10.0, target_gain_tenth_db / 10.0);
     return 0;
 }
 
@@ -98,6 +108,38 @@ static int find_rtlsdr_blog_v4(uint32_t *device_index, int report_errors)
     if (report_errors) {
         fprintf(stderr, "No RTL-SDR Blog V4 or V4L device found\n");
     }
+    return -1;
+}
+
+static int find_selected_rtlsdr(const CaptureOptions *options,
+                                uint32_t *device_index)
+{
+    if (options->device_brand[0] == '\0') {
+        return find_rtlsdr_blog_v4(device_index, 1);
+    }
+
+    uint32_t device_count = rtlsdr_get_device_count();
+    for (uint32_t i = 0; i < device_count; i++) {
+        char manufacturer[USB_STRING_SIZE] = {0};
+        char product[USB_STRING_SIZE] = {0};
+        char serial[USB_STRING_SIZE] = {0};
+        const char *device_type;
+
+        if (rtlsdr_get_device_usb_strings(i, manufacturer, product, serial) != 0) {
+            fprintf(stderr, "Unable to read USB identity for RTL-SDR device %u\n", i);
+            continue;
+        }
+        device_type = product[0] != '\0' ? product : manufacturer;
+        if (strcmp(device_type, options->device_type) == 0 &&
+            (options->device_serial[0] == '\0' ||
+             strcmp(serial, options->device_serial) == 0)) {
+            *device_index = i;
+            return 0;
+        }
+    }
+
+    fprintf(stderr, "Selected RTL-SDR device %s (%s) is not available\n",
+            options->device_type, options->device_serial);
     return -1;
 }
 
@@ -180,14 +222,29 @@ static void rtl_sdr_callback(unsigned char *buffer, uint32_t length, void *conte
 static void *read_rtlsdr_samples(void *context)
 {
     RtlSdrCallbackContext *callback_context = context;
-    int result = rtlsdr_read_async(callback_context->device, rtl_sdr_callback,
+    int result = 0;
+
+    if (callback_context->cancel_requested == NULL ||
+        !atomic_load(callback_context->cancel_requested)) {
+        result = rtlsdr_read_async(callback_context->device, rtl_sdr_callback,
                                    callback_context, 0, 0);
+    }
 
     if (result != 0) {
         fprintf(stderr, "RTL-SDR asynchronous capture failed (error %d)\n", result);
     }
     iq_pipeline_stop();
     return NULL;
+}
+
+void stop_rtlsdr_capture(void)
+{
+    pthread_mutex_lock(&active_device_mutex);
+    if (active_device != NULL && rtlsdr_cancel_async(active_device) != 0) {
+        fprintf(stderr, "Unable to cancel RTL-SDR asynchronous capture\n");
+    }
+    pthread_mutex_unlock(&active_device_mutex);
+    iq_pipeline_stop();
 }
 
 int capture_rtlsdr(const CaptureOptions *capture_options)
@@ -201,7 +258,8 @@ int capture_rtlsdr(const CaptureOptions *capture_options)
     int pipeline_initialized = 0;
     int capture_started = 0;
 
-    if (find_rtlsdr_blog_v4(&device_index, 1) != 0) {
+    if (capture_cancelled(capture_options) ||
+        find_selected_rtlsdr(capture_options, &device_index) != 0) {
         return 0;
     }
 
@@ -211,6 +269,14 @@ int capture_rtlsdr(const CaptureOptions *capture_options)
         return 0;
     }
     callback_context.device = device;
+    callback_context.cancel_requested = capture_options->cancel_requested;
+    pthread_mutex_lock(&active_device_mutex);
+    active_device = device;
+    pthread_mutex_unlock(&active_device_mutex);
+
+    if (capture_cancelled(capture_options)) {
+        goto cleanup;
+    }
 
     if (rtlsdr_set_direct_sampling(device, 0) != 0) {
         fprintf(stderr, "Unable to disable RTL-SDR direct sampling mode\n");
@@ -220,6 +286,9 @@ int capture_rtlsdr(const CaptureOptions *capture_options)
     if (rtlsdr_set_bias_tee(device, capture_options->bias_t != 0) != 0) {
         fprintf(stderr, "Unable to %s RTL-SDR bias tee\n",
                 capture_options->bias_t ? "enable" : "disable");
+        goto cleanup;
+    }
+    if (capture_cancelled(capture_options)) {
         goto cleanup;
     }
     if (capture_options->bias_t) {
@@ -256,10 +325,14 @@ int capture_rtlsdr(const CaptureOptions *capture_options)
         fprintf(stderr, "Unable to disable RTL-SDR digital AGC\n");
         goto cleanup;
     }
-    if (set_tuner_gain_near_target(device) != 0) {
+    if (set_tuner_gain_near_target(device,
+                                   capture_options->gain_tenth_db) != 0) {
         goto cleanup;
     }
 
+    if (capture_cancelled(capture_options)) {
+        goto cleanup;
+    }
     if (iq_pipeline_init((int)RTL_INPUT_SAMPLE_RATE) != 0) {
         goto cleanup;
     }
@@ -270,6 +343,9 @@ int capture_rtlsdr(const CaptureOptions *capture_options)
         goto cleanup;
     }
 
+    if (capture_cancelled(capture_options)) {
+        goto cleanup;
+    }
     fprintf(stderr,
             "RTL-SDR Blog V4 tuned to %u Hz at %u samples/s, decimated by %u to %u samples/s\n",
             NAVTEX_CENTER_FREQUENCY, RTL_INPUT_SAMPLE_RATE,
@@ -294,6 +370,11 @@ cleanup:
     if (pipeline_initialized) {
         iq_pipeline_destroy();
     }
+    pthread_mutex_lock(&active_device_mutex);
+    if (active_device == device) {
+        active_device = NULL;
+    }
+    pthread_mutex_unlock(&active_device_mutex);
     if (rtlsdr_close(device) != 0) {
         fprintf(stderr, "Unable to close RTL-SDR device cleanly\n");
     }

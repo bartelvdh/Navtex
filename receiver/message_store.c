@@ -1,5 +1,8 @@
 #define _XOPEN_SOURCE    
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <cjson/cJSON.h>
 #include <sqlite3.h>
@@ -629,4 +632,140 @@ int replace_devices_for_brand(const char *brand, const ReceiverDevice *devices,
         return rc == SQLITE_OK ? 0 : -1;
 }
 
+static int copy_setting(char *destination, size_t destination_size,
+                        const unsigned char *value) {
+        if (value == NULL) {
+                return -1;
+        }
+        size_t length = strlen((const char *)value);
+        if (length >= destination_size) {
+                return -1;
+        }
+        memcpy(destination, value, length + 1);
+        return 0;
+}
+
+int get_receiver_settings(ReceiverSettings *settings) {
+        static const char query[] =
+                "SELECT tag, value FROM config WHERE tag IN "
+                "('Rx1brand', 'Rx1type', 'Rx1sn', 'Rx1port', 'Rx1biasT', 'Rx1gain')";
+        enum {
+                SETTING_BRAND = 1 << 0,
+                SETTING_TYPE = 1 << 1,
+                SETTING_SERIAL = 1 << 2,
+                SETTING_PORT = 1 << 3,
+                SETTING_BIAS_T = 1 << 4,
+                SETTING_GAIN = 1 << 5,
+                ALL_SETTINGS = (1 << 6) - 1
+        };
+        char bias_value[8] = {0};
+        char gain_value[32] = {0};
+        unsigned int found = 0;
+        sqlite3 *db;
+        sqlite3_stmt *stmt = NULL;
+
+        if (settings == NULL) {
+                return -1;
+        }
+        memset(settings, 0, sizeof(*settings));
+        open_db(&db);
+        if (db == NULL) {
+                return -1;
+        }
+
+        int rc = sqlite3_prepare_v2(db, query, -1, &stmt, NULL);
+        if (rc != SQLITE_OK) {
+                fprintf(stderr, "Failed to prepare receiver settings query: %s\n",
+                        sqlite3_errmsg(db));
+                sqlite3_close(db);
+                return -1;
+        }
+
+        while ((rc = sqlite3_step(stmt)) == SQLITE_ROW) {
+                const char *tag = (const char *)sqlite3_column_text(stmt, 0);
+                const unsigned char *value = sqlite3_column_text(stmt, 1);
+                int copy_result = 0;
+
+                if (tag == NULL || value == NULL) {
+                        rc = SQLITE_MISMATCH;
+                        break;
+                }
+                if (strcmp(tag, "Rx1brand") == 0) {
+                        copy_result = copy_setting(settings->brand,
+                                                   sizeof(settings->brand), value);
+                        found |= SETTING_BRAND;
+                } else if (strcmp(tag, "Rx1type") == 0) {
+                        copy_result = copy_setting(settings->type,
+                                                   sizeof(settings->type), value);
+                        found |= SETTING_TYPE;
+                } else if (strcmp(tag, "Rx1sn") == 0) {
+                        copy_result = copy_setting(settings->serial,
+                                                   sizeof(settings->serial), value);
+                        found |= SETTING_SERIAL;
+                } else if (strcmp(tag, "Rx1port") == 0) {
+                        char port_value[8] = {0};
+                        copy_result = copy_setting(port_value, sizeof(port_value), value);
+                        if (copy_result == 0 && port_value[0] != '\0' &&
+                            (port_value[1] != '\0' ||
+                             (port_value[0] != 'A' && port_value[0] != 'B' &&
+                              port_value[0] != 'C'))) {
+                                copy_result = -1;
+                        }
+                        if (copy_result == 0) {
+                                settings->port = port_value[0];
+                        }
+                        found |= SETTING_PORT;
+                } else if (strcmp(tag, "Rx1biasT") == 0) {
+                        copy_result = copy_setting(bias_value,
+                                                   sizeof(bias_value), value);
+                        found |= SETTING_BIAS_T;
+                } else if (strcmp(tag, "Rx1gain") == 0) {
+                        copy_result = copy_setting(gain_value,
+                                                   sizeof(gain_value), value);
+                        found |= SETTING_GAIN;
+                }
+                if (copy_result != 0) {
+                        rc = SQLITE_MISMATCH;
+                        break;
+                }
+        }
+
+        sqlite3_finalize(stmt);
+        sqlite3_close(db);
+        if (rc != SQLITE_DONE || found != ALL_SETTINGS) {
+                fprintf(stderr, "Receiver settings are incomplete or invalid\n");
+                return -1;
+        }
+        if (strcmp(bias_value, "0") == 0) {
+                settings->bias_t = 0;
+        } else if (strcmp(bias_value, "1") == 0) {
+                settings->bias_t = 1;
+        } else {
+                fprintf(stderr, "Rx1biasT must be 0 or 1\n");
+                return -1;
+        }
+
+        errno = 0;
+        char *gain_end = NULL;
+        double gain_db = strtod(gain_value, &gain_end);
+        if (errno != 0 || gain_end == gain_value || *gain_end != '\0' ||
+            !isfinite(gain_db) || gain_db < 0.0 || gain_db > 100.0) {
+                fprintf(stderr, "Rx1gain must be a number between 0 and 100 dB\n");
+                return -1;
+        }
+        settings->gain_tenth_db = (int)(gain_db * 10.0 + 0.5);
+
+        if (settings->brand[0] == '\0') {
+                if (settings->type[0] != '\0' || settings->serial[0] != '\0') {
+                        fprintf(stderr, "Rx1 device brand is missing\n");
+                        return -1;
+                }
+        } else if ((strcmp(settings->brand, "rtl-sdr") != 0 &&
+                    strcmp(settings->brand, "SDRplay") != 0) ||
+                   settings->type[0] == '\0') {
+                fprintf(stderr, "Rx1 device selection is invalid\n");
+                return -1;
+        }
+        return 0;
+}
 

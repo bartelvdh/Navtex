@@ -308,7 +308,7 @@ void EventCallback(sdrplay_api_EventT eventId, sdrplay_api_TunerSelectT tuner, s
 int capture_sdrplay(const CaptureOptions *options)
 {
     sdrplay_api_DeviceT devs[6];
-    unsigned int ndev;
+    unsigned int ndev = 0;
     int i;
     float ver = 0.0;
     sdrplay_api_ErrT err;
@@ -330,6 +330,10 @@ int capture_sdrplay(const CaptureOptions *options)
     printf("requested Tuner%c Mode=%s\n", (reqTuner == 0)? 'A': 'B', (master_slave == 0)?
                "Single_Tuner": "Master/Slave");
 
+    if (options->cancel_requested != NULL &&
+        atomic_load(options->cancel_requested)) {
+        return 0;
+    }
     if (load_sdrplay_api() != 0) {
         return 0;
     }
@@ -394,19 +398,37 @@ int capture_sdrplay(const CaptureOptions *options)
 
             // Choose device
             {
-                // Pick first device of supported type
+                // Select the configured unit, or retain legacy first-device behavior.
                 for (i = 0; i < (int)ndev; i++)
                 {
- 		   if ( (devs[i].hwVer == SDRPLAY_RSPdx_ID) ||  (devs[i].hwVer == SDRPLAY_RSP1A_ID) || (devs[i].hwVer == SDRPLAY_RSPdxR2_ID) ||  (devs[i].hwVer == SDRPLAY_RSP1B_ID)    ||  (devs[i].hwVer == SDRPLAY_RSP2_ID) )
-		   {
+                    int supported =
+                        devs[i].hwVer == SDRPLAY_RSPdx_ID ||
+                        devs[i].hwVer == SDRPLAY_RSP1A_ID ||
+                        devs[i].hwVer == SDRPLAY_RSPdxR2_ID ||
+                        devs[i].hwVer == SDRPLAY_RSP1B_ID ||
+                        devs[i].hwVer == SDRPLAY_RSP2_ID;
+                    int matches_selection =
+                        options->device_brand[0] == '\0' ||
+                        (strcmp(sdrplay_device_type(devs[i].hwVer,
+                                                    (char[32]){0}, 32),
+                                options->device_type) == 0 &&
+                         (options->device_serial[0] == '\0' ||
+                          strcmp(devs[i].SerNo, options->device_serial) == 0));
+                    if (supported && matches_selection)
+                    {
                     chosenIdx = i;
                     break;
-		   }
+                    }
                 }
             }
             if (i == (int)ndev)
             {
-                printf("Couldn't find a suitable device to open - exiting\n");
+                if (options->device_brand[0] != '\0') {
+                    fprintf(stderr, "Selected SDRplay device %s (%s) is not available or supported\n",
+                            options->device_type, options->device_serial);
+                } else {
+                    printf("Couldn't find a suitable device to open - exiting\n");
+                }
                 goto UnlockDeviceAndCloseApi;
             }
             printf("chosenDevice = %d\n", chosenIdx);
@@ -453,6 +475,13 @@ int capture_sdrplay(const CaptureOptions *options)
  		    deviceParams->devParams->mode = sdrplay_api_ISOCH; 
  		    //deviceParams->devParams->mode = sdrplay_api_BULK; 
                     deviceParams->devParams->fsFreq.fsHz = H_SAMPLE_RATE ;
+                    if (options->device_brand[0] != '\0' &&
+                        !(selectedAntennaPort == 'B' &&
+                          ((chosenDevice->hwVer == SDRPLAY_RSPdx_ID) ||
+                           (chosenDevice->hwVer == SDRPLAY_RSPdxR2_ID) ||
+                           (chosenDevice->hwVer == SDRPLAY_RSP2_ID)))) {
+                        biasTflag = 0;
+                    }
 	            if ((chosenDevice->hwVer == SDRPLAY_RSPdx_ID) || (chosenDevice->hwVer == SDRPLAY_RSPdxR2_ID))
 		    {
 			    switch (selectedAntennaPort) {
@@ -481,9 +510,20 @@ int capture_sdrplay(const CaptureOptions *options)
 	            if (chosenDevice->hwVer == SDRPLAY_RSP2_ID )
 		    {
 			    deviceParams->rxChannelA->rsp2TunerParams.amPortSel=sdrplay_api_Rsp2_AMPORT_1;
-			    deviceParams->rxChannelA->rsp2TunerParams.antennaSel=sdrplay_api_Rsp2_ANTENNA_B;
+                            if (options->device_brand[0] != '\0') {
+                                deviceParams->rxChannelA->rsp2TunerParams.antennaSel =
+                                    selectedAntennaPort == 'B'
+                                    ? sdrplay_api_Rsp2_ANTENNA_B
+                                    : sdrplay_api_Rsp2_ANTENNA_A;
+                            } else {
+                                deviceParams->rxChannelA->rsp2TunerParams.antennaSel =
+                                    sdrplay_api_Rsp2_ANTENNA_B;
+                            }
 			    deviceParams->rxChannelA->rsp2TunerParams.rfNotchEnable=0;
-			    deviceParams->rxChannelA->rsp2TunerParams.biasTEnable=0;
+			    deviceParams->rxChannelA->rsp2TunerParams.biasTEnable =
+                                options->device_brand[0] != '\0'
+                                ? biasTflag && selectedAntennaPort == 'B'
+                                : 0;
 		    }
 
 
@@ -535,10 +575,17 @@ int capture_sdrplay(const CaptureOptions *options)
             cbFns.StreamBCbFn = StreamBCallback;
             cbFns.EventCbFn = EventCallback;
 
-
+            if (options->cancel_requested != NULL &&
+                atomic_load(options->cancel_requested)) {
+                goto CloseApi;
+            }
 
             if (iq_pipeline_init((int)IN_SAMPLE_RATE) != 0)
             {
+                goto CloseApi;
+            }
+            if (options->cancel_requested != NULL &&
+                atomic_load(options->cancel_requested)) {
                 goto CloseApi;
             }
 
@@ -553,6 +600,10 @@ int capture_sdrplay(const CaptureOptions *options)
                 {
                     while(1)
                     {
+                        if (options->cancel_requested != NULL &&
+                            atomic_load(options->cancel_requested)) {
+                            goto CloseApi;
+                        }
                         sleep(1);
                         if (masterInitialised) // Keep polling flag set in event callback until the master is initialised
                         {
@@ -575,6 +626,10 @@ int capture_sdrplay(const CaptureOptions *options)
             device_initialized = 1;
             capture_started = 1;
 
+            if (options->cancel_requested != NULL &&
+                atomic_load(options->cancel_requested)) {
+                goto CloseApi;
+            }
             iq_pipeline_run(debug_mode);
             goto CloseApi;
         }

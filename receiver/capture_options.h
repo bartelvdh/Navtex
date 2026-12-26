@@ -1,6 +1,8 @@
 #ifndef CAPTURE_OPTIONS_H
 #define CAPTURE_OPTIONS_H
 
+#include <stdatomic.h>
+
 typedef enum {
     CAPTURE_BACKEND_AUTO,
     CAPTURE_BACKEND_RTLSDR,
@@ -12,6 +14,11 @@ typedef struct {
     unsigned char bias_t;
     char antenna_port;
     CaptureBackend backend;
+    char device_brand[32];
+    char device_type[128];
+    char device_serial[128];
+    int gain_tenth_db;
+    atomic_bool *cancel_requested;
 } CaptureOptions;
 
 #endif
