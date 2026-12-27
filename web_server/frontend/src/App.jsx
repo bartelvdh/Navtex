@@ -250,8 +250,8 @@ function App() {
                 ml: 'auto',
                 minHeight: { xs: 56, sm: 64 },
                 '& .MuiTab-root': {
-                  minWidth: { xs: 40, sm: 90 },
-                  px: { xs: 0.5, sm: 2 },
+                  minWidth: 40,
+                  px: 0.5,
                   minHeight: { xs: 56, sm: 64 },
                   color:
                     effectiveMode === 'night'
@@ -260,6 +260,10 @@ function App() {
                   fontSize: '0.95rem',
                   fontWeight: 600,
                   textTransform: 'none',
+                  '@media (min-width: 720px)': {
+                    minWidth: 90,
+                    px: 2,
+                  },
                 },
                 '& .Mui-selected': {
                   color: effectiveMode === 'night' ? '#914040' : '#fff !important',
