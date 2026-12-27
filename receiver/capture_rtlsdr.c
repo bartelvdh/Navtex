@@ -291,9 +291,8 @@ int capture_rtlsdr(const CaptureOptions *capture_options)
     if (capture_cancelled(capture_options)) {
         goto cleanup;
     }
-    if (capture_options->bias_t) {
-        fprintf(stderr, "RTL-SDR bias tee enabled\n");
-    }
+    fprintf(stderr, "RTL-SDR bias tee %s\n",
+            capture_options->bias_t ? "enabled" : "disabled");
 
     if (rtlsdr_set_sample_rate(device, RTL_INPUT_SAMPLE_RATE) != 0) {
         fprintf(stderr, "Unable to set RTL-SDR sample rate to %u Hz\n",

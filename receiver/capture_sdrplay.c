@@ -500,19 +500,33 @@ int capture_sdrplay(const CaptureOptions *options)
 			    deviceParams->devParams->rspDxParams.rfNotchEnable=0;
 			    deviceParams->devParams->rspDxParams.rfDabNotchEnable=1;
 			    deviceParams->devParams->rspDxParams.biasTEnable = biasTflag;
+                            fprintf(stderr, "SDRplay antenna port selected: %c\n",
+                                    selectedAntennaPort);
+                            fprintf(stderr, "SDRplay bias-T %s\n",
+                                    biasTflag ? "enabled" : "disabled");
 		    }
 	            if ((chosenDevice->hwVer == SDRPLAY_RSP1A_ID) || (chosenDevice->hwVer == SDRPLAY_RSP1B_ID))
 		    {
 			    deviceParams->devParams->rsp1aParams.rfNotchEnable=0;
 			    deviceParams->devParams->rsp1aParams.rfDabNotchEnable=1;
 			    deviceParams->rxChannelA->rsp1aTunerParams.biasTEnable=biasTflag;
+                            fprintf(stderr, "SDRplay bias-T %s\n",
+                                    biasTflag ? "enabled" : "disabled");
 		    }
 	            if (chosenDevice->hwVer == SDRPLAY_RSP2_ID )
 		    {
+                            char rsp2_antenna_port =
+                                options->device_brand[0] != '\0'
+                                ? (selectedAntennaPort == 'B' ? 'B' : 'A')
+                                : 'B';
+                            unsigned char rsp2_bias_t =
+                                options->device_brand[0] != '\0'
+                                ? biasTflag && selectedAntennaPort == 'B'
+                                : 0;
 			    deviceParams->rxChannelA->rsp2TunerParams.amPortSel=sdrplay_api_Rsp2_AMPORT_1;
                             if (options->device_brand[0] != '\0') {
                                 deviceParams->rxChannelA->rsp2TunerParams.antennaSel =
-                                    selectedAntennaPort == 'B'
+                                    rsp2_antenna_port == 'B'
                                     ? sdrplay_api_Rsp2_ANTENNA_B
                                     : sdrplay_api_Rsp2_ANTENNA_A;
                             } else {
@@ -520,10 +534,11 @@ int capture_sdrplay(const CaptureOptions *options)
                                     sdrplay_api_Rsp2_ANTENNA_B;
                             }
 			    deviceParams->rxChannelA->rsp2TunerParams.rfNotchEnable=0;
-			    deviceParams->rxChannelA->rsp2TunerParams.biasTEnable =
-                                options->device_brand[0] != '\0'
-                                ? biasTflag && selectedAntennaPort == 'B'
-                                : 0;
+			    deviceParams->rxChannelA->rsp2TunerParams.biasTEnable = rsp2_bias_t;
+                            fprintf(stderr, "SDRplay antenna port selected: %c\n",
+                                    rsp2_antenna_port);
+                            fprintf(stderr, "SDRplay bias-T %s\n",
+                                    rsp2_bias_t ? "enabled" : "disabled");
 		    }
 
 

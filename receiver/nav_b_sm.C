@@ -45,7 +45,7 @@ void byte_state_machine::init()
 
 void byte_state_machine::message_abort()
 {
-	printf("message abort\n");
+	// printf("message abort\n");
    	if(message_reception_ongoing)
 	{
         if (line_buffer[0] != '\0')
@@ -72,7 +72,7 @@ void byte_state_machine::message_line_out()
 			strcat(message_buffer,line_buffer);
 			strcat(message_buffer,"\n");
 			message_error_count += line_error_count;
-			printf("line added: %s\n",line_buffer);
+			// printf("line added: %s\n",line_buffer);
 		}
 
                 regcomp(&regex_som,"(CZC|Z.ZC|ZC.C|ZCZ.) +([A-Z][A-Z])([0-9][0-9])",REG_EXTENDED); 	//Start of message
@@ -84,7 +84,7 @@ void byte_state_machine::message_line_out()
 			strncat(message_bbbb,line_buffer+pmatch[2].rm_so, pmatch[2].rm_eo - pmatch[2].rm_so);
 			strncat(message_bbbb,line_buffer+pmatch[3].rm_so, pmatch[3].rm_eo - pmatch[3].rm_so);
 			message_bbbb[4]='\0';
-			printf("============START OF MESSAGE============ \n");
+			// printf("============START OF MESSAGE============ \n");
    			message_reception_ongoing=true;
 		}
 		else
@@ -99,7 +99,7 @@ void byte_state_machine::message_line_out()
 				message_buffer[0]= '\0';
 				message_bbbb[0]= '\0';
 				message_error_count=0;
-				printf("============ END OF MESSAGE ============\n");
+				// printf("============ END OF MESSAGE ============\n");
    				message_reception_ongoing=false;
 			}
 		}
@@ -115,7 +115,7 @@ void byte_state_machine::message_byte_out(unsigned char byte_in)
 	if (byte_in == '\0')
 	{
 	     // ERROR
-	     printf("*");
+	     // printf("*");
 	     strcat(line_buffer, "*");
 	     line_error_count++;
 	}
@@ -143,7 +143,7 @@ void byte_state_machine::message_byte_out(unsigned char byte_in)
 	} 
 	else
 	{
-		printf(".");
+		// printf(".");
  		if(byte_mode == BYTE_MODE_LETTERS)
 		{
 			strncat(line_buffer, (char *)&code_to_ltrs[byte_in], 1);
@@ -152,7 +152,7 @@ void byte_state_machine::message_byte_out(unsigned char byte_in)
 		{
 			strncat(line_buffer, (char *)&code_to_figs[byte_in], 1);
 		}
-		printf(";");
+		// printf(";");
 	}
 
 }
@@ -192,14 +192,14 @@ void byte_state_machine::receive_rxdx_byte(unsigned char byte_received)
 
 		if (byte_received == ph1)
 		{
-	       		printf("\n alpha received in DX position\n");
+                // printf("\n alpha received in DX position\n");
 			if(previous_DX_was_alpha)
 			{
 				end_of_emission_counter++;
 				if(end_of_emission_counter == 2)
 				{
-	       				printf("\nend of emission detected\n");
-					printf("\nstopping reception\n");
+                // printf("\nend of emission detected\n");
+					// printf("\nstopping reception\n");
 					message_abort();
 					break;
 				}
@@ -269,7 +269,7 @@ void byte_state_machine::receive_rxdx_byte(unsigned char byte_received)
         if(error_count > ERROR_THRESHOLD) 
 	{
                 message_byte_out('\0');
-		printf("\n error th exceeded \n");
+		// printf("\n error th exceeded \n");
 		message_abort();
 	}
 }
@@ -303,7 +303,7 @@ void byte_state_machine::receive_bit(char bit_received)
       phase_det_disable_timer--; 
 	if(phase_det_disable_timer ==0) 
 	{
-		printf("phase det disable timer expired\n");
+		// printf("phase det disable timer expired\n");
 	}
    }
    else 
@@ -635,7 +635,7 @@ void byte_state_machine::receive_bit(char bit_received)
 			byte_reception_enabled = true;
 			bits_received = 0;
                         temp_byte = 0x00;
-                        printf("phasing detected\n");
+                        // printf("phasing detected\n");
 			phase_det_disable_timer = PHASE_DETECTION_DIS_TIMER_VALUE; 
 		}
 		status = STAT_INIT;
