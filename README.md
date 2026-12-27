@@ -22,7 +22,7 @@ Navtex · © 2026 Manuel - EA7JRS · fork de [bartelvdh/Navtex](https://github.c
 | Tres frecuencias | 518 kHz (internacional) y 490 kHz (nacional) a la vez con un receptor; 4209,5 kHz (onda corta) con el mismo receptor por horario, o con un segundo receptor a la vez |
 | Tres tipos de receptor | SDRplay (RSP1A, RSP1B, RSP2, RSPdx, RSPdx-R2), RTL-SDR (muestreo directo, conversor integrado o externo) y [KiwiSDR](#kiwisdr) por la red, sin equipo propio |
 | Dos receptores a la vez | Cada uno con su equipo y su banda, ajustados desde la web y sin reiniciar nada |
-| Interfaz web | En español o en inglés, adaptada al móvil y sin cargar nada de Internet. Aspecto del sistema, automático por la salida y la puesta del sol, claro, oscuro o de noche (rojo) |
+| Interfaz web | En español o en inglés, adaptada al móvil y sin cargar nada de Internet. Aspecto automático por la salida y la puesta del sol (de serie), claro, oscuro o nocturno con la paleta táctica de S.A.T.-APRS+ |
 | Estaciones del mundo | 263 estaciones con letra, posición, horas, alcance e idioma; ordenadas por distancia desde la posición propia |
 | Posición por GPS | Tomada de gpsd; recuadro con la posición junto a la hora |
 | Salida para otros programas | API en JSON; [S.A.T.-APRS+](https://github.com/EA7JRS/sat-aprs) la usa para convertir los mensajes en avisos y para manejar el receptor desde su consola |
@@ -30,7 +30,8 @@ Navtex · © 2026 Manuel - EA7JRS · fork de [bartelvdh/Navtex](https://github.c
 | Reglas de un receptor NAVTEX | Recepción buena con menos de un 4 % de errores; cada mensaje se recuerda 72 horas para no repetirlo; los de número 00 se muestran siempre; se comprueba el turno de la letra |
 | Conservar y guardar | Los mensajes no se pueden borrar a mano (MSC.508(105), 6.1.1): salen solos al cumplir su tiempo; marcar mensajes para conservarlos siempre; guardar todos en un archivo de texto o CSV; tiempo de conservación ajustable |
 | Alarma de búsqueda y salvamento | Un mensaje del tema D da una alarma, en pantalla y sonora, que solo se apaga a mano |
-| Salida NMEA 0183 | Cada mensaje nuevo en sentencias `NRX` (forma de Furuno o de la norma IEC 61097-6) y la alarma en `ALR` (y, si se enciende, con las sentencias de gestión de alertas del puente `ALF`, `ALC` y `HBT`), por UDP y por un servidor TCP. Por TCP admite `ACK` o `ACN` para apagar la alarma y `NRM` para ver y cambiar desde otro equipo las estaciones y temas que se siguen |
+| Salida NMEA 0183 | Cada mensaje nuevo en sentencias `NRX` (forma de Furuno o de la norma IEC 61097-6) y la alarma en `ALR` (y, si se enciende, con las sentencias de gestión de alertas del puente `ALF`, `ALC` y `HBT`), por UDP y por un servidor TCP. Por TCP admite `ACK` o `ACN` para apagar la alarma, `NRM` para ver y cambiar desde otro equipo las estaciones y temas que se siguen, y `CRQ,NRX` para pedir los mensajes guardados. Las averías salen en `ALR` 004 (receptor) y 006 (base de datos), como pide ETSI EN 300 065 |
+| Normas | MSC.508(105) de la OMI, Manual NAVTEX, UIT-R M.540-2, IEC 61097-6 y la norma europea ETSI EN 300 065, contrastadas apartado por apartado en [docs/NORMAS.md](docs/NORMAS.md), con lo que no se cumple |
 | Signal K, OpenPlotter y OpenCPN | Cada mensaje y la alarma de búsqueda y salvamento, como «deltas» de [Signal K](#signal-k-openplotter-y-opencpn) por UDP; OpenCPN recibe las sentencias NMEA |
 
 ## Estado de las pruebas
@@ -47,7 +48,9 @@ Probado el mismo día fuera del NUC, con el programa real y esas grabaciones: la
 
 Probado el 23-11-2026, versión 1.8.0: instalada y en marcha en ese NUC; el **KiwiSDR**, contra uno de pega que emite una grabación real de NAVTEX (el mensaje se descodifica y se guarda); y la salida a **Signal K**, viendo salir los «deltas» por UDP.
 
-**Sin probar todavía:** la recepción de un mensaje completo del aire, una emisión real en 4209,5 kHz, un KiwiSDR de verdad, la salida NMEA 0183 con un plotter, la salida a un servidor Signal K o a OpenCPN y la gestión de alertas con un equipo de puente real. El detalle de cada parte está en el [historial de cambios](CHANGELOG.md).
+Probado el 27-12-2026, versión 1.13.0, fuera del NUC con el servidor web real y una base de datos de prueba: la consulta `CRQ,NRX` y la alarma de avería `ALR` 004 con su `ACK`, con el estado del receptor escrito a mano. `make check` repite 204 comprobaciones.
+
+**Sin probar todavía:** la recepción de un mensaje completo del aire, las alarmas de avería con un receptor de verdad que se cae (y la 006), una emisión real en 4209,5 kHz, un KiwiSDR de verdad, la salida NMEA 0183 con un plotter, la salida a un servidor Signal K o a OpenCPN y la gestión de alertas con un equipo de puente real. El detalle de cada parte está en el [historial de cambios](CHANGELOG.md).
 
 ## Vista previa
 
@@ -583,7 +586,7 @@ Los cambios (`/api/settings/<clave>/<valor>`, `/saveconfig/<ajuste>/<valor>`, `/
 
 ## Reglas de un receptor NAVTEX
 
-El detalle, norma por norma y apartado por apartado, con lo que se aplica y lo que no, está en **[docs/NORMAS.md](docs/NORMAS.md)**.
+El detalle, norma por norma y apartado por apartado, con lo que se aplica y lo que no, está en **[docs/NORMAS.md](docs/NORMAS.md)**. Desde la 1.13.0 incluye la norma europea armonizada de los receptores NAVTEX, **ETSI EN 300 065 V2.1.2** (2016). De ella falta: no dejar de presentar un mensaje con más de un 33 % de errores durante más de 5 segundos, y la `ALR` de estado cada 60 segundos.
 
 El programa sigue lo que piden a un receptor la resolución MSC.508(105) de la OMI (la vigente, para equipos instalados desde 2024; antes, la MSC.148(77)) y el Manual NAVTEX en su edición de 2023, y las características de la Recomendación UIT-R M.540 (impresión directa de banda estrecha con corrección de errores, modo B colectivo: 100 baudios y 170 Hz de desplazamiento).
 
@@ -747,6 +750,7 @@ Si te resulta útil: [paypal.me/ea7jrs](https://paypal.me/ea7jrs)
 
 ## Previsto
 
+- Lo que falta de ETSI EN 300 065: no presentar un mensaje mientras trae más de un 33 % de errores durante más de 5 segundos, y la `ALR` de estado (`V`) cada 60 segundos sin alarmas. La segunda hay que pensarla con la app APRS LoRa+, que apaga su alarma cuando recibe una `ALR` sin alarma.
 - Confirmar con las normas (IEC 62923 y la enmienda de 2019 de IEC 61097-6, de pago) el identificador, la categoría y la prioridad de la alerta de búsqueda y salvamento en la gestión de alertas del puente. Las sentencias ya están hechas desde la 1.7.0 (véase [Salida NMEA 0183](#salida-nmea-0183)); esos tres valores se pusieron sin poder leerlas.
 - Probarlo con un equipo de puente real, y la salida NMEA 0183 con un plotter.
 - Probarlo con un KiwiSDR de verdad, y la salida a Signal K con un servidor y con OpenCPN.
