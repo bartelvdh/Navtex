@@ -39,15 +39,22 @@ function getErrorMessage(error) {
 function ResponsiveTabLabel({ label, Icon }) {
   return (
     <>
-      <Box component="span" sx={{ display: { xs: 'none', sm: 'inline' } }}>
+      <Box
+        component="span"
+        sx={{
+          display: 'none',
+          '@media (min-width: 720px)': { display: 'inline' },
+        }}
+      >
         {label}
       </Box>
       <Box
         component="span"
         aria-hidden="true"
         sx={{
-          display: { xs: 'inline-flex', sm: 'none' },
+          display: 'inline-flex',
           alignItems: 'center',
+          '@media (min-width: 720px)': { display: 'none' },
         }}
       >
         <Icon fontSize="small" />
