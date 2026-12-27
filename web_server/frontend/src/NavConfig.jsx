@@ -9,6 +9,34 @@ import {
 
 const stationLetters = 'ABCDEFGHIJKLMNOPQRSTUVWX'
 const messageLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+const messageTypeDescriptions = {
+  A: 'Navigational warnings; always enabled',
+  B: 'Meteorological warnings; always enabled',
+  C: 'Ice reports',
+  D: 'Search and rescue and piracy warnings; always enabled',
+  E: 'Meteorological forecasts',
+  F: 'Pilot service messages',
+  G: 'AIS messages',
+  H: 'LORAN messages',
+  I: 'Not currently used; formerly OMEGA navigation messages',
+  J: 'Satellite navigation messages, such as GPS or GLONASS',
+  K: 'Other electronic navigation aid messages',
+  L: 'Additional navigational warnings; always enabled',
+  M: 'Reserved; no standard subject assigned',
+  N: 'Reserved; no standard subject assigned',
+  O: 'Reserved; no standard subject assigned',
+  P: 'Reserved; no standard subject assigned',
+  Q: 'Reserved; no standard subject assigned',
+  R: 'Reserved; no standard subject assigned',
+  S: 'Reserved; no standard subject assigned',
+  T: 'Test transmissions (UK use)',
+  U: 'Reserved; no standard subject assigned',
+  V: 'Notice to fishermen (US use; currently unused)',
+  W: 'Environmental messages (US use; currently unused)',
+  X: 'Special services assigned by the IMO NAVTEX Panel',
+  Y: 'Special services assigned by the IMO NAVTEX Panel',
+  Z: 'No message on hand',
+}
 const fixedMessageLetters = new Set(['A', 'B', 'D', 'L'])
 const requiredTags = ['stations518', 'messages518', 'stations490', 'messages490']
 
@@ -24,6 +52,7 @@ function LetterSelector({
   disabled,
   actions,
   stationInfoByLetter,
+  letterDescriptions,
   onToggle,
 }) {
   return (
@@ -35,16 +64,16 @@ function LetterSelector({
           const fixed = disabledLetters?.has(letter) ?? false
           const isSelected = selected.includes(letter)
           const stationInfo = stationInfoByLetter?.get(letter)
-          const stationHint = stationInfoByLetter
+          const tooltipText = stationInfoByLetter
             ? stationInfo
               ? `${stationInfo.name} (${stationInfo.distance.toFixed(1)} NM)`
               : 'No station in range'
-            : ''
+            : letterDescriptions?.[letter] ?? ''
 
           return (
             <Tooltip
               key={letter}
-              title={stationHint}
+              title={tooltipText}
               enterDelay={250}
               enterNextDelay={250}
               placement="top"
@@ -54,7 +83,7 @@ function LetterSelector({
                 className={isSelected ? 'letter-button selected' : 'letter-button'}
                 type="button"
                 aria-pressed={isSelected}
-                aria-label={`${label} ${letter}${fixed ? ', always enabled' : ''}${stationHint ? `, ${stationHint}` : ''}`}
+                aria-label={`${label} ${letter}${fixed ? ', always enabled' : ''}${tooltipText ? `, ${tooltipText}` : ''}`}
                 disabled={fixed}
                 onClick={() => onToggle(letter)}
               >
@@ -278,6 +307,7 @@ function NavConfig() {
               selected={settings[messageTag]}
               disabledLetters={fixedMessageLetters}
               disabled={saving}
+              letterDescriptions={messageTypeDescriptions}
               onToggle={(letter) => toggleLetter(messageTag, letter)}
             />
           </section>
