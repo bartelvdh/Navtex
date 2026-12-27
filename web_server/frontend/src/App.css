@@ -15,12 +15,12 @@
 }
 
 .app-theme--night {
-  --blue: #5a1d1d;
-  --ink: #692424;
-  --line: #260b0b;
-  --muted: #401919;
+  --blue: #702b2b;
+  --ink: #914040;
+  --line: #4d2020;
+  --muted: #793333;
   --surface: #030000;
-  --surface-muted: #080000;
+  --surface-muted: #0c0101;
   background: #000;
   color: var(--ink);
 }
@@ -109,9 +109,9 @@
 .app-theme--night .message-code--met-forecast,
 .app-theme--night .message-code--pilot,
 .app-theme--night .message-code--other {
-  border-color: #301010;
-  background: #080000;
-  color: #581919;
+  border-color: #632929;
+  background: #0c0101;
+  color: #8b3c3c;
   text-shadow: none;
   animation: none;
 }
@@ -231,6 +231,10 @@
   background: #100303;
 }
 
+.app-theme--night .selection-chip {
+  color: var(--ink);
+}
+
 .selection-chip:disabled {
   cursor: not-allowed;
   opacity: 0.55;
@@ -271,9 +275,9 @@
 }
 
 .app-theme--night .error-message {
-  border-color: #301010;
-  background: #080000;
-  color: #581919;
+  border-color: #632929;
+  background: #0c0101;
+  color: #8b3c3c;
 }
 
 .letter-button:disabled {

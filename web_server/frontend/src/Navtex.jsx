@@ -288,7 +288,7 @@ function Navtex({ gps, gpsError }) {
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {gpsLocation}
           </Typography>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {utcTime} UTC
           </Typography>
           {gpsError && (

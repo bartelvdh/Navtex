@@ -3,6 +3,9 @@ import {
   AppBar,
   Box,
   CssBaseline,
+  IconButton,
+  Menu,
+  MenuItem,
   Tab,
   Tabs,
   ThemeProvider,
@@ -10,13 +13,13 @@ import {
   Typography,
   createTheme,
 } from '@mui/material'
+import BrightnessMediumOutlinedIcon from '@mui/icons-material/BrightnessMediumOutlined'
 import MarkunreadOutlinedIcon from '@mui/icons-material/MarkunreadOutlined'
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined'
 import TuneRoundedIcon from '@mui/icons-material/TuneRounded'
 import NavConfig from './NavConfig.jsx'
 import Navtex from './Navtex.jsx'
 import ReceiverSettings from './ReceiverSettings.jsx'
-import DisplaySettings from './DisplaySettings.jsx'
 import { fetchGps } from './api.js'
 import { getAutomaticDisplayMode } from './displayMode.js'
 import './App.css'
@@ -56,6 +59,7 @@ function ResponsiveTabLabel({ label, Icon }) {
 function App() {
   const [activeTab, setActiveTab] = useState('messages')
   const [displayMode, setDisplayMode] = useState(readDisplayMode)
+  const [displayMenuAnchor, setDisplayMenuAnchor] = useState(null)
   const [gps, setGps] = useState(null)
   const [gpsError, setGpsError] = useState('')
   const [now, setNow] = useState(() => new Date())
@@ -125,21 +129,21 @@ function App() {
       },
       night: {
         mode: 'dark',
-        primary: { main: '#4b1717', contrastText: '#692323' },
-        secondary: { main: '#381212' },
+        primary: { main: '#702b2b', contrastText: '#914040' },
+        secondary: { main: '#572222' },
         background: { default: '#000000', paper: '#030000' },
-        text: { primary: '#692424', secondary: '#401919' },
-        divider: '#260b0b',
-        error: { main: '#581919' },
-        warning: { main: '#4a2020' },
-        info: { main: '#431818' },
-        success: { main: '#3d1616' },
+        text: { primary: '#914040', secondary: '#793333' },
+        divider: '#4d2020',
+        error: { main: '#873737' },
+        warning: { main: '#743131' },
+        info: { main: '#6c2b2b' },
+        success: { main: '#632727' },
         action: {
-          active: '#512020',
-          hover: 'rgba(80, 10, 10, 0.12)',
-          selected: 'rgba(90, 10, 10, 0.2)',
-          disabled: 'rgba(80, 20, 20, 0.26)',
-          disabledBackground: 'rgba(80, 0, 0, 0.12)',
+          active: '#823838',
+          hover: 'rgba(130, 45, 45, 0.18)',
+          selected: 'rgba(130, 45, 45, 0.24)',
+          disabled: 'rgba(115, 45, 45, 0.36)',
+          disabledBackground: 'rgba(90, 25, 25, 0.18)',
         },
       },
     }
@@ -156,7 +160,30 @@ function App() {
             styleOverrides: {
               root: {
                 backgroundColor: '#030000',
-                color: '#692424',
+                color: '#914040',
+              },
+            },
+          },
+          MuiChip: {
+            styleOverrides: {
+              outlined: {
+                borderColor: '#632929',
+                color: '#914040',
+              },
+            },
+          },
+          MuiOutlinedInput: {
+            styleOverrides: {
+              root: {
+                '& .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#4d2020',
+                },
+                '&:hover .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#793333',
+                },
+                '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+                  borderColor: '#914040',
+                },
               },
             },
           },
@@ -164,6 +191,14 @@ function App() {
       }),
     })
   }, [effectiveMode])
+
+  const selectedDisplayMode =
+    displayMode === 'auto' && !gpsAvailable ? 'light' : displayMode
+
+  function chooseDisplayMode(mode) {
+    setDisplayMode(mode)
+    setDisplayMenuAnchor(null)
+  }
 
   return (
     <ThemeProvider theme={theme}>
@@ -196,23 +231,23 @@ function App() {
                 ml: 'auto',
                 minHeight: { xs: 56, sm: 64 },
                 '& .MuiTab-root': {
-                  minWidth: { xs: 48, sm: 90 },
-                  px: { xs: 1, sm: 2 },
+                  minWidth: { xs: 40, sm: 90 },
+                  px: { xs: 0.5, sm: 2 },
                   minHeight: { xs: 56, sm: 64 },
                   color:
                     effectiveMode === 'night'
-                      ? '#401919'
+                      ? '#733030'
                       : 'rgba(255, 255, 255, 0.78)',
                   fontSize: '0.95rem',
                   fontWeight: 600,
                   textTransform: 'none',
                 },
                 '& .Mui-selected': {
-                  color: effectiveMode === 'night' ? '#692424' : '#fff !important',
+                  color: effectiveMode === 'night' ? '#914040' : '#fff !important',
                 },
                 '& .MuiTabs-indicator': {
                   height: 3,
-                  backgroundColor: effectiveMode === 'night' ? '#4b1717' : '#fff',
+                  backgroundColor: effectiveMode === 'night' ? '#702b2b' : '#fff',
                 },
               }}
             >
@@ -238,6 +273,50 @@ function App() {
                 aria-controls="receiver-panel-settings"
               />
             </Tabs>
+            <IconButton
+              id="display-mode-button"
+              aria-label="Select display mode"
+              aria-haspopup="menu"
+              aria-expanded={Boolean(displayMenuAnchor) || undefined}
+              title="Display mode"
+              color="inherit"
+              onClick={(event) => setDisplayMenuAnchor(event.currentTarget)}
+              sx={{ ml: { xs: 0.25, sm: 1 }, p: { xs: 0.75, sm: 1 } }}
+            >
+              <BrightnessMediumOutlinedIcon />
+            </IconButton>
+            <Menu
+              anchorEl={displayMenuAnchor}
+              open={Boolean(displayMenuAnchor)}
+              onClose={() => setDisplayMenuAnchor(null)}
+            >
+              <MenuItem
+                selected={selectedDisplayMode === 'light'}
+                onClick={() => chooseDisplayMode('light')}
+              >
+                Light
+              </MenuItem>
+              <MenuItem
+                selected={selectedDisplayMode === 'dark'}
+                onClick={() => chooseDisplayMode('dark')}
+              >
+                Dark
+              </MenuItem>
+              <MenuItem
+                selected={selectedDisplayMode === 'night'}
+                onClick={() => chooseDisplayMode('night')}
+              >
+                Night (dim red)
+              </MenuItem>
+              {gpsAvailable && (
+                <MenuItem
+                  selected={selectedDisplayMode === 'auto'}
+                  onClick={() => chooseDisplayMode('auto')}
+                >
+                  Auto (GPS twilight)
+                </MenuItem>
+              )}
+            </Menu>
           </Toolbar>
         </AppBar>
         <Box component="main" className="app-shell">
@@ -266,16 +345,7 @@ function App() {
             aria-labelledby="receiver-tab-settings"
             hidden={activeTab !== 'settings'}
           >
-            {activeTab === 'settings' && (
-              <>
-                <DisplaySettings
-                  displayMode={displayMode}
-                  onDisplayModeChange={setDisplayMode}
-                  gpsAvailable={gpsAvailable}
-                />
-                <ReceiverSettings />
-              </>
-            )}
+            {activeTab === 'settings' && <ReceiverSettings />}
           </Box>
         </Box>
       </Box>
