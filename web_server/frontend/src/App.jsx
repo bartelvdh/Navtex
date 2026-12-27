@@ -187,6 +187,18 @@ function App() {
               },
             },
           },
+          MuiTooltip: {
+            styleOverrides: {
+              tooltip: {
+                backgroundColor: '#0c0101',
+                color: '#914040',
+                border: '1px solid #632929',
+              },
+              arrow: {
+                color: '#0c0101',
+              },
+            },
+          },
         },
       }),
     })
@@ -327,7 +339,13 @@ function App() {
             aria-labelledby="receiver-tab-messages"
             hidden={activeTab !== 'messages'}
           >
-            {activeTab === 'messages' && <Navtex gps={gps} gpsError={gpsError} />}
+            {activeTab === 'messages' && (
+              <Navtex
+                gps={gps}
+                gpsError={gpsError}
+                displayMode={effectiveMode}
+              />
+            )}
           </Box>
           <Box
             component="section"

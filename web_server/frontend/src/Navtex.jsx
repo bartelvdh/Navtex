@@ -96,7 +96,7 @@ async function requestMessages() {
   }
 }
 
-function Navtex({ gps, gpsError }) {
+function Navtex({ gps, gpsError, displayMode }) {
   const [messages, setMessages] = useState([])
   const [now, setNow] = useState(() => new Date())
   const [frequencyFilter, setFrequencyFilter] = useState('all')
@@ -458,7 +458,11 @@ function Navtex({ gps, gpsError }) {
                       color: isComplete
                         ? 'success.dark'
                         : isIncomplete
-                          ? 'warning.dark'
+                          ? displayMode === 'night'
+                            ? 'text.secondary'
+                            : displayMode === 'dark'
+                              ? '#b6c477'
+                              : 'warning.dark'
                           : 'text.secondary',
                       fontWeight: 600,
                     }}

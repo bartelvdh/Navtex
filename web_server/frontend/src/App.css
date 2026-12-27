@@ -102,6 +102,11 @@
   text-shadow: none;
 }
 
+.app-theme--dark .message-code--met-warning,
+.app-theme--dark .message-code--search-rescue {
+  animation: navtex-warning-blink-dark 1s steps(2, start) infinite;
+}
+
 .app-theme--night .message-code--navigation,
 .app-theme--night .message-code--met-warning,
 .app-theme--night .message-code--ice,
@@ -116,15 +121,36 @@
   animation: none;
 }
 
+.app-theme--night .message-code--met-warning,
+.app-theme--night .message-code--search-rescue {
+  animation: navtex-warning-text-blink 1s steps(2, start) infinite;
+}
+
 @keyframes navtex-warning-blink {
   50% {
     background-color: transparent;
   }
 }
 
+@keyframes navtex-warning-blink-dark {
+  50% {
+    background-color: #3a515a;
+  }
+}
+
+@keyframes navtex-warning-text-blink {
+  50% {
+    color: transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .message-code--met-warning,
-  .message-code--search-rescue {
+  .message-code--search-rescue,
+  .app-theme--dark .message-code--met-warning,
+  .app-theme--dark .message-code--search-rescue,
+  .app-theme--night .message-code--met-warning,
+  .app-theme--night .message-code--search-rescue {
     animation: none;
   }
 }
