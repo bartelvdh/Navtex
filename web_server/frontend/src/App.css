@@ -211,14 +211,14 @@
   max-width: 500px;
 }
 
-.receiver-device-section h3 {
-  margin-top: 1.5rem;
-}
-
 .frequency-section h3 {
   margin: 0 0 1.25rem;
   color: var(--ink);
   font-size: 1rem;
+}
+
+.receiver-device-section h3 {
+  margin: 1.25rem 0 0;
 }
 
 .letter-selector {

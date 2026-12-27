@@ -1,15 +1,17 @@
 import { useEffect, useState } from 'react'
 import {
-  Button,
   Checkbox,
   FormControl,
   FormControlLabel,
   InputLabel,
   MenuItem,
   Select,
-  TextField,
 } from '@mui/material'
 import { fetchConfig, fetchDevices, saveConfig } from './api.js'
+import NumberField from './NumberField.jsx'
+
+const minGain = 0
+const maxGain = 50
 
 const requiredTags = [
   'Rx1brand',
@@ -36,7 +38,7 @@ function deviceKey(device) {
 function ReceiverSettings() {
   const [settings, setSettings] = useState(null)
   const [devices, setDevices] = useState([])
-  const [gainDraft, setGainDraft] = useState('10')
+  const [gainDraft, setGainDraft] = useState(10)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
@@ -61,7 +63,12 @@ function ReceiverSettings() {
 
         if (active) {
           setSettings(nextSettings)
-          setGainDraft(nextSettings.Rx1gain)
+          const configuredGain = Number(nextSettings.Rx1gain)
+          setGainDraft(
+            nextSettings.Rx1gain.trim() !== '' && Number.isFinite(configuredGain)
+              ? configuredGain
+              : 10,
+          )
           setDevices(availableDevices)
         }
       } catch (requestError) {
@@ -119,9 +126,11 @@ function ReceiverSettings() {
     (selectedDevice?.brand === 'SDRplay' &&
       availablePorts.length > 0 &&
       settings.Rx1port === 'B')
-  const gainValue = Number(gainDraft)
-  const validGain =
-    gainDraft.trim() !== '' && Number.isFinite(gainValue) && gainValue >= 0
+  const gainError =
+    gainDraft === null ||
+    !Number.isFinite(gainDraft) ||
+    gainDraft < minGain ||
+    gainDraft > maxGain
 
   function chooseDevice(key) {
     const device = devices.find((candidate) => deviceKey(candidate) === key)
@@ -226,22 +235,39 @@ function ReceiverSettings() {
 
             {selectedDevice.brand === 'rtl-sdr' && (
               <div className="gain-control">
-                <TextField
+                <NumberField
                   label="Gain (dB)"
-                  type="number"
-                  inputProps={{ min: 0, step: 0.1 }}
                   value={gainDraft}
+                  min={minGain}
+                  max={maxGain}
+                  step={0.1}
+                  allowOutOfRange
+                  error={gainError}
+                  helperText={
+                    gainError
+                      ? 'Enter value between 0 and 50'
+                      : 'Allowed range: 0–50 dB; default: 10 dB'
+                  }
                   disabled={saving}
-                  onChange={(event) => setGainDraft(event.target.value)}
+                  onValueChange={setGainDraft}
+                  onValueCommitted={(value) => {
+                    const configuredGain = Number(settings.Rx1gain)
+                    const gainUnchanged =
+                      settings.Rx1gain.trim() !== '' &&
+                      Number.isFinite(configuredGain) &&
+                      value === configuredGain
+                    if (
+                      value !== null &&
+                      Number.isFinite(value) &&
+                      value >= minGain &&
+                      value <= maxGain &&
+                      !gainUnchanged
+                    ) {
+                      void saveValues({ Rx1gain: String(value) })
+                    }
+                  }}
                   sx={{ width: '100%', maxWidth: 220 }}
                 />
-                <Button
-                  variant="contained"
-                  disabled={saving || !validGain || String(gainValue) === settings.Rx1gain}
-                  onClick={() => void saveValues({ Rx1gain: String(gainValue) })}
-                >
-                  Save gain
-                </Button>
               </div>
             )}
           </>
