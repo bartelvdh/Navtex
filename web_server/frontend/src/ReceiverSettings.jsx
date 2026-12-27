@@ -154,7 +154,7 @@ function ReceiverSettings() {
 
       {error && <p className="error-message" role="alert">{error}</p>}
 
-      <section className="frequency-section">
+      <section className="frequency-section receiver-device-section">
         <FormControl fullWidth>
           <InputLabel id="rx1-device-label">Device</InputLabel>
           <Select
@@ -183,72 +183,70 @@ function ReceiverSettings() {
             No SDR devices have been detected by the receiver process.
           </p>
         )}
+
+        {selectedDevice && (
+          <>
+            <h3>Device options</h3>
+            {availablePorts.length > 0 && (
+              <FormControl fullWidth sx={{ mb: 1 }}>
+                <InputLabel id="rx1-port-label">Port</InputLabel>
+                <Select
+                  labelId="rx1-port-label"
+                  label="Port"
+                  value={availablePorts.includes(settings.Rx1port) ? settings.Rx1port : 'A'}
+                  disabled={saving}
+                  onChange={(event) => {
+                    const port = event.target.value
+                    void saveValues({
+                      Rx1port: port,
+                      ...(port === 'B' ? {} : { Rx1biasT: '0' }),
+                    })
+                  }}
+                >
+                  {availablePorts.map((port) => (
+                    <MenuItem key={port} value={port}>{port}</MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+
+            <FormControlLabel
+              sx={{ display: 'flex', m: 0, mb: 1 }}
+              control={
+                <Checkbox
+                  checked={biasTAvailable && settings.Rx1biasT === '1'}
+                  disabled={saving || !biasTAvailable}
+                  onChange={(event) => {
+                    void saveValues({ Rx1biasT: event.target.checked ? '1' : '0' })
+                  }}
+                />
+              }
+              label="Enable bias-T"
+            />
+
+            {selectedDevice.brand === 'rtl-sdr' && (
+              <div className="gain-control">
+                <TextField
+                  label="Gain (dB)"
+                  type="number"
+                  inputProps={{ min: 0, step: 0.1 }}
+                  value={gainDraft}
+                  disabled={saving}
+                  onChange={(event) => setGainDraft(event.target.value)}
+                  sx={{ width: '100%', maxWidth: 220 }}
+                />
+                <Button
+                  variant="contained"
+                  disabled={saving || !validGain || String(gainValue) === settings.Rx1gain}
+                  onClick={() => void saveValues({ Rx1gain: String(gainValue) })}
+                >
+                  Save gain
+                </Button>
+              </div>
+            )}
+          </>
+        )}
       </section>
-
-      {selectedDevice && (
-        <section className="frequency-section">
-          <h3>Device options</h3>
-          {availablePorts.length > 0 && (
-            <FormControl sx={{ minWidth: 180, mb: 2 }}>
-              <InputLabel id="rx1-port-label">Port</InputLabel>
-              <Select
-                labelId="rx1-port-label"
-                label="Port"
-                value={availablePorts.includes(settings.Rx1port) ? settings.Rx1port : 'A'}
-                disabled={saving}
-                onChange={(event) => {
-                  const port = event.target.value
-                  void saveValues({
-                    Rx1port: port,
-                    ...(port === 'B' ? {} : { Rx1biasT: '0' }),
-                  })
-                }}
-              >
-                {availablePorts.map((port) => (
-                  <MenuItem key={port} value={port}>{port}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          )}
-
-          <FormControlLabel
-            control={
-              <Checkbox
-                checked={biasTAvailable && settings.Rx1biasT === '1'}
-                disabled={saving || !biasTAvailable}
-                onChange={(event) => {
-                  void saveValues({ Rx1biasT: event.target.checked ? '1' : '0' })
-                }}
-              />
-            }
-            label="Enable bias-T"
-          />
-
-          {selectedDevice.brand === 'rtl-sdr' && (
-            <div className="gain-control">
-              <TextField
-                label="Gain (dB)"
-                type="number"
-                inputProps={{ min: 0, step: 0.1 }}
-                value={gainDraft}
-                disabled={saving}
-                onChange={(event) => setGainDraft(event.target.value)}
-                sx={{ width: 180 }}
-              />
-              <Button
-                variant="contained"
-                disabled={saving || !validGain || String(gainValue) === settings.Rx1gain}
-                onClick={() => void saveValues({ Rx1gain: String(gainValue) })}
-              >
-                Save gain
-              </Button>
-            </div>
-          )}
-        </section>
-      )}
-      <p className="configuration-note">
-        These settings are saved to the database and are not applied to capture yet.
-      </p>
     </div>
   )
 }
