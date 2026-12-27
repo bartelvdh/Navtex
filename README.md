@@ -651,12 +651,22 @@ En las dos, ninguna sentencia pasa de 82 caracteres y los caracteres reservados 
 | Se recibe | Qué hace |
 | :--- | :--- |
 | `$--CRQ,NRM*hh` | Contesta con una `NRM` por frecuencia: qué estaciones y temas se siguen |
+| `$--CRQ,NRX*hh` | Manda en sentencias `NRX` los mensajes guardados de las estaciones y temas que se siguen, en las tres frecuencias (ETSI EN 300 065, 9.2). No cambia nada |
 | `$--NRM,1,f,estaciones,temas*hh` | Cambia las estaciones y los temas que se siguen en esa frecuencia. Los temas A, B, D y L no se pueden quitar |
 | `$--NRM,0,f,estaciones,temas*hh` | Manda los mensajes guardados de esa frecuencia que encajan, en sentencias `NRX`. No cambia nada |
 
 `f` es 1 para 490 kHz, 2 para 518 kHz y 3 para 4209,5 kHz. Estaciones y temas son ocho cifras hexadecimales; el bit menos significativo es la letra A. Las funciones 2 y 3 de la norma (lo que sale por la impresora y por el puerto de datos) no existen aquí.
 
 **Alarma.** Mientras haya un mensaje de búsqueda y salvamento sin reconocer, sale cada 30 segundos `$CRALR,hhmmss.00,003,A,V,NAVTEX: Search and rescue information*hh`; al reconocerla, una vez más con `V,A`. Por el servidor TCP se puede reconocer con `$--ACK,003*hh`.
+
+**Averías** (ETSI EN 300 065, tabla 1). Con la misma salida, cada 30 segundos mientras duran y una vez más al terminar:
+
+```
+$CRALR,hhmmss.00,004,A,V,NAVTEX: Receiver malfunction (receiver 1)*hh     avería del receptor
+$CRALR,hhmmss.00,006,A,V,NAVTEX: Message store unavailable*hh             avería general: no se puede leer la base de datos
+```
+
+La 004 salta cuando un receptor encendido en Configuración lleva un minuto sin funcionar (sin equipo, servicio parado o sin muestras durante seis minutos) o diez minutos sin llegar a recibir (un equipo que se cae una y otra vez); entre paréntesis, cuál. Apagar un receptor en Configuración no la da; pararlo con `systemctl stop`, sí. La 006, cuando la base de datos de mensajes no se puede leer durante un minuto. Se reconocen con `$--ACK,004*hh` y `$--ACK,006*hh`: siguen saliendo mientras dure la avería, con el segundo campo de estado en `A`. La alarma 005 (fallo de la autoprueba) no existe: el programa no tiene autoprueba.
 
 **Gestión de alertas del puente** (ajuste `nrx.bam`, apagado de serie). Además de `ALR`, la misma alerta sale con las sentencias que usa la gestión de alertas del puente (MSC.302(87), IEC 62923):
 
@@ -673,7 +683,7 @@ Se ajusta en Configuración (el botón de la rueda):
 - **UDP**: destino `equipo:puerto` (vale la dirección de difusión de la red, por ejemplo `192.168.1.255:10110`). Una sentencia por datagrama.
 - **TCP**: puerto de un servidor al que se conectan los programas (hasta 8 a la vez).
 
-Solo salen los mensajes que llegan desde que se enciende la salida, no los ya guardados. La salida no tiene contraseña; de quien se conecta por TCP solo se atienden las sentencias `ACK`, `ACN`, `NRM` y `CRQ`. Con ellas se puede apagar la alarma y cambiar qué estaciones y temas se siguen, igual que desde la interfaz web: úsela solo en una red de confianza.
+Solo salen los mensajes que llegan desde que se enciende la salida, no los ya guardados. La salida no tiene contraseña; de quien se conecta por TCP solo se atienden las sentencias `ACK`, `ACN`, `NRM` y `CRQ` (de `NRM` y de `NRX`). Con ellas se puede apagar la alarma y cambiar qué estaciones y temas se siguen, igual que desde la interfaz web: úsela solo en una red de confianza.
 
 ### Signal K, OpenPlotter y OpenCPN
 

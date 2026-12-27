@@ -78,7 +78,7 @@ De las 257 estaciones de la tabla de la UIT, 254 siguen la regla de la letra; la
 | Índice de frecuencia: 1 = 490 kHz, 2 = 518 kHz, 3 = 4209,5 kHz | IEC 61097-6, anexo C, nota 4 | En la forma de la norma |
 | Estado `A` si la recepción es sintácticamente correcta, `V` si falta el `NNNN` | IEC 61097-6, anexo C, nota 6 | En la forma de la norma |
 | La alarma de búsqueda y salvamento se comunica con la sentencia `ALR` (alarma 003), cada 30 s hasta que se reconoce | IEC 61097-6, 4.3.9.2, 4.3.9.3 y tabla 1 | `$CRALR,hhmmss.00,003,A,V,NAVTEX: Search and rescue information` |
-| La alarma se puede apagar con la sentencia `ACK` | IEC 61097-6, 8.4.2 | Por el servidor TCP: `$--ACK,003` |
+| La alarma se puede apagar con la sentencia `ACK` | IEC 61097-6, 8.4.2 | Por el servidor TCP: `$--ACK,003` (y `ACK,004` / `ACK,006` para las averías) |
 | Suma de control, longitud máxima de 82 caracteres, caracteres reservados como `^hh` | IEC 61162-1 | Comprobado en `make check`; la suma de control se contrasta con el ejemplo de IEC 61097-6 |
 | Sentencia `NRM` para ver y elegir estaciones y temas desde otro equipo, y para pedir los mensajes guardados; consulta con `CRQ` | IEC 61097-6, anexo C.2 y 4.4 | Por el servidor TCP: máscara de lo guardado (función 1) y petición de mensajes (función 0). **Parcial:** las máscaras de impresora y de puerto de datos (funciones 2 y 3) no existen; todo lo recibido se guarda y sale, y la máscara decide lo que se enseña |
 | No se pueden excluir los temas A, B, D y L | IEC 61097-6, 4.3.7 | Tampoco por `NRM`: se añaden siempre |
@@ -104,18 +104,18 @@ La EN 300 065 V2.1.2 (junio de 2016) es la norma armonizada de la Directiva 2014
 | Un asterisco por cada carácter mal recibido | 4.3.10 | Se cumple |
 | Señalar las palabras que parte el salto de línea automático | 4.3.12 | **Parcial.** La página corta las líneas en los espacios; una palabra más larga que la línea se parte sin marca |
 | Memoria propia de cada receptor para al menos 200 mensajes de 500 caracteres; los marcados para conservar, hasta un 25 % | 10.2 | Se cumple: base de datos en disco; hasta 50 conservados |
-| Mensajes de hasta 8000 caracteres | 10.2 | **No se cumple.** El descodificador junta como mucho 5000 caracteres por mensaje (`receiver/nav_b_sm.h`), lo que cabe en un turno de diez minutos; lo que pase de ahí se pierde |
+| Mensajes de hasta 8000 caracteres | 10.2 | Se cumple desde la versión siguiente a la 1.12.0 (antes, 5000). En un turno de diez minutos caben unos 4300 |
 | La memoria aguanta cortes de menos de 6 horas | 4.5.6 | En disco: aguanta cualquier corte |
 | Alarma acústica de búsqueda y salvamento de 75 a 85 dB(A), que se apaga a mano y no tapa otras alarmas | 4.4.1, 6.8.4 | **Parcial:** se apaga a mano; el volumen depende del navegador y del altavoz |
 | Las alarmas de aviso náutico y de temporal (001 y 002) se pueden quitar | 4.4.2 | No hay: el programa solo da la alarma 003 |
-| Alarmas 004 (avería del receptor), 005 (fallo de la autoprueba) y 006 (avería general) | 4.4.3, tabla 1 | **No se cumple.** Un receptor caído (SDR desenchufado, KiwiSDR sin conexión) se ve en la pantalla de estado, pero no sale como `ALR` |
+| Alarmas 004 (avería del receptor), 005 (fallo de la autoprueba) y 006 (avería general) | 4.4.3, tabla 1 | **Parcial**, desde la versión siguiente a la 1.12.0: `ALR` 004 cuando un receptor encendido lleva un minuto sin funcionar o diez sin recibir, y 006 cuando la base de datos no se puede leer durante un minuto; cada 30 s y reconocibles con `ACK`. La 005 no existe: no hay autoprueba. Sin probar con un receptor de verdad que se cae |
 | `ALR` cada 30 segundos mientras haya una alarma | 4.4.3 | Se cumple |
 | Sin alarmas, `ALR` con estado `V` cada 60 segundos | 4.4.3 | **No se cumple:** se manda una sola vez, cuando la alarma termina |
 | Avisar si falla la pantalla, la impresora o la memoria | 4.4.6 | **Parcial:** el estado de los receptores está en la página; un fallo de la base de datos solo sale en el registro del servicio |
 | Los mensajes de búsqueda y salvamento a la vista hasta que se apaga la alarma; los demás nuevos, hasta reconocerlos o 24 horas | 8.1 | Se cumple |
 | Buscar lo guardado por estación y por tipo de mensaje | 8.1 | Por frecuencia y por tema con los filtros; por estación, escribiendo la identidad (por ejemplo «GA») en la búsqueda |
 | Pantalla de al menos 16 líneas de 32 caracteres | 8.2 | Depende del equipo donde se abra la página |
-| Interfaz de datos IEC 61162-1 que reconozca `ACK`, `ALR`, `NRM` y `NRX` y conteste a las consultas de `NRM` y de `NRX` | 9.2 | **Parcial.** Reconoce `ACK` y `NRM`, manda `ALR` y `NRX` y contesta a `CRQ,NRM`, pero **no contesta a `CRQ,NRX`** (los mensajes guardados se piden con `NRM`, función 0). Va por la red, no por un puerto serie |
+| Interfaz de datos IEC 61162-1 que reconozca `ACK`, `ALR`, `NRM` y `NRX` y conteste a las consultas de `NRM` y de `NRX` | 9.2 | **Parcial.** Reconoce `ACK` y `NRM`, manda `ALR` y `NRX`, y contesta a `CRQ,NRM` y, desde la versión siguiente a la 1.12.0, a `CRQ,NRX` con los mensajes guardados que se siguen. **Supuesto sin comprobar:** que eso es lo que espera la norma de esa consulta; no da más detalle. Va por la red, no por un puerto serie |
 | Formato de los mensajes según UIT-R M.625-4 y sistema según UIT-R M.540-2 | 4.1.6 y referencias normativas | Ver «Señal y frecuencias». La M.625-4 no se ha consultado |
 | Sensibilidad, rechazo de interferencias, intermodulación, emisiones no deseadas, protección de la entrada | 6.1 a 6.7 | No se aplica a un programa; sin medir con ningún receptor |
 | Impresora integrada | 7 | No hay |
@@ -131,7 +131,7 @@ Navtex no lleva marcado CE ni declaración de conformidad: es un programa que us
 - **Puerto serie de IEC 61162-1:** la salida es por red.
 - **Gestión de alertas del puente** (MSC.508(105), 9.4; MSC.302(87); IEC 62923): solo las sentencias, sin ensayo de IEC 62923 y con el identificador de la alerta sin confirmar.
 - **Recepción de información de seguridad por HF** (MSC.508(105), 4.2): solo se recibe 4209,5 kHz; no las demás frecuencias de HF, ni la sintonía por horario de todas las estaciones, ni el aviso por llamada selectiva digital.
-- **EN 300 065, lo que falta** (ver su apartado): no se corta la presentación con más de un 33 % de errores, los mensajes de más de 5000 caracteres se recortan, no hay alarmas 004 a 006 ni `ALR` de estado cada 60 s, y no se contesta a `CRQ,NRX`.
+- **EN 300 065, lo que falta** (ver su apartado): no se corta la presentación con más de un 33 % de errores, no hay alarma 005 ni `ALR` de estado cada 60 s.
 - **Pantalla** (MSC.508(105), 5): 32 caracteres por línea y 16 líneas se cumplen en cualquier pantalla normal, pero dependen del navegador y del equipo donde se abra.
 
 ## Ediciones vigentes

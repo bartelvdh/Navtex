@@ -4,6 +4,12 @@ Fork EA7JRS/Navtex del receptor NAVTEX de bartelvdh. Las entradas dicen también
 
 ## Sin publicar
 
+- **Alarmas de avería de ETSI EN 300 065** (tabla 1) por la salida NMEA 0183: `ALR` 004 (avería del receptor) cada 30 s mientras un receptor encendido lleva un minuto sin funcionar o diez sin llegar a recibir, con el número de receptor en el texto; `ALR` 006 (avería general) si la base de datos de mensajes no se puede leer durante un minuto. Las dos salen una vez más al terminar y se reconocen con `ACK,004` / `ACK,006`. La 005 (autoprueba) no existe.
+- **Consulta `CRQ,NRX`** por el servidor TCP (ETSI EN 300 065, 9.2): contesta con los mensajes guardados de las estaciones y temas que se siguen.
+- **Mensajes de hasta 8000 caracteres** (ETSI EN 300 065, 10.2): el descodificador juntaba como mucho 5000.
+- **Normas**: contraste con ETSI EN 300 065 V2.1.2 en `docs/NORMAS.md`.
+- Probado: 204 comprobaciones de `make check` (10 nuevas) y el servidor real con una base de datos de prueba: `CRQ,NRX` con un mensaje de muestra escrito a mano; `ALR` 004 al minuto de un receptor sin equipo, con `ACK,004` y el final de la alarma al apagar el receptor (el estado del receptor se escribió a mano en la base de datos). Sin probar: la 006 (no se consiguió que la base de datos dejara de leerse) y con un receptor de verdad que se cae.
+
 ## [1.12.0] - 2026-12-25
 
 - **Aspecto: modo Nocturno con la paleta táctica de S.A.T.-APRS+**: el antiguo «Noche» (rojo sobre negro) pasa a «Nocturno», con los mismos tonos de baja luminosidad que la consola de S.A.T.-APRS+ en ámbar (de serie), rojo, verde y azul nocturno; el color se elige en el propio menú Aspecto y se recuerda en el navegador. El menú queda en Automático, Claro, Oscuro y Nocturno, como en S.A.T.-APRS+: el modo «Sistema» desaparece y quien lo tenía pasa a Automático.
