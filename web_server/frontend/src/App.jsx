@@ -26,6 +26,11 @@ import './App.css'
 
 const displayModes = ['light', 'dark', 'night', 'auto']
 const displayModeStorageKey = 'navtex-display-mode'
+const browserThemeColors = {
+  light: '#176b87',
+  dark: '#72bfd2',
+  night: '#030000',
+}
 
 function readDisplayMode() {
   const storedMode = window.localStorage.getItem(displayModeStorageKey)
@@ -119,6 +124,15 @@ function App() {
       : displayMode === 'auto'
         ? 'light'
         : displayMode
+
+  useEffect(() => {
+    document
+      .querySelector('meta[name="theme-color"]')
+      .setAttribute('content', browserThemeColors[effectiveMode])
+    document.documentElement.style.colorScheme =
+      effectiveMode === 'light' ? 'light' : 'dark'
+  }, [effectiveMode])
+
   const theme = useMemo(() => {
     const paletteByMode = {
       light: {

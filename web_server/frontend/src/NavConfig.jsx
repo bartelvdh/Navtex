@@ -241,7 +241,7 @@ function NavConfig() {
       <div className="section-heading">
         <div>
           <h2>Message filters</h2>
-          <p>Choose which stations and message types to receive.</p>
+          <p>Choose which stations and message types to display.</p>
         </div>
         {saving && <span className="status-message">Saving…</span>}
       </div>
@@ -315,6 +315,10 @@ function NavConfig() {
       })}
       <p className="configuration-note">
         A, B, D and L message types are always enabled.
+      </p>
+      <p className="configuration-note">
+        This page only configures which messages are displayed. <br />
+        It does not affect which messages are received or stored by the receiver process.
       </p>
     </div>
   )
