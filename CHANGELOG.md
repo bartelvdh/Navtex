@@ -4,6 +4,8 @@ Fork EA7JRS/Navtex del receptor NAVTEX de bartelvdh. Las entradas dicen también
 
 ## Sin publicar
 
+## [1.13.0] - 2026-12-27
+
 - **Alarmas de avería de ETSI EN 300 065** (tabla 1) por la salida NMEA 0183: `ALR` 004 (avería del receptor) cada 30 s mientras un receptor encendido lleva un minuto sin funcionar o diez sin llegar a recibir, con el número de receptor en el texto; `ALR` 006 (avería general) si la base de datos de mensajes no se puede leer durante un minuto. Las dos salen una vez más al terminar y se reconocen con `ACK,004` / `ACK,006`. La 005 (autoprueba) no existe.
 - **Consulta `CRQ,NRX`** por el servidor TCP (ETSI EN 300 065, 9.2): contesta con los mensajes guardados de las estaciones y temas que se siguen.
 - **Mensajes de hasta 8000 caracteres** (ETSI EN 300 065, 10.2): el descodificador juntaba como mucho 5000.

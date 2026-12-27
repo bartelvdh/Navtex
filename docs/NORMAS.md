@@ -1,6 +1,6 @@
 # Navtex · Normas y reglamentos
 
-© 2026 Manuel - EA7JRS · versión 1.12.0 · ediciones comprobadas el 22 de noviembre de 2026; la norma de ETSI, el 27 de diciembre de 2026
+© 2026 Manuel - EA7JRS · versión 1.13.0 · ediciones comprobadas el 22 de noviembre de 2026; la norma de ETSI, el 27 de diciembre de 2026
 
 Este documento dice qué normas contempla el programa, qué aplica de cada una y qué no. Sirve para saber hasta dónde se puede confiar en él y para revisar el código contra el texto de cada norma.
 
@@ -104,18 +104,18 @@ La EN 300 065 V2.1.2 (junio de 2016) es la norma armonizada de la Directiva 2014
 | Un asterisco por cada carácter mal recibido | 4.3.10 | Se cumple |
 | Señalar las palabras que parte el salto de línea automático | 4.3.12 | **Parcial.** La página corta las líneas en los espacios; una palabra más larga que la línea se parte sin marca |
 | Memoria propia de cada receptor para al menos 200 mensajes de 500 caracteres; los marcados para conservar, hasta un 25 % | 10.2 | Se cumple: base de datos en disco; hasta 50 conservados |
-| Mensajes de hasta 8000 caracteres | 10.2 | Se cumple desde la versión siguiente a la 1.12.0 (antes, 5000). En un turno de diez minutos caben unos 4300 |
+| Mensajes de hasta 8000 caracteres | 10.2 | Se cumple desde la 1.13.0 (antes, 5000). En un turno de diez minutos caben unos 4300 |
 | La memoria aguanta cortes de menos de 6 horas | 4.5.6 | En disco: aguanta cualquier corte |
 | Alarma acústica de búsqueda y salvamento de 75 a 85 dB(A), que se apaga a mano y no tapa otras alarmas | 4.4.1, 6.8.4 | **Parcial:** se apaga a mano; el volumen depende del navegador y del altavoz |
 | Las alarmas de aviso náutico y de temporal (001 y 002) se pueden quitar | 4.4.2 | No hay: el programa solo da la alarma 003 |
-| Alarmas 004 (avería del receptor), 005 (fallo de la autoprueba) y 006 (avería general) | 4.4.3, tabla 1 | **Parcial**, desde la versión siguiente a la 1.12.0: `ALR` 004 cuando un receptor encendido lleva un minuto sin funcionar o diez sin recibir, y 006 cuando la base de datos no se puede leer durante un minuto; cada 30 s y reconocibles con `ACK`. La 005 no existe: no hay autoprueba. Sin probar con un receptor de verdad que se cae |
+| Alarmas 004 (avería del receptor), 005 (fallo de la autoprueba) y 006 (avería general) | 4.4.3, tabla 1 | **Parcial**, desde la 1.13.0: `ALR` 004 cuando un receptor encendido lleva un minuto sin funcionar o diez sin recibir, y 006 cuando la base de datos no se puede leer durante un minuto; cada 30 s y reconocibles con `ACK`. La 005 no existe: no hay autoprueba. Sin probar con un receptor de verdad que se cae |
 | `ALR` cada 30 segundos mientras haya una alarma | 4.4.3 | Se cumple |
 | Sin alarmas, `ALR` con estado `V` cada 60 segundos | 4.4.3 | **No se cumple:** se manda una sola vez, cuando la alarma termina |
 | Avisar si falla la pantalla, la impresora o la memoria | 4.4.6 | **Parcial:** el estado de los receptores está en la página; un fallo de la base de datos solo sale en el registro del servicio |
 | Los mensajes de búsqueda y salvamento a la vista hasta que se apaga la alarma; los demás nuevos, hasta reconocerlos o 24 horas | 8.1 | Se cumple |
 | Buscar lo guardado por estación y por tipo de mensaje | 8.1 | Por frecuencia y por tema con los filtros; por estación, escribiendo la identidad (por ejemplo «GA») en la búsqueda |
 | Pantalla de al menos 16 líneas de 32 caracteres | 8.2 | Depende del equipo donde se abra la página |
-| Interfaz de datos IEC 61162-1 que reconozca `ACK`, `ALR`, `NRM` y `NRX` y conteste a las consultas de `NRM` y de `NRX` | 9.2 | **Parcial.** Reconoce `ACK` y `NRM`, manda `ALR` y `NRX`, y contesta a `CRQ,NRM` y, desde la versión siguiente a la 1.12.0, a `CRQ,NRX` con los mensajes guardados que se siguen. **Supuesto sin comprobar:** que eso es lo que espera la norma de esa consulta; no da más detalle. Va por la red, no por un puerto serie |
+| Interfaz de datos IEC 61162-1 que reconozca `ACK`, `ALR`, `NRM` y `NRX` y conteste a las consultas de `NRM` y de `NRX` | 9.2 | **Parcial.** Reconoce `ACK` y `NRM`, manda `ALR` y `NRX`, y contesta a `CRQ,NRM` y, desde la 1.13.0, a `CRQ,NRX` con los mensajes guardados que se siguen. **Supuesto sin comprobar:** que eso es lo que espera la norma de esa consulta; no da más detalle. Va por la red, no por un puerto serie |
 | Formato de los mensajes según UIT-R M.625-4 y sistema según UIT-R M.540-2 | 4.1.6 y referencias normativas | Ver «Señal y frecuencias». La M.625-4 no se ha consultado |
 | Sensibilidad, rechazo de interferencias, intermodulación, emisiones no deseadas, protección de la entrada | 6.1 a 6.7 | No se aplica a un programa; sin medir con ningún receptor |
 | Impresora integrada | 7 | No hay |
