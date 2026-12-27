@@ -87,17 +87,29 @@ export async function fetchInRangeStations(latitude, longitude) {
     lon: String(longitude),
   })
   const ranges = await getJson(`/api/stations/in-range?${query}`)
-  const validStationSelection = (value) =>
-    typeof value === 'string' &&
-    [...value].every((letter) => 'ABCDEFGHIJKLMNOPQRSTUVWX'.includes(letter)) &&
-    new Set(value).size === value.length
+  const isValidStationList = (stations) =>
+    Array.isArray(stations) &&
+    stations.every(
+      (station) =>
+        typeof station === 'object' &&
+        station !== null &&
+        !Array.isArray(station) &&
+        typeof station.id === 'string' &&
+        station.id.length === 1 &&
+        'ABCDEFGHIJKLMNOPQRSTUVWX'.includes(station.id) &&
+        typeof station.name === 'string' &&
+        typeof station.distance === 'number' &&
+        Number.isFinite(station.distance) &&
+        station.distance >= 0,
+    ) &&
+    new Set(stations.map(({ id }) => id)).size === stations.length
 
   if (
     typeof ranges !== 'object' ||
     ranges === null ||
     Array.isArray(ranges) ||
-    !validStationSelection(ranges.stations518) ||
-    !validStationSelection(ranges.stations490)
+    !isValidStationList(ranges['518']) ||
+    !isValidStationList(ranges['490'])
   ) {
     throw new Error('The in-range station response has an unexpected format.')
   }

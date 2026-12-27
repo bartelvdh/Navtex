@@ -22,6 +22,7 @@ function LetterSelector({
   disabledLetters,
   disabled,
   actions,
+  stationInfoByLetter,
   onToggle,
 }) {
   return (
@@ -32,6 +33,12 @@ function LetterSelector({
         {letters.split('').map((letter) => {
           const fixed = disabledLetters?.has(letter) ?? false
           const isSelected = selected.includes(letter)
+          const stationInfo = stationInfoByLetter?.get(letter)
+          const stationHint = stationInfoByLetter
+            ? stationInfo
+              ? `${stationInfo.name} (${stationInfo.distance.toFixed(1)} NM)`
+              : 'No station in range'
+            : ''
 
           return (
             <button
@@ -39,7 +46,8 @@ function LetterSelector({
               className={isSelected ? 'letter-button selected' : 'letter-button'}
               type="button"
               aria-pressed={isSelected}
-              aria-label={`${label} ${letter}${fixed ? ', always enabled' : ''}`}
+              aria-label={`${label} ${letter}${fixed ? ', always enabled' : ''}${stationHint ? `, ${stationHint}` : ''}`}
+              title={stationHint || undefined}
               disabled={fixed}
               onClick={() => onToggle(letter)}
             >
@@ -117,8 +125,18 @@ function NavConfig() {
         const ranges = await fetchInRangeStations(gps.lat, gps.lon)
         if (active) {
           setInRangeStations({
-            518: new Set(ranges.stations518),
-            490: new Set(ranges.stations490),
+            518: new Map(
+              ranges['518'].map(({ id, name, distance }) => [
+                id,
+                { name, distance },
+              ]),
+            ),
+            490: new Map(
+              ranges['490'].map(({ id, name, distance }) => [
+                id,
+                { name, distance },
+              ]),
+            ),
           })
           setGpsError('')
         }
@@ -131,7 +149,7 @@ function NavConfig() {
     }
 
     updateGpsPosition()
-    const intervalId = window.setInterval(updateGpsPosition, 10000)
+    const intervalId = window.setInterval(updateGpsPosition, 5 * 60 * 1000)
     return () => {
       active = false
       window.clearInterval(intervalId)
@@ -196,7 +214,10 @@ function NavConfig() {
       {[518, 490].map((frequency) => {
         const stationTag = `stations${frequency}`
         const messageTag = `messages${frequency}`
-        const inRangeLetters = inRangeStations?.[frequency] ?? null
+        const stationInfoByLetter = inRangeStations?.[frequency] ?? null
+        const inRangeLetters = stationInfoByLetter
+          ? new Set(stationInfoByLetter.keys())
+          : null
 
         return (
           <section className="frequency-section" key={frequency}>
@@ -206,6 +227,7 @@ function NavConfig() {
               letters={stationLetters}
               selected={settings[stationTag]}
               disabled={saving}
+              stationInfoByLetter={stationInfoByLetter}
               actions={
                 <div className="selection-actions">
                   <button

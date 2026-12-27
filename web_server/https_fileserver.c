@@ -240,13 +240,13 @@ static cJSON *
 station_range_response (double gps_latitude, double gps_longitude)
 {
   int in_range[2][24] = {{0}};
+  double nearest_distances[2][24] = {{0.0}};
+  const char *nearest_names[2][24] = {{NULL}};
   const cJSON *station;
   cJSON *response;
-  char letters518[25];
-  char letters490[25];
-  size_t count518 = 0;
-  size_t count490 = 0;
+  cJSON *frequency_stations[2];
   int letter_index;
+  int frequency_index;
 
   cJSON_ArrayForEach (station, station_data)
     {
@@ -259,7 +259,6 @@ station_range_response (double gps_latitude, double gps_longitude)
       double station_latitude;
       double station_longitude;
       double distance;
-      int frequency_index;
       int is_in_range;
       const char *id_text;
       const char *name_text;
@@ -295,26 +294,69 @@ station_range_response (double gps_latitude, double gps_longitude)
           station_id->valuestring[0] >= 'A' &&
           station_id->valuestring[0] <= 'X' &&
           station_id->valuestring[1] == '\0')
-        in_range[frequency_index][station_id->valuestring[0] - 'A'] = 1;
+        {
+          letter_index = station_id->valuestring[0] - 'A';
+          if (!in_range[frequency_index][letter_index] ||
+              distance < nearest_distances[frequency_index][letter_index])
+            {
+              in_range[frequency_index][letter_index] = 1;
+              nearest_distances[frequency_index][letter_index] = distance;
+              nearest_names[frequency_index][letter_index] =
+                  name_text;
+            }
+        }
     }
-
-  for (letter_index = 0; letter_index < 24; letter_index++)
-    {
-      if (in_range[0][letter_index])
-        letters518[count518++] = (char) ('A' + letter_index);
-      if (in_range[1][letter_index])
-        letters490[count490++] = (char) ('A' + letter_index);
-    }
-  letters518[count518] = '\0';
-  letters490[count490] = '\0';
 
   response = cJSON_CreateObject ();
-  if (response == NULL ||
-      cJSON_AddStringToObject (response, "stations518", letters518) == NULL ||
-      cJSON_AddStringToObject (response, "stations490", letters490) == NULL)
+  frequency_stations[0] = cJSON_CreateArray ();
+  frequency_stations[1] = cJSON_CreateArray ();
+  if (response == NULL || frequency_stations[0] == NULL ||
+      frequency_stations[1] == NULL)
     {
       cJSON_Delete (response);
+      cJSON_Delete (frequency_stations[0]);
+      cJSON_Delete (frequency_stations[1]);
       return NULL;
+    }
+  if (!cJSON_AddItemToObject (response, "518", frequency_stations[0]))
+    {
+      cJSON_Delete (frequency_stations[0]);
+      cJSON_Delete (frequency_stations[1]);
+      cJSON_Delete (response);
+      return NULL;
+    }
+  if (!cJSON_AddItemToObject (response, "490", frequency_stations[1]))
+    {
+      cJSON_Delete (frequency_stations[1]);
+      cJSON_Delete (response);
+      return NULL;
+    }
+
+  for (frequency_index = 0; frequency_index < 2; frequency_index++)
+    {
+      for (letter_index = 0; letter_index < 24; letter_index++)
+        {
+          cJSON *station_result;
+          char station_id[2] = {(char) ('A' + letter_index), '\0'};
+
+          if (!in_range[frequency_index][letter_index])
+            continue;
+
+          station_result = cJSON_CreateObject ();
+          if (station_result == NULL ||
+              cJSON_AddStringToObject (station_result, "id", station_id) == NULL ||
+              cJSON_AddStringToObject (station_result, "name",
+                                       nearest_names[frequency_index][letter_index]) == NULL ||
+              cJSON_AddNumberToObject (station_result, "distance",
+                                       nearest_distances[frequency_index][letter_index]) == NULL ||
+              !cJSON_AddItemToArray (frequency_stations[frequency_index],
+                                    station_result))
+            {
+              cJSON_Delete (station_result);
+              cJSON_Delete (response);
+              return NULL;
+            }
+        }
     }
 
   return response;

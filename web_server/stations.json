@@ -130,7 +130,7 @@
     "freq": 518,
     "ID": "P",
     "Station": "Netherlands Coastguard",
-    "Range": 110,
+    "Range": 250,
     "Lat": "52,919178",
     "Lon": "4,743525"
   },
@@ -166,7 +166,7 @@
     "freq": 518,
     "ID": "T",
     "Station": "Oostende",
-    "Range": 55,
+    "Range": 150,
     "Lat": "51,081389",
     "Lon": "3,345750"
   },
@@ -184,9 +184,9 @@
     "freq": 518,
     "ID": "V",
     "Station": "Oostende",
-    "Range": 55,
-    "Lat": "51,182278",
-    "Lon": "2,806539"
+    "Range": 150,
+    "Lat": "51,081389",
+    "Lon": "3,345750"
   },
   {
     "Area": 1,
