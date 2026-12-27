@@ -156,7 +156,7 @@ function ReceiverSettings() {
       <div className="section-heading">
         <div>
           <h2>Receiver device</h2>
-          <p>Select the SDR to use as receiver 1.</p>
+          <p>Select and configure the SDR to use</p>
         </div>
         {saving && <span className="status-message">Saving…</span>}
       </div>
