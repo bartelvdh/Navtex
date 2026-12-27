@@ -240,13 +240,13 @@ function ReceiverSettings() {
                   value={gainDraft}
                   min={minGain}
                   max={maxGain}
-                  step={0.1}
+                  step={1}
                   allowOutOfRange
                   error={gainError}
                   helperText={
                     gainError
                       ? 'Enter value between 0 and 50'
-                      : 'Allowed range: 0–50 dB; default: 10 dB'
+                      : 'Range: 0–50dB; default: 10dB'
                   }
                   disabled={saving}
                   onValueChange={setGainDraft}
