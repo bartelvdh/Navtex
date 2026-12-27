@@ -12,6 +12,8 @@
   --ink: #17283b;
   --line: #e2e8ee;
   --muted: #627285;
+  --surface: #ffffff;
+  --surface-muted: #f7f9fb;
 }
 
 * {

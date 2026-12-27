@@ -12,7 +12,15 @@ import {
   Stack,
   Typography,
 } from '@mui/material'
-import { fetchGps, fetchMessageText, fetchMessages } from './api.js'
+import { fetchMessageText, fetchMessages } from './api.js'
+
+const utcClockFormatter = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'UTC',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+  hourCycle: 'h23',
+})
 
 function getErrorMessage(error) {
   return error instanceof Error ? error.message : 'An unexpected error occurred.'
@@ -88,10 +96,9 @@ async function requestMessages() {
   }
 }
 
-function Navtex() {
+function Navtex({ gps, gpsError }) {
   const [messages, setMessages] = useState([])
-  const [gps, setGps] = useState(null)
-  const [gpsError, setGpsError] = useState('')
+  const [now, setNow] = useState(() => new Date())
   const [frequencyFilter, setFrequencyFilter] = useState('all')
   const [meteoOnly, setMeteoOnly] = useState(false)
   const [expandedMessageId, setExpandedMessageId] = useState(null)
@@ -128,40 +135,15 @@ function Navtex() {
     }
   }, [])
 
-  useEffect(() => {
-    let active = true
-    let timeoutId
-
-    async function updateGps() {
-      try {
-        const status = await fetchGps()
-        if (active) {
-          setGps(status)
-          setGpsError('')
-        }
-      } catch (requestError) {
-        if (active) {
-          setGpsError(getErrorMessage(requestError))
-        }
-      } finally {
-        if (active) {
-          timeoutId = window.setTimeout(updateGps, 5000)
-        }
-      }
-    }
-
-    updateGps()
-
-    return () => {
-      active = false
-      window.clearTimeout(timeoutId)
-    }
-  }, [])
-
   useEffect(
     () => () => window.clearTimeout(meteoTimer.current),
     [],
   )
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => setNow(new Date()), 1000)
+    return () => window.clearInterval(intervalId)
+  }, [])
 
   useEffect(() => {
     if (
@@ -213,10 +195,7 @@ function Navtex() {
           : !gps.connected
             ? 'GPSD disconnected'
             : 'Waiting for a GPS fix'
-  const satelliteCount =
-    Number.isInteger(gps?.used) && Number.isInteger(gps?.visible)
-      ? `${gps.used}/${gps.visible} satellites`
-      : 'Satellite count unavailable'
+  const utcTime = utcClockFormatter.format(now)
 
   async function handleMessageExpansion(message, expanded) {
     const requestId = ++detailRequestId.current
@@ -303,14 +282,14 @@ function Navtex() {
         </Stack>
         <Paper
           variant="outlined"
-          aria-label="GPS status"
+          aria-label="GPS coordinates and UTC time"
           sx={{ px: 1.5, py: 0.75, ml: 'auto', minWidth: { sm: 220 } }}
         >
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
             {gpsLocation}
           </Typography>
           <Typography variant="caption" color="text.secondary">
-            {satelliteCount}
+            {utcTime} UTC
           </Typography>
           {gpsError && (
             <Typography variant="caption" color="error" component="div">

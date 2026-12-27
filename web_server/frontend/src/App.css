@@ -5,6 +5,26 @@
   padding: 1rem 0 3rem;
 }
 
+.app-theme--dark {
+  --blue: #72bfd2;
+  --ink: #e0e8ed;
+  --line: #354451;
+  --muted: #a6b5c1;
+  --surface: #19242e;
+  --surface-muted: #141e27;
+}
+
+.app-theme--night {
+  --blue: #5a1d1d;
+  --ink: #692424;
+  --line: #260b0b;
+  --muted: #401919;
+  --surface: #030000;
+  --surface-muted: #080000;
+  background: #000;
+  color: var(--ink);
+}
+
 .message-code {
   display: inline-flex;
   flex-shrink: 0;
@@ -69,6 +89,33 @@
   color: #364552;
 }
 
+.app-theme--dark .message-code--navigation,
+.app-theme--dark .message-code--met-warning,
+.app-theme--dark .message-code--ice,
+.app-theme--dark .message-code--search-rescue,
+.app-theme--dark .message-code--met-forecast,
+.app-theme--dark .message-code--pilot,
+.app-theme--dark .message-code--other {
+  border-color: #354451;
+  background: #24323d;
+  color: #d3e0e7;
+  text-shadow: none;
+}
+
+.app-theme--night .message-code--navigation,
+.app-theme--night .message-code--met-warning,
+.app-theme--night .message-code--ice,
+.app-theme--night .message-code--search-rescue,
+.app-theme--night .message-code--met-forecast,
+.app-theme--night .message-code--pilot,
+.app-theme--night .message-code--other {
+  border-color: #301010;
+  background: #080000;
+  color: #581919;
+  text-shadow: none;
+  animation: none;
+}
+
 @keyframes navtex-warning-blink {
   50% {
     background-color: transparent;
@@ -131,7 +178,7 @@
   padding: 1.25rem;
   border: 1px solid var(--line);
   border-radius: 0.6rem;
-  background: white;
+  background: var(--surface);
 }
 
 .frequency-section h3 {
@@ -169,7 +216,7 @@
   padding: 0.3rem 0.65rem;
   border: 1px solid var(--blue);
   border-radius: 999px;
-  background: white;
+  background: var(--surface);
   color: var(--blue);
   cursor: pointer;
   font-size: 0.8rem;
@@ -178,6 +225,10 @@
 
 .selection-chip:hover:not(:disabled) {
   background: #eaf3f6;
+}
+
+.app-theme--night .selection-chip:hover:not(:disabled) {
+  background: #100303;
 }
 
 .selection-chip:disabled {
@@ -196,7 +247,7 @@
   height: 2.2rem;
   border: 1px solid var(--line);
   border-radius: 0.35rem;
-  background: #f7f9fb;
+  background: var(--surface-muted);
   color: var(--muted);
   cursor: pointer;
   font-weight: 600;
@@ -206,6 +257,23 @@
   border-color: var(--blue);
   background: var(--blue);
   color: white;
+}
+
+.app-theme--dark .letter-button.selected,
+.app-theme--night .letter-button.selected {
+  color: var(--ink);
+}
+
+.app-theme--dark .error-message {
+  border-color: #603a38;
+  background: #342624;
+  color: #e6aaa3;
+}
+
+.app-theme--night .error-message {
+  border-color: #301010;
+  background: #080000;
+  color: #581919;
 }
 
 .letter-button:disabled {
