@@ -81,6 +81,30 @@ export async function fetchStations() {
   return stations
 }
 
+export async function fetchInRangeStations(latitude, longitude) {
+  const query = new URLSearchParams({
+    lat: String(latitude),
+    lon: String(longitude),
+  })
+  const ranges = await getJson(`/api/stations/in-range?${query}`)
+  const validStationSelection = (value) =>
+    typeof value === 'string' &&
+    [...value].every((letter) => 'ABCDEFGHIJKLMNOPQRSTUVWX'.includes(letter)) &&
+    new Set(value).size === value.length
+
+  if (
+    typeof ranges !== 'object' ||
+    ranges === null ||
+    Array.isArray(ranges) ||
+    !validStationSelection(ranges.stations518) ||
+    !validStationSelection(ranges.stations490)
+  ) {
+    throw new Error('The in-range station response has an unexpected format.')
+  }
+
+  return ranges
+}
+
 export async function fetchMessageText(id) {
   const result = await getJson(`/messagetext/${encodeURIComponent(id)}`)
 

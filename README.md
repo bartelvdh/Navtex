@@ -24,7 +24,10 @@ The configuration page uses `stations.json` for its frequency-specific
 `/var/lib/navtex/stations.json`, beside the database, and the web server loads
 it once at startup and exposes it at `GET /api/stations`. Range values are in
 nautical miles; entries with a zero range are excluded from the in-range
-selection. A GPS fix is required for the “In range” controls to appear.
+selection. A GPS fix is required for the “In range” controls to appear. The UI
+sends the current coordinates to `GET /api/stations/in-range`; each request
+logs the calculated distance and in/out-of-range result for every eligible
+station to the webserver's standard output.
 
 ## Web interface development
 

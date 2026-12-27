@@ -39,6 +39,7 @@
 #include <string.h>
 #include <errno.h>
 #include <stdint.h>
+#include <math.h>
 #include <microhttpd.h>
 #include <sys/stat.h>
 #include <gnutls/gnutls.h>
@@ -63,6 +64,10 @@
 
 static char *station_json;
 static size_t station_json_size;
+static cJSON *station_data;
+
+#define EARTH_RADIUS_NAUTICAL_MILES 3440.065
+#define PI 3.14159265358979323846
 
 static int
 load_station_json (void)
@@ -124,10 +129,9 @@ load_station_json (void)
       free (json);
       return -1;
     }
-  cJSON_Delete (document);
-
   station_json = json;
   station_json_size = (size_t) file_size;
+  station_data = document;
   return 0;
 }
 
@@ -174,6 +178,168 @@ content_type_for_path (const char *path)
     return "text/plain; charset=utf-8";
 
   return "application/octet-stream";
+}
+
+static int
+parse_number (const char *text, double *value)
+{
+  char *end;
+
+  if (text == NULL || text[0] == '\0')
+    return -1;
+
+  errno = 0;
+  *value = strtod (text, &end);
+  if (errno == ERANGE || end == text || *end != '\0' || !isfinite (*value))
+    return -1;
+
+  return 0;
+}
+
+static int
+parse_station_coordinate (const char *text, double *value)
+{
+  char normalized[64];
+  size_t length;
+  size_t i;
+
+  if (text == NULL)
+    return -1;
+  length = strlen (text);
+  if (length == 0 || length >= sizeof (normalized))
+    return -1;
+
+  for (i = 0; i < length; i++)
+    normalized[i] = text[i] == ',' ? '.' : text[i];
+  normalized[length] = '\0';
+
+  return parse_number (normalized, value);
+}
+
+static double
+distance_nautical_miles (double latitude1, double longitude1,
+                         double latitude2, double longitude2)
+{
+  double latitude1_radians = latitude1 * PI / 180.0;
+  double latitude2_radians = latitude2 * PI / 180.0;
+  double latitude_difference = latitude2_radians - latitude1_radians;
+  double longitude_difference = (longitude2 - longitude1) * PI / 180.0;
+  double haversine =
+      pow (sin (latitude_difference / 2.0), 2.0) +
+      cos (latitude1_radians) * cos (latitude2_radians) *
+      pow (sin (longitude_difference / 2.0), 2.0);
+
+  if (haversine > 1.0)
+    haversine = 1.0;
+
+  return EARTH_RADIUS_NAUTICAL_MILES *
+         2.0 * atan2 (sqrt (haversine), sqrt (1.0 - haversine));
+}
+
+static cJSON *
+station_range_response (double gps_latitude, double gps_longitude)
+{
+  int in_range[2][24] = {{0}};
+  const cJSON *station;
+  cJSON *response;
+  char letters518[25];
+  char letters490[25];
+  size_t count518 = 0;
+  size_t count490 = 0;
+  int letter_index;
+
+  cJSON_ArrayForEach (station, station_data)
+    {
+      const cJSON *frequency = cJSON_GetObjectItemCaseSensitive (station, "freq");
+      const cJSON *station_id = cJSON_GetObjectItemCaseSensitive (station, "ID");
+      const cJSON *range = cJSON_GetObjectItemCaseSensitive (station, "Range");
+      const cJSON *latitude = cJSON_GetObjectItemCaseSensitive (station, "Lat");
+      const cJSON *longitude = cJSON_GetObjectItemCaseSensitive (station, "Lon");
+      const cJSON *station_name = cJSON_GetObjectItemCaseSensitive (station, "Station");
+      double station_latitude;
+      double station_longitude;
+      double distance;
+      int frequency_index;
+      int is_in_range;
+      const char *id_text;
+      const char *name_text;
+
+      if (!cJSON_IsNumber (frequency) || !cJSON_IsNumber (range) ||
+          !isfinite (range->valuedouble) || range->valuedouble <= 0.0)
+        continue;
+      if (frequency->valuedouble == 518.0)
+        frequency_index = 0;
+      else if (frequency->valuedouble == 490.0)
+        frequency_index = 1;
+      else
+        continue;
+      if (!cJSON_IsString (latitude) || !cJSON_IsString (longitude) ||
+          parse_station_coordinate (latitude->valuestring, &station_latitude) != 0 ||
+          parse_station_coordinate (longitude->valuestring, &station_longitude) != 0 ||
+          station_latitude < -90.0 || station_latitude > 90.0 ||
+          station_longitude < -180.0 || station_longitude > 180.0)
+        continue;
+
+      distance = distance_nautical_miles (gps_latitude, gps_longitude,
+                                          station_latitude, station_longitude);
+      is_in_range = distance <= range->valuedouble;
+      id_text = cJSON_IsString (station_id) ? station_id->valuestring : "?";
+      name_text = cJSON_IsString (station_name) ? station_name->valuestring : "";
+      printf ("Station range check: %.0f kHz, ID %s (%s): "
+              "%.2f NM from GPS; range %.2f NM -> %s\n",
+              frequency->valuedouble, id_text, name_text, distance,
+              range->valuedouble, is_in_range ? "in range" : "out of range");
+      fflush (stdout);
+
+      if (is_in_range && cJSON_IsString (station_id) &&
+          station_id->valuestring[0] >= 'A' &&
+          station_id->valuestring[0] <= 'X' &&
+          station_id->valuestring[1] == '\0')
+        in_range[frequency_index][station_id->valuestring[0] - 'A'] = 1;
+    }
+
+  for (letter_index = 0; letter_index < 24; letter_index++)
+    {
+      if (in_range[0][letter_index])
+        letters518[count518++] = (char) ('A' + letter_index);
+      if (in_range[1][letter_index])
+        letters490[count490++] = (char) ('A' + letter_index);
+    }
+  letters518[count518] = '\0';
+  letters490[count490] = '\0';
+
+  response = cJSON_CreateObject ();
+  if (response == NULL ||
+      cJSON_AddStringToObject (response, "stations518", letters518) == NULL ||
+      cJSON_AddStringToObject (response, "stations490", letters490) == NULL)
+    {
+      cJSON_Delete (response);
+      return NULL;
+    }
+
+  return response;
+}
+
+static enum MHD_Result
+queue_json_response (struct MHD_Connection *connection, const char *json,
+                     unsigned int status)
+{
+  struct MHD_Response *response;
+  enum MHD_Result result;
+
+  response = MHD_create_response_from_buffer (strlen (json), (void *) json,
+                                              MHD_RESPMEM_MUST_COPY);
+  if (response == NULL)
+    {
+      fprintf (stderr, "Failed to create JSON HTTP response\n");
+      return MHD_NO;
+    }
+  MHD_add_response_header (response, MHD_HTTP_HEADER_ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+  MHD_add_response_header (response, "Content-Type", "application/json; charset=utf-8");
+  MHD_add_response_header (response, "Cache-Control", "no-store");
+  result = MHD_queue_response (connection, status, response);
+  MHD_destroy_response (response);
+  return result;
 }
 
 /* HTTP access handler call back */
@@ -248,6 +414,45 @@ http_ahc (void *cls,
       MHD_add_response_header (response, "Cache-Control", "no-store");
       ret = MHD_queue_response (connection, MHD_HTTP_OK, response);
       MHD_destroy_response (response);
+  }
+  else if (strcmp (url, "/api/stations/in-range") == 0)
+  {
+      const char *latitude_text = MHD_lookup_connection_value (
+              connection, MHD_GET_ARGUMENT_KIND, "lat");
+      const char *longitude_text = MHD_lookup_connection_value (
+              connection, MHD_GET_ARGUMENT_KIND, "lon");
+      double gps_latitude;
+      double gps_longitude;
+      cJSON *ranges;
+      char *json;
+      enum MHD_Result result;
+
+      if (parse_number (latitude_text, &gps_latitude) != 0 ||
+          parse_number (longitude_text, &gps_longitude) != 0 ||
+          gps_latitude < -90.0 || gps_latitude > 90.0 ||
+          gps_longitude < -180.0 || gps_longitude > 180.0)
+        return queue_json_response (connection,
+                                    "{\"error\":\"Invalid GPS coordinates\"}",
+                                    MHD_HTTP_BAD_REQUEST);
+
+      ranges = station_range_response (gps_latitude, gps_longitude);
+      if (ranges == NULL)
+        {
+          fprintf (stderr, "Failed to calculate station ranges\n");
+          return queue_json_response (connection,
+                                      "{\"error\":\"Station range calculation failed\"}",
+                                      MHD_HTTP_INTERNAL_SERVER_ERROR);
+        }
+      json = cJSON_PrintUnformatted (ranges);
+      cJSON_Delete (ranges);
+      if (json == NULL)
+        {
+          fprintf (stderr, "Failed to encode station range response\n");
+          return MHD_NO;
+        }
+      result = queue_json_response (connection, json, MHD_HTTP_OK);
+      cJSON_free (json);
+      return result;
   }
   else if( strncmp(url,"/messagelist",11) == 0)
   {
