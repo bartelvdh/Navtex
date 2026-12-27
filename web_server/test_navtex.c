@@ -269,6 +269,27 @@ main (void)
     CHECK (checksum_ok (alr), "ALR checksum");
     CHECK (is_alarm_ack ("$IIACK,003*56\r\n") && !is_alarm_ack ("$IIACK,003*00\r\n") && !is_alarm_ack ("$IIACK,004*51\r\n") && !is_alarm_ack ("ACK,003") && !is_alarm_ack (""), "ACK sentence");
   }
+  /* --- the other alarms of ETSI EN 300 065 (table 1): 004 receiver malfunction, 006 general failure */
+  {
+    char alr[96];
+    alr_sentence_for (alr, sizeof (alr), 123456, 4, 1, 0, "NAVTEX: Receiver malfunction (receiver 1)");
+    CHECK (strncmp (alr, "$CRALR,123456.00,004,A,V,NAVTEX: Receiver malfunction (receiver 1)*", 67) == 0 && strlen (alr) <= 84, "ALR 004");
+    alr[strlen (alr) - 2] = '\0';
+    CHECK (checksum_ok (alr), "ALR 004 checksum");
+    alr_sentence_for (alr, sizeof (alr), 5, 6, 0, 1, "NAVTEX: Message store unavailable");
+    CHECK (strncmp (alr, "$CRALR,000005.00,006,V,A,NAVTEX: Message store unavailable*", 59) == 0, "ALR 006, over and acknowledged");
+    CHECK (alarm_acks ("$IIACK,004*51\r\n") == (1UL << 4) && alarm_acks ("x$IIACK,006*53$IIACK,003*56") == ((1UL << 6) | (1UL << 3))
+           && alarm_acks ("$IIACK,004*00") == 0 && alarm_acks ("$IIACK,4*00") == 0 && alarm_acks ("") == 0, "ACK of each alarm");
+    /* the status JSON as get_status_json gives it */
+    CHECK (receiver_state ("{\"now\":\"2026-12-27T10:00:00Z\",\"rx1.state\":\"receiving\",\"rx1.receiver_alive\":\"2026-12-27T09:58:00Z\"}", 1) == 1, "receiving: samples 2 min ago");
+    CHECK (receiver_state ("{\"now\":\"2026-12-27T10:00:00Z\",\"rx1.state\":\"receiving\",\"rx1.receiver_alive\":\"2026-12-27T09:56:00Z\"}", 1) == 2, "4 min ago: as starting, like the page");
+    CHECK (receiver_state ("{\"now\":\"2026-12-27T00:02:00Z\",\"rx1.state\":\"receiving\",\"rx1.receiver_alive\":\"2026-12-26T23:55:00Z\"}", 1) == 3, "7 min ago, across midnight: not working");
+    CHECK (receiver_state ("{\"now\":\"2027-03-01T00:00:00Z\",\"rx2.state\":\"receiving\",\"rx2.receiver_alive\":\"2027-02-28T23:59:00Z\"}", 2) == 1, "across the end of February");
+    CHECK (receiver_state ("{\"rx2.state\":\"off\"}", 2) == 0 && receiver_state ("{\"rx1.state\":\"starting\"}", 1) == 2
+           && receiver_state ("{\"rx1.state\":\"unavailable\"}", 1) == 3 && receiver_state ("{\"rx1.state\":\"stopped\"}", 1) == 3
+           && receiver_state ("{}", 1) == 3 && receiver_state (NULL, 1) == 3, "off, starting, no device, stopped, never started");
+    CHECK (is_nrx_query ("$INCRQ,NRX*2F\r\n") && !is_nrx_query ("$INCRQ,NRM*3A") && !is_nrx_query ("$INCRQ,NRX*00"), "CRQ query of NRX");
+  }
   /* --- NRM, with the two examples of IEC 61097-6, annex C.2 */
   {
     int function = -1, freq = 0;

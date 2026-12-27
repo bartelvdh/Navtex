@@ -95,7 +95,7 @@ class byte_state_machine {
 
 	char temp_byte;
 	char line_buffer[5000];  // 5000 because there cannot be more than 4000 characters transmitted in a 10 min slot
-	char message_buffer[5000];  // 5000 because there cannot be more than 4000 characters transmitted in a 10 min slot
+	char message_buffer[8200];  // a message of up to 8000 characters and its header (ETSI EN 300 065, 10.2); a 10 min slot holds about 4300
 	char message_bbbb[10];
 	int status;
 	int byte_mode;

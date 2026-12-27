@@ -35,6 +35,17 @@ void alr_sentence (char *out, size_t out_size, int hhmmss, int active, int ackno
 /* 1 when the text holds a valid "$--ACK,003*hh" sentence: the alarm reset from other equipment */
 int is_alarm_ack (const char *text);
 
+/* Other alarms of ETSI EN 300 065, table 1, as ALR:  $CRALR,hhmmss.00,alarm,A|V,A|V,text*hh
+   alarm: 004 receiver malfunction, 006 general failure (here: the message store cannot be read).
+   text: plain words, without the reserved characters of IEC 61162-1. out: 96 bytes. */
+void alr_sentence_for (char *out, size_t out_size, int hhmmss, int alarm, int active, int acknowledged, const char *text);
+/* The alarms that valid "$--ACK,nnn*hh" sentences in the text acknowledge: bit n for alarm n (1-31) */
+unsigned long alarm_acks (const char *text);
+/* What one receiver (1 or 2) is doing, from the status JSON (get_status_json), as the web page shows it:
+   0 off, 1 receiving (samples in the last 3 minutes), 2 starting (or samples 3 to 6 minutes ago),
+   3 not working (no device, stopped, the service never started, or no samples for 6 minutes) */
+int receiver_state (const char *status_json, int receiver);
+
 /* NRM, the "NAVTEX receiver mask" (IEC 61097-6, annex C.2):  $--NRM,function,frequency,areas,types*hh
    function 0: send me the stored messages that match; 1: the mask of what is stored (here: followed).
    frequency: 1 = 490 kHz, 2 = 518 kHz, 3 = 4209.5 kHz. areas, types: 32 bit hex, bit 0 = letter A.
@@ -46,6 +57,8 @@ unsigned long letters_to_mask (const char *letters);
 void mask_to_letters (unsigned long mask, char *out);        /* out: 27 bytes */
 /* 1 when the text holds a valid "$--CRQ,NRM*hh" query */
 int is_nrm_query (const char *text);
+/* 1 when the text holds a valid "$--CRQ,NRX*hh" query: the stored messages that are followed are sent */
+int is_nrx_query (const char *text);
 
 /* Bridge alert management (IMO MSC.302(87); sentences of IEC 61162-1 ed. 5 as IEC 62923 uses them), besides ALR / ACK.
    The one alert of this program: search and rescue information received, identifier 3 (the number IEC 61097-6
@@ -82,7 +95,10 @@ char *signalk_alarm (int active, const char *now);
    While a search and rescue message waits to be acknowledged it also sends the ALR
    sentence every 30 s. From the TCP clients it takes the ACK sentence, the ACN sentence
    (acknowledge, or repeat the alert; silence and transfer are answered with ARC), the NRM
-   sentence and its query (CRQ). */
+   sentence and its query (CRQ), and the NRX query (CRQ), answered with the stored messages that are followed.
+   ALR 004 (receiver malfunction) is sent every 30 s while a receiver that is on has not worked for a minute, or has
+   not received for ten minutes; ALR 006 (general failure) while the message store cannot be read for a minute. Both
+   once more when they end, and both acknowledged with ACK. */
 void nrx_start (void);
 
 /* {"udp":"192.168.1.255:10110","tcp":10110,"clients":1,"sent":12,"last_id":57,"error":""} */

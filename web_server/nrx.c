@@ -341,6 +341,82 @@ is_nrm_query (const char *text)
   return 0;
 }
 
+int
+is_nrx_query (const char *text)
+{
+  const char *p;
+  for (p = text; (p = strchr (p, '$')) != NULL; p++)
+    if (valid_sentence (p) == 13 && strncmp (p + 3, "CRQ,NRX", 7) == 0) return 1;
+  return 0;
+}
+
+/* ------------------------------------------------------------ other alarms (ETSI EN 300 065, table 1) */
+
+void
+alr_sentence_for (char *out, size_t out_size, int hhmmss, int alarm, int active, int acknowledged, const char *text)
+{
+  char body[84];
+  /* 25 + 50 characters: with "$" and "*hh" it stays within the 82 of IEC 61162-1 */
+  snprintf (body, sizeof (body), "CRALR,%06d.00,%03d,%c,%c,%.50s", hhmmss % 1000000, alarm % 1000, active ? 'A' : 'V', acknowledged ? 'A' : 'V', text);
+  with_checksum (out, out_size, body);
+}
+
+unsigned long
+alarm_acks (const char *text)
+{
+  const char *p;
+  unsigned long m = 0;
+  for (p = text; (p = strchr (p, '$')) != NULL; p++)
+    {
+      unsigned int number;
+      char end;
+      if (valid_sentence (p) == 0 || strncmp (p + 3, "ACK,", 4) != 0) continue;
+      if (sscanf (p + 7, "%3u%c", &number, &end) == 2 && end == '*' && number >= 1 && number <= 31) m |= 1UL << number;
+    }
+  return m;
+}
+
+/* "YYYY-MM-DDTHH:MM:SSZ" as seconds since 1970 (UTC), or -1 */
+static long
+iso_seconds (const char *s)
+{
+  int y, mo, d, h, mi, sec;
+  long days;
+  if (s == NULL || sscanf (s, "%4d-%2d-%2dT%2d:%2d:%2d", &y, &mo, &d, &h, &mi, &sec) != 6 || mo < 1 || mo > 12) return -1;
+  /* days from 1970-01-01 to the date (proleptic Gregorian calendar) */
+  y -= mo <= 2;
+  days = 365L * y + y / 4 - y / 100 + y / 400 + (153L * (mo + (mo > 2 ? -3 : 9)) + 2) / 5 + d - 1 - 719468L;
+  return days * 86400L + h * 3600L + mi * 60L + sec;
+}
+
+int
+receiver_state (const char *status_json, int receiver)
+{
+  cJSON *j = status_json != NULL ? cJSON_Parse (status_json) : NULL;
+  char key[40];
+  const cJSON *v;
+  const char *st;
+  long now, alive;
+  int r;
+
+  if (j == NULL) return 3;
+  v = cJSON_GetObjectItemCaseSensitive (j, "now");
+  now = cJSON_IsString (v) ? iso_seconds (v->valuestring) : -1;
+  snprintf (key, sizeof (key), "rx%d.receiver_alive", receiver);
+  v = cJSON_GetObjectItemCaseSensitive (j, key);
+  alive = cJSON_IsString (v) ? iso_seconds (v->valuestring) : -1;
+  snprintf (key, sizeof (key), "rx%d.state", receiver);
+  v = cJSON_GetObjectItemCaseSensitive (j, key);
+  st = cJSON_IsString (v) ? v->valuestring : "";
+  if (strcmp (st, "off") == 0) r = 0;
+  else if (strcmp (st, "starting") == 0) r = 2;
+  else if (strcmp (st, "receiving") == 0 && now >= 0 && alive >= 0 && now - alive < 3 * 60) r = 1;
+  else if (strcmp (st, "receiving") == 0 && now >= 0 && alive >= 0 && now - alive < 6 * 60) r = 2;
+  else r = 3;
+  cJSON_Delete (j);
+  return r;
+}
+
 char *
 nrx_sentences (const char *bbbb, int freq, const char *received, const char *message, int iec, int seq, int complete)
 {
@@ -575,7 +651,33 @@ followed (int k, unsigned long *areas, unsigned long *types)
   *types = letters_to_mask (letters) | letters_to_mask ("ABDL");
 }
 
-/* What a client may ask with NRM and CRQ (IEC 61097-6, annex C.2) */
+/* The stored messages of one frequency that match the masks, as NRX sentences */
+static void
+send_stored (int fd, int freq, unsigned long areas, unsigned long types)
+{
+  char *ml = get_messages_since (0, 500);
+  cJSON *list = ml != NULL ? cJSON_Parse (ml) : NULL, *m;
+  cJSON_ArrayForEach (m, list)
+    {
+      cJSON *bbbb = cJSON_GetObjectItemCaseSensitive (m, "bbbb");
+      cJSON *f = cJSON_GetObjectItemCaseSensitive (m, "freq");
+      cJSON *rec = cJSON_GetObjectItemCaseSensitive (m, "received");
+      cJSON *text = cJSON_GetObjectItemCaseSensitive (m, "message");
+      char when[20];
+      char *s;
+      if (!cJSON_IsString (bbbb) || strlen (bbbb->valuestring) != 4 || !cJSON_IsNumber (f) || (int) f->valuedouble != freq || !cJSON_IsString (rec) || !cJSON_IsString (text)) continue;
+      if (bbbb->valuestring[0] < 'A' || bbbb->valuestring[0] > 'Z' || bbbb->valuestring[1] < 'A' || bbbb->valuestring[1] > 'Z') continue;
+      if (!(areas & (1UL << (bbbb->valuestring[0] - 'A'))) || !(types & (1UL << (bbbb->valuestring[1] - 'A')))) continue;
+      snprintf (when, sizeof (when), "%.10s %.5s", rec->valuestring, strlen (rec->valuestring) >= 16 ? rec->valuestring + 11 : "");
+      s = nrx_sentences (bbbb->valuestring, freq, when, text->valuestring, out_iec, out_seq, !cJSON_IsFalse (cJSON_GetObjectItemCaseSensitive (m, "complete")));
+      out_seq = (out_seq + 1) % 100;
+      if (s != NULL) { send (fd, s, strlen (s), MSG_NOSIGNAL); free (s); }
+    }
+  cJSON_Delete (list);
+  free (ml);
+}
+
+/* What a client may ask with NRM and CRQ (IEC 61097-6, annex C.2; ETSI EN 300 065, 9.2) */
 static void
 answer_client (int fd, const char *said)
 {
@@ -583,6 +685,14 @@ answer_client (int fd, const char *said)
   char line[64];
   int k;
 
+  /* the NRX query: the stored messages that are followed, on the three frequencies */
+  if (is_nrx_query (said))
+    for (k = 0; k < 3; k++)
+      {
+        unsigned long areas, types;
+        followed (k, &areas, &types);
+        send_stored (fd, FREQS[k], areas, types);
+      }
   if (is_nrm_query (said))
     for (k = 0; k < 3; k++)
       {
@@ -617,32 +727,14 @@ answer_client (int fd, const char *said)
       else if (function == 0)
         {
           /* the stored messages that match the mask, as NRX sentences; no mask is changed */
-          char *ml = get_messages_since (0, 500);
-          cJSON *list = ml != NULL ? cJSON_Parse (ml) : NULL, *m;
-          cJSON_ArrayForEach (m, list)
-            {
-              cJSON *bbbb = cJSON_GetObjectItemCaseSensitive (m, "bbbb");
-              cJSON *f = cJSON_GetObjectItemCaseSensitive (m, "freq");
-              cJSON *rec = cJSON_GetObjectItemCaseSensitive (m, "received");
-              cJSON *text = cJSON_GetObjectItemCaseSensitive (m, "message");
-              char when[20];
-              char *s;
-              if (!cJSON_IsString (bbbb) || strlen (bbbb->valuestring) != 4 || !cJSON_IsNumber (f) || (int) f->valuedouble != freq || !cJSON_IsString (rec) || !cJSON_IsString (text)) continue;
-              if (bbbb->valuestring[0] < 'A' || bbbb->valuestring[0] > 'Z' || bbbb->valuestring[1] < 'A' || bbbb->valuestring[1] > 'Z') continue;
-              if (!(areas & (1UL << (bbbb->valuestring[0] - 'A'))) || !(types & (1UL << (bbbb->valuestring[1] - 'A')))) continue;
-              snprintf (when, sizeof (when), "%.10s %.5s", rec->valuestring, strlen (rec->valuestring) >= 16 ? rec->valuestring + 11 : "");
-              s = nrx_sentences (bbbb->valuestring, freq, when, text->valuestring, out_iec, out_seq, !cJSON_IsFalse (cJSON_GetObjectItemCaseSensitive (m, "complete")));
-              out_seq = (out_seq + 1) % 100;
-              if (s != NULL) { send (fd, s, strlen (s), MSG_NOSIGNAL); free (s); }
-            }
-          cJSON_Delete (list);
-          free (ml);
+          send_stored (fd, freq, areas, types);
         }
       /* functions 2 and 3 (printer and INS masks) do not exist here: nothing to do */
     }
 }
 
 static int bam_repeat;               /* a client asked for the alert again (ACN with command Q) */
+static unsigned long acked;          /* alarms 004 and 006 acknowledged with ACK since they started (bit n = alarm n) */
 static int utc_hhmmss (void);
 
 /* A client that hung up, or that does not read, is dropped */
@@ -661,6 +753,7 @@ send_tcp (const char *text, size_t n)
         {
           said[r] = '\0';
           if (is_alarm_ack (said) && acknowledge_alarms () > 0) { printf ("NRX: alarm acknowledged by a TCP client\n"); fflush (stdout); }
+          acked |= alarm_acks (said) & ((1UL << 4) | (1UL << 6));
           {
             long alert, instance;
             char command;
@@ -752,7 +845,13 @@ sender (void *arg)
   int alarm_was = 0;
   time_t last_alr = 0, last_bam = 0, last_sk = 0;
   int bam_revision = 1, bam_seq = 0, bam_was = -1;
+  /* alarms 004 and 006: since when each receiver has not been "not working", since when it last received,
+     since when the message store was last readable; what was sent last, and when */
+  time_t rx_not_down[2], rx_good[2], store_ok;
+  int fault_was[2] = { 0, 0 };
+  time_t last_fault[2] = { 0, 0 };
   (void) arg;
+  rx_not_down[0] = rx_not_down[1] = rx_good[0] = rx_good[1] = store_ok = time (NULL);
   for (i = 0; i < MAX_CLIENTS; i++) clients[i] = -1;
   for (;;)
     {
@@ -834,6 +933,52 @@ sender (void *arg)
           last_sk = time (NULL);
         }
       alarm_was = alarms > 0;
+
+      /* Receiver malfunction (004) and general failure (006), ETSI EN 300 065, 4.4.3 and table 1 */
+      {
+        char *st = get_status_json ();
+        time_t now = time (NULL);
+        int k, down = 0, a;
+        char text[64], line[96];
+        if (st != NULL)
+          {
+            store_ok = now;
+            for (k = 0; k < 2; k++)
+              {
+                int r = receiver_state (st, k + 1);
+                if (r != 3) rx_not_down[k] = now;
+                if (r <= 1) rx_good[k] = now;
+                /* a minute not working, or ten minutes without receiving (a device that never stays up) */
+                if (now - rx_not_down[k] >= 60 || now - rx_good[k] >= 600) down |= 1 << k;
+              }
+            free (st);
+          }
+        for (a = 0; a < 2; a++)
+          {
+            int alarm = a == 0 ? 4 : 6;
+            int fault = a == 0 ? down : now - store_ok >= 60;
+            int which = fault ? fault : fault_was[a];
+            if (fault && !fault_was[a])
+              {
+                acked &= ~(1UL << alarm);
+                printf ("NRX: alarm %03d on (%s)\n", alarm, a == 0 ? "receiver" : "message store");
+                fflush (stdout);
+              }
+            else if (!fault && fault_was[a]) { printf ("NRX: alarm %03d off\n", alarm); fflush (stdout); }
+            if (a == 0)
+              snprintf (text, sizeof (text), "NAVTEX: Receiver malfunction%s", which == 3 ? " (receivers 1 and 2)" : which == 2 ? " (receiver 2)" : " (receiver 1)");
+            else
+              snprintf (text, sizeof (text), "NAVTEX: Message store unavailable");
+            if ((udp[0] != '\0' || port != 0) && ((fault && (fault != fault_was[a] || now - last_fault[a] >= 30)) || (!fault && fault_was[a])))
+              {
+                alr_sentence_for (line, sizeof (line), utc_hhmmss (), alarm, fault != 0, (acked >> alarm) & 1, text);
+                if (udp[0] != '\0') send_udp (udp, line);
+                if (port != 0) send_tcp (line, strlen (line));
+                last_fault[a] = now;
+              }
+            fault_was[a] = fault;
+          }
+      }
 
       /* Bridge alert management: the alert sentence on every change (and when asked), the list and the heartbeat every 30 s */
       if (strcmp (bam, "on") == 0 && (udp[0] != '\0' || port != 0))
