@@ -1,6 +1,6 @@
 # Navtex · Normas y reglamentos
 
-© 2026 Manuel - EA7JRS · versión 1.7.0 · ediciones comprobadas el 22 de noviembre de 2026
+© 2026 Manuel - EA7JRS · versión 1.12.0 · ediciones comprobadas el 22 de noviembre de 2026; la norma de ETSI, el 27 de diciembre de 2026
 
 Este documento dice qué normas contempla el programa, qué aplica de cada una y qué no. Sirve para saber hasta dónde se puede confiar en él y para revisar el código contra el texto de cada norma.
 
@@ -15,6 +15,7 @@ Este documento dice qué normas contempla el programa, qué aplica de cada una y
 | Resolución MSC.508(105) de la OMI (2022) | Normas de funcionamiento para recibir información de seguridad marítima por MF (NAVTEX) y HF. **Es la vigente:** se aplica a los equipos instalados desde el 1 de enero de 2024 | Tasa de errores, memoria de identidades y de mensajes, mensajes marcados para conservarlos, asterisco, alerta de búsqueda y salvamento, interfaz de datos |
 | Resolución MSC.148(77) de la OMI (2003), enmendada por MSC.430(98) | La norma anterior, para equipos instalados entre 2005 y 2023 | Coincide con la vigente en la tasa de errores, la memoria de identidades, el asterisco, la alarma y la interfaz de datos |
 | Manual NAVTEX de la OMI, edición de 2023 (MSC.1/Circ.1403/Rev.2) | Organización del servicio: turnos, temas, prioridades | Turnos de emisión por letra, temas A, B, D y L, número 00 |
+| ETSI EN 300 065 V2.1.2 (2016) | Norma europea armonizada para vender un receptor NAVTEX en la UE (Directiva 2014/53/UE) | Las reglas de funcionamiento; las medidas de radio no se pueden aplicar a un programa. Lo que no se cumple, en [su apartado](#norma-europea-etsi-en-300-065) |
 | IEC 61097-6, edición 2.2 (2005 con las enmiendas de 2011 y 2019) | Requisitos y ensayos del receptor NAVTEX del SMSSM | Sentencias `NRX`, `NRM`, `ALR` y `ACK`, las cuatro que pide como mínimo; alarma de búsqueda y salvamento |
 | IEC 61162-1 (NMEA 0183) | Interfaz serie entre equipos marinos | Forma de las sentencias: suma de control, longitud, caracteres reservados |
 | Reglamento de Radiocomunicaciones de la UIT, edición de 2024 | Atribución de frecuencias | Solo recepción, en 490 kHz, 518 kHz y 4209,5 kHz |
@@ -86,26 +87,63 @@ De las 257 estaciones de la tabla de la UIT, 254 siguen la regla de la letra; la
 
 **NMEA 2000.** No existe un mensaje normalizado de NMEA 2000 para el texto de NAVTEX, y este programa no inventa uno. Al bus llega a través de [S.A.T.-APRS+](https://github.com/EA7JRS/sat-aprs).
 
+## Norma europea ETSI EN 300 065
+
+La EN 300 065 V2.1.2 (junio de 2016) es la norma armonizada de la Directiva 2014/53/UE, de equipos radioeléctricos, para los receptores NAVTEX: lo que ensaya un fabricante para venderlos en la Unión Europea. Junta en un documento lo que antes eran tres partes (EN 300 065-1, -2 y -3). Buena parte son medidas del equipo de radio (sensibilidad, bloqueo, emisiones no deseadas, ensayos de temperatura y vibración, seguridad eléctrica), que dependen del receptor y la antena y no de un programa. Las reglas de funcionamiento se han contrastado con el código el 27 de diciembre de 2026:
+
+| Requisito | EN 300 065 | En el programa |
+| :--- | :--- | :--- |
+| Receptor principal en 518 kHz y al menos otro en 490 o 4209,5 kHz, que funcionen a la vez | 4.2.1, 4.2.2 | Se cumple: 518 y 490 kHz a la vez; 4209,5 kHz por horario o con otro receptor |
+| Elegir las estaciones (B1) y ver cuáles están excluidas | 4.3.1, 4.3.2 | Pestaña Estaciones |
+| Poder excluir al menos cuatro temas, nunca los avisos náuticos, los de temporal ni los de búsqueda y salvamento | 4.3.3, 4.3.4 | Se cumple. A, B y D no se pueden quitar, y tampoco L, como pide el Manual NAVTEX |
+| Bien recibido con menos de un 4 % de caracteres erróneos | 4.3.5.1 | Se cumple |
+| Con más de un 33 % de errores durante más de 5 segundos no se imprime ni se muestra, y la identidad no se guarda | 4.3.5.2 | **No se cumple del todo.** La identidad no se guarda (no llega al 4 %), pero el mensaje se guarda y se muestra con sus asteriscos, por mucho ruido que traiga |
+| Un mensaje ya guardado no se vuelve a presentar | 4.3.5.3 | Se cumple |
+| Se presentan siempre los de número 00 y los de temas A, B, D y L | 4.3.6, 4.3.7 | Se cumple |
+| Con la memoria llena se borra la identidad más antigua; las identidades se borran solas entre 60 y 72 horas | 4.3.8, 4.3.9, 10.1 | A las 72 horas. No hay memoria que se llene |
+| Un asterisco por cada carácter mal recibido | 4.3.10 | Se cumple |
+| Señalar las palabras que parte el salto de línea automático | 4.3.12 | **Parcial.** La página corta las líneas en los espacios; una palabra más larga que la línea se parte sin marca |
+| Memoria propia de cada receptor para al menos 200 mensajes de 500 caracteres; los marcados para conservar, hasta un 25 % | 10.2 | Se cumple: base de datos en disco; hasta 50 conservados |
+| Mensajes de hasta 8000 caracteres | 10.2 | **No se cumple.** El descodificador junta como mucho 5000 caracteres por mensaje (`receiver/nav_b_sm.h`), lo que cabe en un turno de diez minutos; lo que pase de ahí se pierde |
+| La memoria aguanta cortes de menos de 6 horas | 4.5.6 | En disco: aguanta cualquier corte |
+| Alarma acústica de búsqueda y salvamento de 75 a 85 dB(A), que se apaga a mano y no tapa otras alarmas | 4.4.1, 6.8.4 | **Parcial:** se apaga a mano; el volumen depende del navegador y del altavoz |
+| Las alarmas de aviso náutico y de temporal (001 y 002) se pueden quitar | 4.4.2 | No hay: el programa solo da la alarma 003 |
+| Alarmas 004 (avería del receptor), 005 (fallo de la autoprueba) y 006 (avería general) | 4.4.3, tabla 1 | **No se cumple.** Un receptor caído (SDR desenchufado, KiwiSDR sin conexión) se ve en la pantalla de estado, pero no sale como `ALR` |
+| `ALR` cada 30 segundos mientras haya una alarma | 4.4.3 | Se cumple |
+| Sin alarmas, `ALR` con estado `V` cada 60 segundos | 4.4.3 | **No se cumple:** se manda una sola vez, cuando la alarma termina |
+| Avisar si falla la pantalla, la impresora o la memoria | 4.4.6 | **Parcial:** el estado de los receptores está en la página; un fallo de la base de datos solo sale en el registro del servicio |
+| Los mensajes de búsqueda y salvamento a la vista hasta que se apaga la alarma; los demás nuevos, hasta reconocerlos o 24 horas | 8.1 | Se cumple |
+| Buscar lo guardado por estación y por tipo de mensaje | 8.1 | Por frecuencia y por tema con los filtros; por estación, escribiendo la identidad (por ejemplo «GA») en la búsqueda |
+| Pantalla de al menos 16 líneas de 32 caracteres | 8.2 | Depende del equipo donde se abra la página |
+| Interfaz de datos IEC 61162-1 que reconozca `ACK`, `ALR`, `NRM` y `NRX` y conteste a las consultas de `NRM` y de `NRX` | 9.2 | **Parcial.** Reconoce `ACK` y `NRM`, manda `ALR` y `NRX` y contesta a `CRQ,NRM`, pero **no contesta a `CRQ,NRX`** (los mensajes guardados se piden con `NRM`, función 0). Va por la red, no por un puerto serie |
+| Formato de los mensajes según UIT-R M.625-4 y sistema según UIT-R M.540-2 | 4.1.6 y referencias normativas | Ver «Señal y frecuencias». La M.625-4 no se ha consultado |
+| Sensibilidad, rechazo de interferencias, intermodulación, emisiones no deseadas, protección de la entrada | 6.1 a 6.7 | No se aplica a un programa; sin medir con ningún receptor |
+| Impresora integrada | 7 | No hay |
+
+Navtex no lleva marcado CE ni declaración de conformidad: es un programa que usa receptores de otros fabricantes.
+
 ## Lo que no se aplica o no se cumple
 
-- **Homologación.** Sin ensayos de IEC 61097-6 ni de IEC 60945 (condiciones ambientales y compatibilidad electromagnética de equipos marinos); sin aprobación de tipo.
+- **Homologación.** Sin ensayos de EN 300 065, IEC 61097-6 ni IEC 60945 (condiciones ambientales y compatibilidad electromagnética de equipos marinos); sin aprobación de tipo.
 - **Sensibilidad y selectividad del receptor** (MSC.508(105), 4.1.2; IEC 61097-6): dependen del equipo de radio y de la antena que se le pongan, y no se han medido.
 - **Impresora o pantalla dedicada** (MSC.508(105), 5): la interfaz es una página web.
 - **Volumen de la alarma** (IEC 61097-6, 4.3.9.1): no se garantiza.
 - **Puerto serie de IEC 61162-1:** la salida es por red.
 - **Gestión de alertas del puente** (MSC.508(105), 9.4; MSC.302(87); IEC 62923): solo las sentencias, sin ensayo de IEC 62923 y con el identificador de la alerta sin confirmar.
 - **Recepción de información de seguridad por HF** (MSC.508(105), 4.2): solo se recibe 4209,5 kHz; no las demás frecuencias de HF, ni la sintonía por horario de todas las estaciones, ni el aviso por llamada selectiva digital.
+- **EN 300 065, lo que falta** (ver su apartado): no se corta la presentación con más de un 33 % de errores, los mensajes de más de 5000 caracteres se recortan, no hay alarmas 004 a 006 ni `ALR` de estado cada 60 s, y no se contesta a `CRQ,NRX`.
 - **Pantalla** (MSC.508(105), 5): 32 caracteres por línea y 16 líneas se cumplen en cualquier pantalla normal, pero dependen del navegador y del equipo donde se abra.
 
 ## Ediciones vigentes
 
-Comprobado el 22 de noviembre de 2026:
+Comprobado el 22 de noviembre de 2026 (la norma de ETSI, el 27 de diciembre de 2026):
 
 | Norma | Edición vigente | La que se ha leído |
 | :--- | :--- | :--- |
 | UIT-R M.540 | M.540-2 (06/1990), en vigor | La misma |
 | Normas de funcionamiento de la OMI | MSC.508(105), de 28 de abril de 2022, para equipos instalados desde el 1 de enero de 2024. Antes: MSC.148(77) enmendada por MSC.430(98) (2019–2023), MSC.148(77) (2005–2019) y A.525(13) (antes de 2005) | MSC.508(105) y MSC.148(77). La enmienda MSC.430(98) no se ha leído |
 | Manual NAVTEX de la OMI | Edición de 2023: MSC.1/Circ.1403/Rev.2, de 28 de noviembre de 2022, en vigor desde el 1 de enero de 2023 | La misma |
+| ETSI EN 300 065 | V2.1.2 (junio de 2016), armonizada con la Directiva 2014/53/UE. Sustituye a EN 300 065-1 V1.2.1 (2009) y a las partes 2 y 3 (2001) | V2.1.2 y la parte 1 V1.2.1 |
 | IEC 61097-6 | Edición 2.2: 2005 con la enmienda 1 (2011) y la enmienda 2 (2019) | Solo la de 2005. Las dos enmiendas son de pago y no se han podido consultar |
 | IEC 61162-1 | Edición 6 | No se ha leído; lo aplicado sale de lo que cita IEC 61097-6 |
 | Reglamento de Radiocomunicaciones | Edición de 2024 | No se ha leído |
@@ -121,6 +159,7 @@ Leídos para este trabajo, el 22 de noviembre de 2026:
 - [Resolución MSC.148(77) de la OMI](https://law.resource.org/pub/us/cfr/ibr/inc/imo/imo.msc.148.2003.pdf), la norma anterior.
 - [Manual NAVTEX de la OMI, edición de 2023](https://wwwcdn.imo.org/localresources/en/OurWork/Safety/Documents/Documents%20relevant%20to%20GMDSS/MSC.1-Circ.1403-Rev.2.pdf) (MSC.1/Circ.1403/Rev.2).
 - [IEC 61097-6:2005](https://law.resource.org/pub/us/cfr/ibr/inc/iec/iec.61097-6.2005.pdf), «Global maritime distress and safety system (GMDSS) – Part 6: Narrowband direct-printing telegraph equipment for the reception of navigational and meteorological warnings and urgent information to ships (NAVTEX)».
+- [ETSI EN 300 065 V2.1.2](https://www.etsi.org/deliver/etsi_en/300001_300099/300065/02.01.02_60/en_300065v020102p.pdf), «Narrow-band direct-printing telegraph equipment for receiving meteorological or navigational information (NAVTEX); Harmonised Standard covering the essential requirements of articles 3.2 and 3.3(g) of the Directive 2014/53/EU» (leída el 27 de diciembre de 2026), y la anterior EN 300 065-1 V1.2.1 (2009).
 - Manual del receptor Furuno NX-700, para la otra forma de la sentencia `NRX`.
 - UIT, «Coast stations participating in the NAVTEX services» (tabla 4, 2017), para la tabla de estaciones.
 
