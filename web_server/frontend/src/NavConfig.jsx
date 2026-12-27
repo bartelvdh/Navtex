@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Tooltip from '@mui/material/Tooltip'
 import {
   fetchConfig,
   fetchGps,
@@ -41,18 +42,25 @@ function LetterSelector({
             : ''
 
           return (
-            <button
+            <Tooltip
               key={letter}
-              className={isSelected ? 'letter-button selected' : 'letter-button'}
-              type="button"
-              aria-pressed={isSelected}
-              aria-label={`${label} ${letter}${fixed ? ', always enabled' : ''}${stationHint ? `, ${stationHint}` : ''}`}
-              title={stationHint || undefined}
-              disabled={fixed}
-              onClick={() => onToggle(letter)}
+              title={stationHint}
+              enterDelay={250}
+              enterNextDelay={250}
+              placement="top"
+              describeChild
             >
-              {letter}
-            </button>
+              <button
+                className={isSelected ? 'letter-button selected' : 'letter-button'}
+                type="button"
+                aria-pressed={isSelected}
+                aria-label={`${label} ${letter}${fixed ? ', always enabled' : ''}${stationHint ? `, ${stationHint}` : ''}`}
+                disabled={fixed}
+                onClick={() => onToggle(letter)}
+              >
+                {letter}
+              </button>
+            </Tooltip>
           )
         })}
       </div>

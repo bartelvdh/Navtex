@@ -260,7 +260,6 @@ station_range_response (double gps_latitude, double gps_longitude)
       double station_longitude;
       double distance;
       int is_in_range;
-      const char *id_text;
       const char *name_text;
 
       if (!cJSON_IsNumber (frequency) || !cJSON_IsNumber (range) ||
@@ -282,13 +281,7 @@ station_range_response (double gps_latitude, double gps_longitude)
       distance = distance_nautical_miles (gps_latitude, gps_longitude,
                                           station_latitude, station_longitude);
       is_in_range = distance <= range->valuedouble;
-      id_text = cJSON_IsString (station_id) ? station_id->valuestring : "?";
       name_text = cJSON_IsString (station_name) ? station_name->valuestring : "";
-      printf ("Station range check: %.0f kHz, ID %s (%s): "
-              "%.2f NM from GPS; range %.2f NM -> %s\n",
-              frequency->valuedouble, id_text, name_text, distance,
-              range->valuedouble, is_in_range ? "in range" : "out of range");
-      fflush (stdout);
 
       if (is_in_range && cJSON_IsString (station_id) &&
           station_id->valuestring[0] >= 'A' &&

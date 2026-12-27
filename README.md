@@ -25,11 +25,9 @@ The configuration page uses `stations.json` for its frequency-specific
 it once at startup and exposes it at `GET /api/stations`. Range values are in
 nautical miles; entries with a zero range are excluded from the in-range
 selection. A GPS fix is required for the “In range” controls to appear. The UI
-sends the current coordinates to `GET /api/stations/in-range`; each request
-logs the calculated distance and in/out-of-range result for every eligible
-station to the webserver's standard output. The configuration page requests
-these results when opened and every five minutes thereafter; hovering a station
-letter shows the closest station in range and its distance.
+sends the current coordinates to `GET /api/stations/in-range`. The configuration
+page requests these results when opened and every five minutes thereafter;
+hovering a station letter shows the closest station in range and its distance.
 
 ## Web interface development
 
