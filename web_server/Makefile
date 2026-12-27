@@ -5,7 +5,8 @@ bindir ?= $(prefix)/bin
 datadir ?= $(prefix)/share
 WEB_ROOT ?= $(datadir)/navtex/www
 DATA_FILE ?= /var/lib/navtex/Navtex.db
-CPPFLAGS += -I/usr/local/include -DWEB_ROOT=\"$(WEB_ROOT)\" -DDATA_FILE=\"$(DATA_FILE)\"
+STATIONS_FILE ?= /var/lib/navtex/stations.json
+CPPFLAGS += -I/usr/local/include -DWEB_ROOT=\"$(WEB_ROOT)\" -DDATA_FILE=\"$(DATA_FILE)\" -DSTATIONS_FILE=\"$(STATIONS_FILE)\"
 LDFLAGS += -L/usr/local/lib -pthread
 LDLIBS += -lcjson -ldl -lm -lsqlite3 -lmicrohttpd
 
@@ -33,6 +34,14 @@ install-data-am:
 	@echo "Installing web UI to $(DESTDIR)$(WEB_ROOT)"
 	mkdir -p "$(DESTDIR)$(WEB_ROOT)"
 	cp -R "$(CURDIR)/build/." "$(DESTDIR)$(WEB_ROOT)/"
+	mkdir -p "$(DESTDIR)$(datadir)/navtex"
+	install -m 644 "$(CURDIR)/stations.json" "$(DESTDIR)$(datadir)/navtex/stations.json"
+	if test -z "$(DESTDIR)"; then \
+	  mkdir -p /var/lib/navtex; \
+	  if test ! -f /var/lib/navtex/stations.json; then \
+	    install -m 644 "$(CURDIR)/stations.json" /var/lib/navtex/stations.json; \
+	  fi; \
+	fi
 
 install-am: install-exec-am install-data-am
 install-exec: install-exec-am

@@ -38,12 +38,18 @@
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
+#include <stdint.h>
 #include <microhttpd.h>
 #include <sys/stat.h>
 #include <gnutls/gnutls.h>
+#include <cjson/cJSON.h>
 //#include <gcrypt.h>
 #include "../receiver/message_store.h"
 #include "gps.h"
+
+#ifndef STATIONS_FILE
+#define STATIONS_FILE "/var/lib/navtex/stations.json"
+#endif
 
 #define BUF_SIZE 1024
 #define MAX_URL_LEN 255
@@ -54,6 +60,76 @@
 
 #define EMPTY_PAGE "<html><head><title>File not found</title></head><body>File not found</body></html>"
 #define TEST_PAGE "<html><head><title>test test test test test test</title></head><body>completed</body></html>"
+
+static char *station_json;
+static size_t station_json_size;
+
+static int
+load_station_json (void)
+{
+  FILE *file;
+  long file_size;
+  char *json;
+  cJSON *document;
+
+  file = fopen (STATIONS_FILE, "rb");
+  if (file == NULL)
+    {
+      fprintf (stderr, "Failed to open station data %s: %s\n",
+               STATIONS_FILE, strerror (errno));
+      return -1;
+    }
+
+  if (fseek (file, 0, SEEK_END) != 0 ||
+      (file_size = ftell (file)) < 0 ||
+      (uintmax_t) file_size > (uintmax_t) SIZE_MAX - 1 ||
+      fseek (file, 0, SEEK_SET) != 0)
+    {
+      fprintf (stderr, "Failed to determine the size of station data %s\n",
+               STATIONS_FILE);
+      fclose (file);
+      return -1;
+    }
+
+  json = malloc ((size_t) file_size + 1);
+  if (json == NULL)
+    {
+      fprintf (stderr, "Failed to allocate memory for station data\n");
+      fclose (file);
+      return -1;
+    }
+
+  if (fread (json, 1, (size_t) file_size, file) != (size_t) file_size)
+    {
+      fprintf (stderr, "Failed to read station data %s\n", STATIONS_FILE);
+      free (json);
+      fclose (file);
+      return -1;
+    }
+  if (fclose (file) != 0)
+    {
+      fprintf (stderr, "Failed to close station data %s: %s\n",
+               STATIONS_FILE, strerror (errno));
+      free (json);
+      return -1;
+    }
+  json[file_size] = '\0';
+
+  document = cJSON_Parse (json);
+  if (!cJSON_IsArray (document))
+    {
+      fprintf (stderr, "Station data %s must contain a JSON array\n",
+               STATIONS_FILE);
+      cJSON_Delete (document);
+      free (json);
+      return -1;
+    }
+  cJSON_Delete (document);
+
+  station_json = json;
+  station_json_size = (size_t) file_size;
+  return 0;
+}
 
 static ssize_t
 file_reader (void *cls, uint64_t pos, char *buf, size_t max)
@@ -156,6 +232,22 @@ http_ahc (void *cls,
       ret = MHD_queue_response (connection, MHD_HTTP_OK, response);
       MHD_destroy_response (response);
       free (gps);
+  }
+  else if (strcmp (url, "/api/stations") == 0)
+  {
+      response = MHD_create_response_from_buffer (station_json_size,
+                                                  station_json,
+                                                  MHD_RESPMEM_PERSISTENT);
+      if (response == NULL)
+      {
+          fprintf (stderr, "Failed to create station data HTTP response\n");
+          return MHD_NO;
+      }
+      MHD_add_response_header (response, MHD_HTTP_HEADER_ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+      MHD_add_response_header (response, "Content-Type", "application/json; charset=utf-8");
+      MHD_add_response_header (response, "Cache-Control", "no-store");
+      ret = MHD_queue_response (connection, MHD_HTTP_OK, response);
+      MHD_destroy_response (response);
   }
   else if( strncmp(url,"/messagelist",11) == 0)
   {
@@ -328,6 +420,9 @@ main (int argc, char *const *argv)
 {
   struct MHD_Daemon *TLS_daemon;
   int port_nr;
+
+  if (load_station_json () != 0)
+    return 1;
 
   if (chdir(WEB_ROOT) != 0)
     perror("chdir() to webroot failed");

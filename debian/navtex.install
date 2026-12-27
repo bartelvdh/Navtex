@@ -1,4 +1,5 @@
 usr/bin/navtexreceiver
 usr/bin/navtexwebserver
 usr/share/navtex/Navtex.db
+usr/share/navtex/stations.json
 usr/share/navtex/www

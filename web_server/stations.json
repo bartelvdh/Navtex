@@ -1,0 +1,1892 @@
+[
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "A",
+    "Station": "Svalbard",
+    "Range": 450,
+    "Lat": "78,056944",
+    "Lon": "13,609722"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "B",
+    "Station": "Bodø",
+    "Range": 450,
+    "Lat": "67,266667",
+    "Lon": "14,383333"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "C",
+    "Station": "Vardø",
+    "Range": 450,
+    "Lat": "70,370889",
+    "Lon": "31,097389"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "D",
+    "Station": "Tórshavn",
+    "Range": 250,
+    "Lat": "62,014944",
+    "Lon": "-6,800056"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "E",
+    "Station": "Niton",
+    "Range": 270,
+    "Lat": "50,586297",
+    "Lon": "-1,254756"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "G",
+    "Station": "Cullercoats",
+    "Range": 270,
+    "Lat": "55,073200",
+    "Lon": "-1,463233"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "H",
+    "Station": "Bjuröklubb",
+    "Range": 300,
+    "Lat": "64,461639",
+    "Lon": "21,591833"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "I",
+    "Station": "Grimeton",
+    "Range": 300,
+    "Lat": "57,103056",
+    "Lon": "12,385556"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "J",
+    "Station": "Gislövshammar",
+    "Range": 300,
+    "Lat": "55,488917",
+    "Lon": "14,314222"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "K",
+    "Station": "Niton",
+    "Range": 270,
+    "Lat": "50,586297",
+    "Lon": "-1,254756"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "L",
+    "Station": "Rogaland",
+    "Range": 450,
+    "Lat": "58,658817",
+    "Lon": "5,603778"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "M",
+    "Station": "Jeløy",
+    "Range": 150,
+    "Lat": "59,435833",
+    "Lon": "10,589444"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "N",
+    "Station": "Ørlandet",
+    "Range": 450,
+    "Lat": "63,661194",
+    "Lon": "9,545500"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "O",
+    "Station": "Portpatrick",
+    "Range": 270,
+    "Lat": "54,844044",
+    "Lon": "-5,124478"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Netherlands Coastguard",
+    "Range": 110,
+    "Lat": "52,919178",
+    "Lon": "4,743525"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "Q",
+    "Station": "Malin Head",
+    "Range": 400,
+    "Lat": "55,363278",
+    "Lon": "-7,339250"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "R",
+    "Station": "Saudanes",
+    "Range": 550,
+    "Lat": "66,186250",
+    "Lon": "-18,951867"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "S",
+    "Station": "Pinneberg",
+    "Range": 300,
+    "Lat": "53,673333",
+    "Lon": "9,808611"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "T",
+    "Station": "Oostende",
+    "Range": 55,
+    "Lat": "51,081389",
+    "Lon": "3,345750"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "F",
+    "Station": "Tallinn",
+    "Range": 250,
+    "Lat": "59,464400",
+    "Lon": "24,357294"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "V",
+    "Station": "Oostende",
+    "Range": 55,
+    "Lat": "51,182278",
+    "Lon": "2,806539"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "W",
+    "Station": "Valentia",
+    "Range": 400,
+    "Lat": "51,929756",
+    "Lon": "-10,349028"
+  },
+  {
+    "Area": 1,
+    "freq": 518,
+    "ID": "X",
+    "Station": "Grindavik",
+    "Range": 550,
+    "Lat": "63,833208",
+    "Lon": "-22,450786"
+  },
+  {
+    "Area": 1,
+    "freq": 490,
+    "ID": "B",
+    "Station": "Oostende",
+    "Range": 55,
+    "Lat": "51,081389",
+    "Lon": "3,345750"
+  },
+  {
+    "Area": 1,
+    "freq": 490,
+    "ID": "C",
+    "Station": "Portpatrick",
+    "Range": 270,
+    "Lat": "54,844044",
+    "Lon": "-5,124478"
+  },
+  {
+    "Area": 1,
+    "freq": 490,
+    "ID": "E",
+    "Station": "Saudanes",
+    "Range": 550,
+    "Lat": "66,186250",
+    "Lon": "-18,951867"
+  },
+  {
+    "Area": 1,
+    "freq": 490,
+    "ID": "I",
+    "Station": "Niton",
+    "Range": 270,
+    "Lat": "50,586297",
+    "Lon": "-1,254756"
+  },
+  {
+    "Area": 1,
+    "freq": 490,
+    "ID": "K",
+    "Station": "Grindavik",
+    "Range": 550,
+    "Lat": "63,833208",
+    "Lon": "-22,450786"
+  },
+  {
+    "Area": 1,
+    "freq": 490,
+    "ID": "L",
+    "Station": "Pinneberg",
+    "Range": 300,
+    "Lat": "53,673333",
+    "Lon": "9,808611"
+  },
+  {
+    "Area": 1,
+    "freq": 490,
+    "ID": "U",
+    "Station": "Cullercoats",
+    "Range": 270,
+    "Lat": "55,073200",
+    "Lon": "1,463233"
+  },
+  {
+    "Area": 2,
+    "freq": 518,
+    "ID": "A",
+    "Station": "Cross Corsen",
+    "Range": 300,
+    "Lat": "48,476031",
+    "Lon": "-5,053697"
+  },
+  {
+    "Area": 2,
+    "freq": 518,
+    "ID": "D",
+    "Station": "Coruna",
+    "Range": 400,
+    "Lat": "43,367028",
+    "Lon": "-8,451861"
+  },
+  {
+    "Area": 2,
+    "freq": 518,
+    "ID": "F",
+    "Station": "Horta",
+    "Range": 640,
+    "Lat": "38,529872",
+    "Lon": "-28,628922"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "G",
+    "Station": "Tarifa",
+    "Range": 400,
+    "Lat": "36,042000",
+    "Lon": "-5,556606"
+  },
+  {
+    "Area": 2,
+    "freq": 518,
+    "ID": "I",
+    "Station": "Las Palmas",
+    "Range": 400,
+    "Lat": "27,758522",
+    "Lon": "-15,605361"
+  },
+  {
+    "Area": 2,
+    "freq": 518,
+    "ID": "M",
+    "Station": "Casablanca",
+    "Range": 180,
+    "Lat": "33,600278",
+    "Lon": "-7,633614"
+  },
+  {
+    "Area": 2,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Porto Santo",
+    "Range": 300,
+    "Lat": "33,066278",
+    "Lon": "-16,355417"
+  },
+  {
+    "Area": 2,
+    "freq": 518,
+    "ID": "R",
+    "Station": "Monsanto",
+    "Range": 530,
+    "Lat": "38,731611",
+    "Lon": "-9,190611"
+  },
+  {
+    "Area": 2,
+    "freq": 518,
+    "ID": "U",
+    "Station": "Ribeira de Vinha",
+    "Range": 250,
+    "Lat": "16,853228",
+    "Lon": "-25,003197"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "X",
+    "Station": "Cabo La Nao",
+    "Range": 0,
+    "Lat": "38,723258",
+    "Lon": "0,161367"
+  },
+  {
+    "Area": 2,
+    "freq": 490,
+    "ID": "A",
+    "Station": "Las Palmas",
+    "Range": 0,
+    "Lat": "27,758522",
+    "Lon": "-15,605361"
+  },
+  {
+    "Area": 2,
+    "freq": 490,
+    "ID": "E",
+    "Station": "Cross Corsen",
+    "Range": 300,
+    "Lat": "48,414056",
+    "Lon": "-4,788056"
+  },
+  {
+    "Area": 2,
+    "freq": 490,
+    "ID": "G",
+    "Station": "Monsanto",
+    "Range": 530,
+    "Lat": "38,731611",
+    "Lon": "-9,190611"
+  },
+  {
+    "Area": 2,
+    "freq": 490,
+    "ID": "J",
+    "Station": "Horta",
+    "Range": 640,
+    "Lat": "38,529872",
+    "Lon": "-28,628922"
+  },
+  {
+    "Area": 2,
+    "freq": 490,
+    "ID": "M",
+    "Station": "Porto Santo",
+    "Range": 0,
+    "Lat": "33,066278",
+    "Lon": "-16,355417"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "M",
+    "Station": "Cabo La Nao",
+    "Range": 0,
+    "Lat": "38,723258",
+    "Lon": "0,161367"
+  },
+  {
+    "Area": 2,
+    "freq": 490,
+    "ID": "P",
+    "Station": "São Vicente",
+    "Range": 250,
+    "Lat": "16,853228",
+    "Lon": "-25,003197"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "T",
+    "Station": "Tarifa",
+    "Range": 0,
+    "Lat": "36,042000",
+    "Lon": "-5,556606"
+  },
+  {
+    "Area": 2,
+    "freq": 490,
+    "ID": "W",
+    "Station": "Coruna",
+    "Range": 0,
+    "Lat": "43,367028",
+    "Lon": "-8,451861"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "A",
+    "Station": "Novorossijsk",
+    "Range": 300,
+    "Lat": "44,599111",
+    "Lon": "37,951442"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "B",
+    "Station": "Algiers",
+    "Range": 200,
+    "Lat": "36,733333",
+    "Lon": "3,180000"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "B",
+    "Station": "Kerch",
+    "Range": 120,
+    "Lat": "45,347222",
+    "Lon": "36,544444"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "C",
+    "Station": "Odesa",
+    "Range": 250,
+    "Lat": "46,377611",
+    "Lon": "30,748222"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "D",
+    "Station": "Istanbul",
+    "Range": 400,
+    "Lat": "41,066944",
+    "Lon": "28,950278"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "E",
+    "Station": "Samsun",
+    "Range": 400,
+    "Lat": "41,386667",
+    "Lon": "36,188333"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "F",
+    "Station": "Antalya",
+    "Range": 400,
+    "Lat": "36,152500",
+    "Lon": "32,440000"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "H",
+    "Station": "Iraklio",
+    "Range": 280,
+    "Lat": "35,322861",
+    "Lon": "25,748986"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "I",
+    "Station": "İzmir",
+    "Range": 400,
+    "Lat": "38,275833",
+    "Lon": "26,267500"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "J",
+    "Station": "Varna",
+    "Range": 350,
+    "Lat": "43,068056",
+    "Lon": "27,786111"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "K",
+    "Station": "Kerkyra",
+    "Range": 280,
+    "Lat": "39,607222",
+    "Lon": "19,890833"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "L",
+    "Station": "Limnos",
+    "Range": 280,
+    "Lat": "39,906389",
+    "Lon": "25,181389"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "M",
+    "Station": "Cyprus",
+    "Range": 200,
+    "Lat": "35,048278",
+    "Lon": "33,283628"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "N",
+    "Station": "Alexandria",
+    "Range": 350,
+    "Lat": "31,198089",
+    "Lon": "29,864494"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "O",
+    "Station": "Malta",
+    "Range": 400,
+    "Lat": "35,815211",
+    "Lon": "14,526911"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Haifa",
+    "Range": 200,
+    "Lat": "32,827806",
+    "Lon": "34,969306"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "Q",
+    "Station": "Split",
+    "Range": 200,
+    "Lat": "43,181861",
+    "Lon": "16,422333"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "R",
+    "Station": "La Maddalena",
+    "Range": 320,
+    "Lat": "41,222778",
+    "Lon": "9,398889"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "T",
+    "Station": "Kelibia",
+    "Range": 320,
+    "Lat": "36,801819",
+    "Lon": "11,037372"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "U",
+    "Station": "Mondolfo",
+    "Range": 320,
+    "Lat": "43,747778",
+    "Lon": "13,141667"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "V",
+    "Station": "Sellia Marina",
+    "Range": 320,
+    "Lat": "38,873056",
+    "Lon": "16,719722"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "W",
+    "Station": "Cross La Garde",
+    "Range": 250,
+    "Lat": "43,104306",
+    "Lon": "5,991389"
+  },
+  {
+    "Area": 3,
+    "freq": 518,
+    "ID": "X",
+    "Station": "Cabo de la Nao",
+    "Range": 220,
+    "Lat": "38,723258",
+    "Lon": "0,161367"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "A",
+    "Station": "Samsun",
+    "Range": 400,
+    "Lat": "41,386667",
+    "Lon": "36,188333"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "B",
+    "Station": "Istanbul",
+    "Range": 400,
+    "Lat": "41,066667",
+    "Lon": "28,950000"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "C",
+    "Station": "İzmir",
+    "Range": 400,
+    "Lat": "38,275833",
+    "Lon": "26,267500"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "D",
+    "Station": "Antalya",
+    "Range": 400,
+    "Lat": "36,152500",
+    "Lon": "32,440000"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "E",
+    "Station": "Mondolfo",
+    "Range": 320,
+    "Lat": "43,747778",
+    "Lon": "13,141667"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "I",
+    "Station": "La Maddalena",
+    "Range": 400,
+    "Lat": "41,222778",
+    "Lon": "9,398889"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "L",
+    "Station": "Constanța",
+    "Range": 400,
+    "Lat": "44,105278",
+    "Lon": "28,630389"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "M",
+    "Station": "Cabo de la Nao",
+    "Range": 220,
+    "Lat": "38,723258",
+    "Lon": "0,161367"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "N",
+    "Station": "Piombino",
+    "Range": 320,
+    "Lat": "42,922000",
+    "Lon": "10,543333"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "P",
+    "Station": "Kerkyra",
+    "Range": 400,
+    "Lat": "39,607222",
+    "Lon": "19,890833"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "Q",
+    "Station": "Iraklio",
+    "Range": 400,
+    "Lat": "35,322861",
+    "Lon": "25,748986"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "R",
+    "Station": "Limnos",
+    "Range": 250,
+    "Lat": "39,906389",
+    "Lon": "25,181389"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "S",
+    "Station": "Cross La Garde",
+    "Range": 250,
+    "Lat": "43,104306",
+    "Lon": "5,991389"
+  },
+  {
+    "Area": 3,
+    "freq": 490,
+    "ID": "W",
+    "Station": "Sellia Marina",
+    "Range": 320,
+    "Lat": "38,873056",
+    "Lon": "16,719722"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "A",
+    "Station": "Miami",
+    "Range": 240,
+    "Lat": "25,626225",
+    "Lon": "-80,383411"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "B",
+    "Station": "Bermuda Harbour",
+    "Range": 280,
+    "Lat": "32,380389",
+    "Lon": "-64,682778"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "C",
+    "Station": "Rivière-au-Renard",
+    "Range": 300,
+    "Lat": "50,195000",
+    "Lon": "-66,109889"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "E",
+    "Station": "Charleston",
+    "Range": 200,
+    "Lat": "32,844500",
+    "Lon": "-79,950000"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "E",
+    "Station": "Savannah",
+    "Range": 200,
+    "Lat": "32,139625",
+    "Lon": "-81,696822"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "F",
+    "Station": "Boston",
+    "Range": 200,
+    "Lat": "41,709833",
+    "Lon": "-70,498353"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "G",
+    "Station": "New Orleans",
+    "Range": 200,
+    "Lat": "29,884625",
+    "Lon": "-89,945611"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "H",
+    "Station": "Wiarton",
+    "Range": 300,
+    "Lat": "44,937111",
+    "Lon": "-81,233467"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "H",
+    "Station": "Curacao",
+    "Range": 400,
+    "Lat": "12,173197",
+    "Lon": "-68,864919"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "N",
+    "Station": "Portsmouth",
+    "Range": 280,
+    "Lat": "36,726342",
+    "Lon": "-76,007894"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "O",
+    "Station": "St. John's",
+    "Range": 300,
+    "Lat": "47,611111",
+    "Lon": "-52,666944"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Thunder Bay",
+    "Range": 300,
+    "Lat": "48,563514",
+    "Lon": "-88,656311"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "Q",
+    "Station": "Sydney (Nova Scotia)",
+    "Range": 300,
+    "Lat": "46,185556",
+    "Lon": "-59,893611"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "R",
+    "Station": "Isabela (Puerto Rico)",
+    "Range": 200,
+    "Lat": "18,466683",
+    "Lon": "-67,071819"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "T",
+    "Station": "Iqaluit",
+    "Range": 300,
+    "Lat": "63,731389",
+    "Lon": "-68,543167"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "U",
+    "Station": "Saint John (Yarmouth)",
+    "Range": 300,
+    "Lat": "43,744256",
+    "Lon": "-66,121786"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "W",
+    "Station": "Kook Island (Nuuk)",
+    "Range": 400,
+    "Lat": "64,067017",
+    "Lon": "-52,012611"
+  },
+  {
+    "Area": 4,
+    "freq": 518,
+    "ID": "X",
+    "Station": "Labrador",
+    "Range": 300,
+    "Lat": "53,708611",
+    "Lon": "-57,021667"
+  },
+  {
+    "Area": 4,
+    "freq": 490,
+    "ID": "D",
+    "Station": "Rivière-au-Renard",
+    "Range": 300,
+    "Lat": "50,195000",
+    "Lon": "-66,109889"
+  },
+  {
+    "Area": 4,
+    "freq": 490,
+    "ID": "J",
+    "Station": "Sydney (Nova Scotia)",
+    "Range": 300,
+    "Lat": "46,185556",
+    "Lon": "-59,893611"
+  },
+  {
+    "Area": 4,
+    "freq": 490,
+    "ID": "S",
+    "Station": "Iqaluit",
+    "Range": 300,
+    "Lat": "63,731389",
+    "Lon": "-68,543167"
+  },
+  {
+    "Area": 4,
+    "freq": 490,
+    "ID": "V",
+    "Station": "Yarmouth",
+    "Range": 300,
+    "Lat": "43,744256",
+    "Lon": "-66,121786"
+  },
+  {
+    "Area": 6,
+    "freq": 518,
+    "ID": "F",
+    "Station": "La Paloma",
+    "Range": 280,
+    "Lat": "-34,666667",
+    "Lon": "-54,150000"
+  },
+  {
+    "Area": 6,
+    "freq": 518,
+    "ID": "M",
+    "Station": "Ushuaia",
+    "Range": 280,
+    "Lat": "-54,800000",
+    "Lon": "-68,300000"
+  },
+  {
+    "Area": 6,
+    "freq": 518,
+    "ID": "N",
+    "Station": "Rio Gallegos",
+    "Range": 280,
+    "Lat": "-51,616667",
+    "Lon": "-69,216667"
+  },
+  {
+    "Area": 6,
+    "freq": 518,
+    "ID": "O",
+    "Station": "Comodoro Rivadavia",
+    "Range": 280,
+    "Lat": "-45,850000",
+    "Lon": "-67,416667"
+  },
+  {
+    "Area": 6,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Bahía Blanca",
+    "Range": 280,
+    "Lat": "-38,716667",
+    "Lon": "-62,100000"
+  },
+  {
+    "Area": 6,
+    "freq": 518,
+    "ID": "Q",
+    "Station": "Mar del Plata",
+    "Range": 280,
+    "Lat": "-38,050000",
+    "Lon": "-57,533333"
+  },
+  {
+    "Area": 6,
+    "freq": 518,
+    "ID": "R",
+    "Station": "Buenos Aires",
+    "Range": 560,
+    "Lat": "-34,600000",
+    "Lon": "-58,366667"
+  },
+  {
+    "Area": 6,
+    "freq": 490,
+    "ID": "A",
+    "Station": "La Paloma",
+    "Range": 280,
+    "Lat": "-34,666667",
+    "Lon": "-54,150000"
+  },
+  {
+    "Area": 6,
+    "freq": 490,
+    "ID": "A",
+    "Station": "Ushuaia",
+    "Range": 280,
+    "Lat": "-54,800000",
+    "Lon": "-68,300000"
+  },
+  {
+    "Area": 6,
+    "freq": 490,
+    "ID": "B",
+    "Station": "Rio Gallegos",
+    "Range": 280,
+    "Lat": "-51,616667",
+    "Lon": "-69,216667"
+  },
+  {
+    "Area": 6,
+    "freq": 490,
+    "ID": "C",
+    "Station": "Comodoro Rivadavia",
+    "Range": 280,
+    "Lat": "-45,850000",
+    "Lon": "-67,416667"
+  },
+  {
+    "Area": 6,
+    "freq": 490,
+    "ID": "D",
+    "Station": "Bahía Blanca",
+    "Range": 280,
+    "Lat": "-38,716667",
+    "Lon": "-62,100000"
+  },
+  {
+    "Area": 6,
+    "freq": 490,
+    "ID": "E",
+    "Station": "Mar del Plata",
+    "Range": 280,
+    "Lat": "-38,050000",
+    "Lon": "-57,533333"
+  },
+  {
+    "Area": 6,
+    "freq": 490,
+    "ID": "F",
+    "Station": "Buenos Aires",
+    "Range": 560,
+    "Lat": "-34,600000",
+    "Lon": "-58,366667"
+  },
+  {
+    "Area": 7,
+    "freq": 518,
+    "ID": "B",
+    "Station": "Walvis Bay",
+    "Range": 378,
+    "Lat": "-23,056650",
+    "Lon": "14,624333"
+  },
+  {
+    "Area": 7,
+    "freq": 518,
+    "ID": "C",
+    "Station": "Cape Town",
+    "Range": 300,
+    "Lat": "-33,685128",
+    "Lon": "18,712961"
+  },
+  {
+    "Area": 7,
+    "freq": 518,
+    "ID": "I",
+    "Station": "Port Elizabeth",
+    "Range": 300,
+    "Lat": "-34,036722",
+    "Lon": "25,555833"
+  },
+  {
+    "Area": 7,
+    "freq": 518,
+    "ID": "O",
+    "Station": "Durban",
+    "Range": 300,
+    "Lat": "-29,804833",
+    "Lon": "30,815633"
+  },
+  {
+    "Area": 8,
+    "freq": 518,
+    "ID": "C",
+    "Station": "Mauritius",
+    "Range": 400,
+    "Lat": "-20,167089",
+    "Lon": "57,478161"
+  },
+  {
+    "Area": 8,
+    "freq": 518,
+    "ID": "G",
+    "Station": "Bombay",
+    "Range": 300,
+    "Lat": "19,083239",
+    "Lon": "72,834033"
+  },
+  {
+    "Area": 8,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Madras",
+    "Range": 300,
+    "Lat": "13,082778",
+    "Lon": "80,287222"
+  },
+  {
+    "Area": 9,
+    "freq": 518,
+    "ID": "A",
+    "Station": "Bushehr",
+    "Range": 300,
+    "Lat": "28,962225",
+    "Lon": "50,822794"
+  },
+  {
+    "Area": 9,
+    "freq": 518,
+    "ID": "B",
+    "Station": "Hamala",
+    "Range": 300,
+    "Lat": "26,157167",
+    "Lon": "50,476650"
+  },
+  {
+    "Area": 9,
+    "freq": 518,
+    "ID": "F",
+    "Station": "Bandar Abbas",
+    "Range": 300,
+    "Lat": "27,161022",
+    "Lon": "56,225378"
+  },
+  {
+    "Area": 9,
+    "freq": 518,
+    "ID": "H",
+    "Station": "Jeddah",
+    "Range": 390,
+    "Lat": "21,342222",
+    "Lon": "39,155833"
+  },
+  {
+    "Area": 9,
+    "freq": 518,
+    "ID": "M",
+    "Station": "Muscat",
+    "Range": 270,
+    "Lat": "23,600000",
+    "Lon": "58,500000"
+  },
+  {
+    "Area": 9,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Karachi",
+    "Range": 400,
+    "Lat": "24,851944",
+    "Lon": "67,042500"
+  },
+  {
+    "Area": 9,
+    "freq": 518,
+    "ID": "V",
+    "Station": "Quseir",
+    "Range": 400,
+    "Lat": "26,110889",
+    "Lon": "34,280083"
+  },
+  {
+    "Area": 9,
+    "freq": 518,
+    "ID": "X",
+    "Station": "Serapeum (Ismailia)",
+    "Range": 200,
+    "Lat": "30,470311",
+    "Lon": "32,366750"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "A",
+    "Station": "Jayapura",
+    "Range": 300,
+    "Lat": "-2,516667",
+    "Lon": "140,716667"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "B",
+    "Station": "Ambon",
+    "Range": 300,
+    "Lat": "-3,700000",
+    "Lon": "128,200000"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "C",
+    "Station": "Singapore",
+    "Range": 400,
+    "Lat": "1,333333",
+    "Lon": "103,700000"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "D",
+    "Station": "Makassar",
+    "Range": 300,
+    "Lat": "-5,100000",
+    "Lon": "119,433333"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "E",
+    "Station": "Jakarta",
+    "Range": 300,
+    "Lat": "-6,116667",
+    "Lon": "106,866667"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "E",
+    "Station": "Hungnam",
+    "Range": 200,
+    "Lat": "39,833172",
+    "Lon": "127,685600"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "F",
+    "Station": "Bangkok",
+    "Range": 400,
+    "Lat": "13,024444",
+    "Lon": "100,019733"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "G",
+    "Station": "Naha",
+    "Range": 400,
+    "Lat": "26,150000",
+    "Lon": "127,766667"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "H",
+    "Station": "Moji",
+    "Range": 400,
+    "Lat": "33,950000",
+    "Lon": "130,966667"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "I",
+    "Station": "Puerto Princesa",
+    "Range": 320,
+    "Lat": "9,733333",
+    "Lon": "118,716667"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "I",
+    "Station": "Yokohama",
+    "Range": 400,
+    "Lat": "35,433333",
+    "Lon": "139,633333"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "J",
+    "Station": "Manila",
+    "Range": 200,
+    "Lat": "14,583333",
+    "Lon": "121,050000"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "J",
+    "Station": "Otaru",
+    "Range": 400,
+    "Lat": "43,200000",
+    "Lon": "141,000000"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "K",
+    "Station": "Davao City",
+    "Range": 320,
+    "Lat": "7,066667",
+    "Lon": "125,600000"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "K",
+    "Station": "Kushiro",
+    "Range": 400,
+    "Lat": "42,983333",
+    "Lon": "144,383333"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "L",
+    "Station": "Hongkong",
+    "Range": 250,
+    "Lat": "22,209167",
+    "Lon": "114,256111"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "M",
+    "Station": "Sanya",
+    "Range": 250,
+    "Lat": "18,232222",
+    "Lon": "109,495833"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "N",
+    "Station": "Guangzhou",
+    "Range": 250,
+    "Lat": "23,150000",
+    "Lon": "113,483333"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "O",
+    "Station": "Fuzhou",
+    "Range": 250,
+    "Lat": "26,028544",
+    "Lon": "119,305444"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Da Nang",
+    "Range": 400,
+    "Lat": "16,083333",
+    "Lon": "108,233333"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Chilung",
+    "Range": 540,
+    "Lat": "25,150000",
+    "Lon": "121,733333"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "P",
+    "Station": "Kaohsiung",
+    "Range": 540,
+    "Lat": "22,483333",
+    "Lon": "120,416667"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "Q",
+    "Station": "Shanghai",
+    "Range": 250,
+    "Lat": "31,108889",
+    "Lon": "121,544167"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "R",
+    "Station": "Dalian",
+    "Range": 250,
+    "Lat": "38,845244",
+    "Lon": "121,518056"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "S",
+    "Station": "Sandakan",
+    "Range": 350,
+    "Lat": "5,895886",
+    "Lon": "118,003050"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "T",
+    "Station": "Miri",
+    "Range": 350,
+    "Lat": "4,438000",
+    "Lon": "114,020889"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "U",
+    "Station": "Penang",
+    "Range": 350,
+    "Lat": "5,425000",
+    "Lon": "100,403056"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "V",
+    "Station": "Guam",
+    "Range": 230,
+    "Lat": "13,474450",
+    "Lon": "144,844389"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "V",
+    "Station": "Jukbyeon",
+    "Range": 200,
+    "Lat": "37,050000",
+    "Lon": "129,416667"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "W",
+    "Station": "Byeonsan",
+    "Range": 200,
+    "Lat": "35,600000",
+    "Lon": "126,483333"
+  },
+  {
+    "Area": 11,
+    "freq": 518,
+    "ID": "X",
+    "Station": "Ho Chi Minh City",
+    "Range": 400,
+    "Lat": "10,703317",
+    "Lon": "106,729139"
+  },
+  {
+    "Area": 11,
+    "freq": 490,
+    "ID": "J",
+    "Station": "Jukbyeon",
+    "Range": 200,
+    "Lat": "37,050000",
+    "Lon": "129,416667"
+  },
+  {
+    "Area": 11,
+    "freq": 490,
+    "ID": "K",
+    "Station": "Byeonsan",
+    "Range": 200,
+    "Lat": "35,600000",
+    "Lon": "126,483333"
+  },
+  {
+    "Area": 11,
+    "freq": 490,
+    "ID": "W",
+    "Station": "Hai Phong",
+    "Range": 400,
+    "Lat": "20,850817",
+    "Lon": "106,733811"
+  },
+  {
+    "Area": 12,
+    "freq": 518,
+    "ID": "C",
+    "Station": "San Francisco",
+    "Range": 350,
+    "Lat": "37,925739",
+    "Lon": "-122,734056"
+  },
+  {
+    "Area": 12,
+    "freq": 518,
+    "ID": "D",
+    "Station": "Digby Island",
+    "Range": 300,
+    "Lat": "54,298519",
+    "Lon": "-130,417669"
+  },
+  {
+    "Area": 12,
+    "freq": 518,
+    "ID": "H",
+    "Station": "Amphitrite Point",
+    "Range": 300,
+    "Lat": "48,925478",
+    "Lon": "-125,540306"
+  },
+  {
+    "Area": 12,
+    "freq": 518,
+    "ID": "J",
+    "Station": "Kodiak",
+    "Range": 200,
+    "Lat": "57,781606",
+    "Lon": "-152,537583"
+  },
+  {
+    "Area": 12,
+    "freq": 518,
+    "ID": "L",
+    "Station": "Ayora",
+    "Range": 400,
+    "Lat": "-0,750000",
+    "Lon": "-90,316667"
+  },
+  {
+    "Area": 12,
+    "freq": 518,
+    "ID": "O",
+    "Station": "Honolulu",
+    "Range": 350,
+    "Lat": "21,437019",
+    "Lon": "-158,143239"
+  },
+  {
+    "Area": 12,
+    "freq": 518,
+    "ID": "Q",
+    "Station": "Cambria",
+    "Range": 350,
+    "Lat": "35,524297",
+    "Lon": "-121,061922"
+  },
+  {
+    "Area": 12,
+    "freq": 518,
+    "ID": "W",
+    "Station": "Astoria",
+    "Range": 216,
+    "Lat": "46,203989",
+    "Lon": "-123,955639"
+  },
+  {
+    "Area": 12,
+    "freq": 518,
+    "ID": "X",
+    "Station": "Kodiak",
+    "Range": 200,
+    "Lat": "57,781606",
+    "Lon": "-152,537583"
+  },
+  {
+    "Area": 12,
+    "freq": 490,
+    "ID": "A",
+    "Station": "Ayora",
+    "Range": 400,
+    "Lat": "-0,750000",
+    "Lon": "-90,316667"
+  },
+  {
+    "Area": 13,
+    "freq": 518,
+    "ID": "B",
+    "Station": "Kholmsk",
+    "Range": 300,
+    "Lat": "47,023556",
+    "Lon": "142,045056"
+  },
+  {
+    "Area": 13,
+    "freq": 518,
+    "ID": "C",
+    "Station": "Murmansk",
+    "Range": 300,
+    "Lat": "68,865803",
+    "Lon": "33,070761"
+  },
+  {
+    "Area": 13,
+    "freq": 518,
+    "ID": "F",
+    "Station": "Arkhangelsk",
+    "Range": 300,
+    "Lat": "64,556278",
+    "Lon": "40,550028"
+  },
+  {
+    "Area": 13,
+    "freq": 518,
+    "ID": "C",
+    "Station": "Petropavlosk",
+    "Range": 300,
+    "Lat": "53,247778",
+    "Lon": "158,419472"
+  },
+  {
+    "Area": 13,
+    "freq": 518,
+    "ID": "W",
+    "Station": "Astrakhan",
+    "Range": 250,
+    "Lat": "46,296694",
+    "Lon": "47,997778"
+  },
+  {
+    "Area": 13,
+    "freq": 518,
+    "ID": "A",
+    "Station": "Vladivostok",
+    "Range": 230,
+    "Lat": "43,381472",
+    "Lon": "131,899861"
+  },
+  {
+    "Area": 13,
+    "freq": 518,
+    "ID": "G",
+    "Station": "Okhotsk",
+    "Range": 300,
+    "Lat": "59,366667",
+    "Lon": "143,200000"
+  },
+  {
+    "Area": 13,
+    "freq": 518,
+    "ID": "D",
+    "Station": "Magadan",
+    "Range": 120,
+    "Lat": "59,683333",
+    "Lon": "150,150000"
+  },
+  {
+    "Area": 15,
+    "freq": 518,
+    "ID": "A",
+    "Station": "Antofagasta",
+    "Range": 300,
+    "Lat": "-23,491333",
+    "Lon": "-70,424778"
+  },
+  {
+    "Area": 15,
+    "freq": 518,
+    "ID": "B",
+    "Station": "Valparaíso",
+    "Range": 300,
+    "Lat": "-32,802222",
+    "Lon": "-71,485000"
+  },
+  {
+    "Area": 15,
+    "freq": 518,
+    "ID": "C",
+    "Station": "Talcahuano",
+    "Range": 300,
+    "Lat": "-36,715056",
+    "Lon": "-73,108000"
+  },
+  {
+    "Area": 15,
+    "freq": 518,
+    "ID": "D",
+    "Station": "Puerto Montt",
+    "Range": 300,
+    "Lat": "-41,489983",
+    "Lon": "-72,957744"
+  },
+  {
+    "Area": 15,
+    "freq": 518,
+    "ID": "E",
+    "Station": "Punta Arenas",
+    "Range": 300,
+    "Lat": "-52,948111",
+    "Lon": "-71,056944"
+  },
+  {
+    "Area": 15,
+    "freq": 518,
+    "ID": "F",
+    "Station": "Easter Island",
+    "Range": 300,
+    "Lat": "-27,150000",
+    "Lon": "-109,416667"
+  },
+  {
+    "Area": 15,
+    "freq": 490,
+    "ID": "G",
+    "Station": "Easter Island",
+    "Range": 300,
+    "Lat": "-27,150000",
+    "Lon": "-109,416667"
+  },
+  {
+    "Area": 15,
+    "freq": 490,
+    "ID": "H",
+    "Station": "Antofagasta",
+    "Range": 300,
+    "Lat": "-23,491333",
+    "Lon": "-70,424778"
+  },
+  {
+    "Area": 15,
+    "freq": 490,
+    "ID": "I",
+    "Station": "Valparaíso",
+    "Range": 300,
+    "Lat": "-32,802222",
+    "Lon": "-71,485000"
+  },
+  {
+    "Area": 15,
+    "freq": 490,
+    "ID": "J",
+    "Station": "Talcahuano",
+    "Range": 300,
+    "Lat": "-36,715056",
+    "Lon": "-73,108000"
+  },
+  {
+    "Area": 15,
+    "freq": 490,
+    "ID": "K",
+    "Station": "Puerto Montt",
+    "Range": 300,
+    "Lat": "-41,489983",
+    "Lon": "-72,957744"
+  },
+  {
+    "Area": 15,
+    "freq": 490,
+    "ID": "L",
+    "Station": "Punta Arenas",
+    "Range": 300,
+    "Lat": "-52,948111",
+    "Lon": "-71,056944"
+  },
+  {
+    "Area": 16,
+    "freq": 518,
+    "ID": "S",
+    "Station": "Paita",
+    "Range": 200,
+    "Lat": "-5,083333",
+    "Lon": "-81,116667"
+  },
+  {
+    "Area": 16,
+    "freq": 518,
+    "ID": "U",
+    "Station": "Callao",
+    "Range": 200,
+    "Lat": "-12,500000",
+    "Lon": "-77,150000"
+  },
+  {
+    "Area": 16,
+    "freq": 518,
+    "ID": "W",
+    "Station": "Mollendo",
+    "Range": 200,
+    "Lat": "-17,016667",
+    "Lon": "-72,016667"
+  },
+  {
+    "Area": 3,
+    "freq": 4209.5,
+    "ID": "M",
+    "Station": "Istanbul",
+    "Range": 500,
+    "Lat": "41,066667",
+    "Lon": "28,950000"
+  },
+  {
+    "Area": 3,
+    "freq": 4209.5,
+    "ID": "X",
+    "Station": "Serapeum (Ismailia)",
+    "Range": 500,
+    "Lat": "30,470311",
+    "Lon": "32,366750"
+  },
+  {
+    "Area": 3,
+    "freq": 4209.5,
+    "ID": "S",
+    "Station": "Heraklion",
+    "Range": 500,
+    "Lat": "35,322861",
+    "Lon": "25,748986"
+  },
+  {
+    "Area": 4,
+    "freq": 4209.5,
+    "ID": "G",
+    "Station": "New Orleans",
+    "Range": 500,
+    "Lat": "29,884625",
+    "Lon": "-89,945611"
+  },
+  {
+    "Area": 11,
+    "freq": 4209.5,
+    "ID": "Q",
+    "Station": "Shanghai",
+    "Range": 500,
+    "Lat": "31,108889",
+    "Lon": "121,544167"
+  },
+  {
+    "Area": 11,
+    "freq": 4209.5,
+    "ID": "W",
+    "Station": "Haiphong",
+    "Range": 500,
+    "Lat": "20,733333",
+    "Lon": "106,733333"
+  }
+]

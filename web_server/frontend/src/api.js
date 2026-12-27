@@ -54,6 +54,33 @@ export async function fetchGps() {
   return gps
 }
 
+export async function fetchStations() {
+  const stations = await getJson('/api/stations')
+
+  if (
+    !Array.isArray(stations) ||
+    stations.some(
+      (station) =>
+        typeof station !== 'object' ||
+        station === null ||
+        Array.isArray(station) ||
+        typeof station.freq !== 'number' ||
+        !Number.isFinite(station.freq) ||
+        typeof station.ID !== 'string' ||
+        station.ID.length === 0 ||
+        typeof station.Range !== 'number' ||
+        !Number.isFinite(station.Range) ||
+        station.Range < 0 ||
+        typeof station.Lat !== 'string' ||
+        typeof station.Lon !== 'string',
+    )
+  ) {
+    throw new Error('The station list response has an unexpected format.')
+  }
+
+  return stations
+}
+
 export async function fetchMessageText(id) {
   const result = await getJson(`/messagetext/${encodeURIComponent(id)}`)
 

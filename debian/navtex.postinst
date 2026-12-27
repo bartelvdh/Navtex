@@ -8,8 +8,14 @@ case "$1" in
             install -o navtex -g navtex -m 0640 \
                 /usr/share/navtex/Navtex.db /var/lib/navtex/Navtex.db
         fi
+        if [ ! -e /var/lib/navtex/stations.json ]; then
+            install -o navtex -g navtex -m 0640 \
+                /usr/share/navtex/stations.json /var/lib/navtex/stations.json
+        fi
         chown navtex:navtex /var/lib/navtex/Navtex.db
         chmod 0640 /var/lib/navtex/Navtex.db
+        chown navtex:navtex /var/lib/navtex/stations.json
+        chmod 0640 /var/lib/navtex/stations.json
         ;;
 esac
 

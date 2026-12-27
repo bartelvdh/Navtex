@@ -158,6 +158,33 @@
   font-weight: 650;
 }
 
+.selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+}
+
+.selection-chip {
+  padding: 0.3rem 0.65rem;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  background: white;
+  color: var(--blue);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.selection-chip:hover:not(:disabled) {
+  background: #eaf3f6;
+}
+
+.selection-chip:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .letter-grid {
   display: flex;
   flex-wrap: wrap;

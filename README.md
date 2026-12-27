@@ -19,6 +19,12 @@ The receiver and web server use an SQLite database to communicate.
 The web server exposes the latest gpsd state at `GET /api/gps`. It connects to
 gpsd at `127.0.0.1:2947` and returns JSON with connection and fix status;
 latitude and longitude are included when a valid 2D or 3D fix is available.
+The configuration page uses `stations.json` for its frequency-specific
+“In range” station filters. The package installs it at
+`/var/lib/navtex/stations.json`, beside the database, and the web server loads
+it once at startup and exposes it at `GET /api/stations`. Range values are in
+nautical miles; entries with a zero range are excluded from the in-range
+selection. A GPS fix is required for the “In range” controls to appear.
 
 ## Web interface development
 
@@ -185,13 +191,15 @@ sudo make install
 
 With the default `/usr/local` prefix, `make install` installs the database
 template under `/usr/local/share/navtex` and initializes the runtime database
-at `/var/lib/navtex/Navtex.db` if it does not already exist. Existing databases
-are preserved. Because `sudo make install` creates the runtime files as root,
-make them writable by the account that will run the processes. For example, to
-run them as your current user:
+at `/var/lib/navtex/Navtex.db` if it does not already exist. It also initializes
+`/var/lib/navtex/stations.json` if absent; existing files are preserved. Because
+`sudo make install` creates the runtime files as root, make them writable by the
+account that will run the processes. For example, to run them as your current
+user:
 
 ```sh
-sudo chown "$(id -un):$(id -gn)" /var/lib/navtex /var/lib/navtex/Navtex.db
+sudo chown "$(id -un):$(id -gn)" /var/lib/navtex \
+  /var/lib/navtex/Navtex.db /var/lib/navtex/stations.json
 ```
 
 Use the service account instead if you run them under a dedicated user. Staged
