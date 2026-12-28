@@ -10,55 +10,16 @@ Sure there's excellent software like YAND and FLDigi. The thing is that those ar
 As a sailor you need to be able to receive those messages without being in front of a GUI at the exact moment the messages are transmitted. Reception should happen in background. Next to that Navtex software should allow you to select messages based on message types (subject indicator) and message sources (transmitter identity), so the B1 and B2 characters of the navtex message, like a standard commercial NAVTEX receiver, more or less.
 
 So I decided to create this background process that allows navtex demodulation and decoding.
-Next to that I created a web-based GUI application for displaying messages. The gui application is based on the react javascript framework. The communication with the backend is via a json based (REST) API. This API is exposed by a lightweight http server in the backend. Communication between the web server and the receiver process runs via an SQLite database.
-The initial web application was rather basic. Other people inspired me to enhance the web GUI, so a big thank you goes to:
-Lukas (https://www.youtube.com/@sy.coelacanth / https://ilma.sailorslog.io https://codeberg.org/sailingthroughcode/Ilma)
+Next to that I created a web-based GUI application for displaying messages. 
+The initial web application was rather basic. Other people inspired me to enhance the web GUI, so a big thank you goes to:  
+Lukas (https://www.youtube.com/@sy.coelacanth / https://ilma.sailorslog.io /  https://codeberg.org/sailingthroughcode/Ilma)
+and
 Manuel (https://github.com/EA7JRS)
 
-The capture code is split into hardware-specific backends and a hardware-independent I/Q pipeline (`receiver/iq_pipeline.c`). The pipeline consumes signed 16-bit I/Q samples and feeds the existing DSP and optional debug WAV recording. By default, the receiver automatically tries the RTL-SDR Blog V4 first, then SDRplay; if neither is available, it retries detection every 60 seconds. Once a backend starts capturing, it remains in use until capture ends or the device disconnects; only then does the receiver try the other backend. Use `-r` to force RTL-SDR or `-s` to force SDRplay. The `-p` antenna-port option selects SDRplay automatically because it is SDRplay-only. The backend selects a device identifying itself as manufacturer `RTLSDRBlog` and product `Blog V4`; the V4-capable library handles its HF upconverter when tuned to 504 kHz. See the [RTL-SDR Blog driver](https://github.com/rtlsdrblog/rtl-sdr-blog-minimal) for V4-compatible library installation instructions.
 
-The receiver and web server use an SQLite database to communicate.
-
-The web server exposes the latest gpsd state at `GET /api/gps`. It connects to
-gpsd at `127.0.0.1:2947` and returns JSON with connection and fix status;
-latitude and longitude are included when a valid 2D or 3D fix is available.
-The configuration page uses `stations.json` for its frequency-specific
-“In range” station filters. The package installs it at
-`/var/lib/navtex/stations.json`, beside the database, and the web server loads
-it once at startup and exposes it at `GET /api/stations`. Range values are in
-nautical miles; entries with a zero range are excluded from the in-range
-selection. A GPS fix is required for the “In range” controls to appear. The UI
-sends the current coordinates to `GET /api/stations/in-range`. The configuration
-page requests these results when opened and every five minutes thereafter;
-hovering a station letter shows the closest station in range and its distance.
-
-## Web interface development
-
-The React frontend source is in `web_server/frontend`. Start the Vite
-development server with:
-
-```sh
-cd web_server/frontend
-npm install
-npm run dev
-```
-
-Run `npm run build` in that directory to build the static UI into
-`web_server/build`, which is served by the web server. This replaces the
-existing files in that build directory. Build the frontend on your development
-machine before creating the Debian package for the Raspberry Pi; the package
-includes these static files, so Node.js and npm are not needed on the Pi.
-During optional local development, Vite forwards API requests to a web server
-on port 8080 so you can test with live messages and configuration. A source
-`make install` deploys the contents of `web_server/build` alongside the server;
-the default web root is `/usr/local/share/navtex/www`.
-
-Newly received messages record their decoded character count (excluding
-inserted line breaks), decoder error count, and whether the NAVTEX end marker
-was detected (three of the four expected `N` characters are sufficient). The
-error count includes only `*` markers inserted for decoding errors. Existing
-databases are migrated in place when opened; records received before this
-metadata was added show the values as unknown.
+# supported hardware
+This software is intended to run on a raspberry pi. It is modest in its processing power needs, so a RPI zero is a perfectly viable option. 
+In terms of SDR hardware, the software supports SDRPlay devices. A logical choice would be the RSP1B, while the RSPdxR2 is also supported, as well as some legacy types (RSPdx, RSP1A and even the RSP2)
 
 # Building and installing the rtl-sdr library for RTL-SDR Blog V4 (and V4L)
 
@@ -302,3 +263,21 @@ Disable automatic startup of the access point:
 sudo nmcli connection modify navtex-ap \
     connection.autoconnect no
 ```
+
+# under the hood
+The capture code is split into hardware-specific backends and a hardware-independent I/Q pipeline (`receiver/iq_pipeline.c`). The pipeline consumes signed 16-bit I/Q samples and feeds the existing DSP and optional debug WAV recording. By default, the receiver automatically tries the RTL-SDR Blog V4 first, then SDRplay; if neither is available, it retries detection every 60 seconds. Once a backend starts capturing, it remains in use until capture ends or the device disconnects; only then does the receiver try the other backend. Use `-r` to force RTL-SDR or `-s` to force SDRplay. The `-p` antenna-port option selects SDRplay automatically because it is SDRplay-only. The backend selects a device identifying itself as manufacturer `RTLSDRBlog` and product `Blog V4`; the V4-capable library handles its HF upconverter when tuned to 504 kHz. See the [RTL-SDR Blog driver](https://github.com/rtlsdrblog/rtl-sdr-blog-minimal) for V4-compatible library installation instructions.
+
+The receiver and web server use an SQLite database to communicate.
+
+The web server exposes the latest gpsd state at `GET /api/gps`. It connects to
+gpsd at `127.0.0.1:2947` and returns JSON with connection and fix status;
+latitude and longitude are included when a valid 2D or 3D fix is available.
+The configuration page uses `stations.json` for its frequency-specific
+“In range” station filters. The package installs it at
+`/var/lib/navtex/stations.json`, beside the database, and the web server loads
+it once at startup and exposes it at `GET /api/stations`. Range values are in
+nautical miles; entries with a zero range are excluded from the in-range
+selection. A GPS fix is required for the “In range” controls to appear. The UI
+sends the current coordinates to `GET /api/stations/in-range`. The configuration
+page requests these results when opened and every five minutes thereafter;
+hovering a station letter shows the closest station in range and its distance.

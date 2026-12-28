@@ -24,7 +24,7 @@ const requiredTags = [
 const portTypes = new Map([
   ['rspdx', ['A', 'B', 'C']],
   ['rspdxr2', ['A', 'B', 'C']],
-  ['rsp2', ['A', 'B']],
+  ['rsp2', ['A', 'B', 'C']],
 ])
 
 function getErrorMessage(error) {
@@ -213,7 +213,11 @@ function ReceiverSettings() {
                   }}
                 >
                   {availablePorts.map((port) => (
-                    <MenuItem key={port} value={port}>{port}</MenuItem>
+                    <MenuItem key={port} value={port}>
+                      {selectedDevice.type.toLowerCase() === 'rsp2' && port === 'C'
+                        ? 'Hi-Z'
+                        : port}
+                    </MenuItem>
                   ))}
                 </Select>
               </FormControl>

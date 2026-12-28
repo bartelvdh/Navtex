@@ -517,21 +517,33 @@ int capture_sdrplay(const CaptureOptions *options)
 		    {
                             char rsp2_antenna_port =
                                 options->device_brand[0] != '\0'
-                                ? (selectedAntennaPort == 'B' ? 'B' : 'A')
+                                ? selectedAntennaPort
                                 : 'B';
                             unsigned char rsp2_bias_t =
                                 options->device_brand[0] != '\0'
                                 ? biasTflag && selectedAntennaPort == 'B'
                                 : 0;
-			    deviceParams->rxChannelA->rsp2TunerParams.amPortSel=sdrplay_api_Rsp2_AMPORT_1;
-                            if (options->device_brand[0] != '\0') {
+                            switch (rsp2_antenna_port) {
+                            case 'A':
                                 deviceParams->rxChannelA->rsp2TunerParams.antennaSel =
-                                    rsp2_antenna_port == 'B'
-                                    ? sdrplay_api_Rsp2_ANTENNA_B
-                                    : sdrplay_api_Rsp2_ANTENNA_A;
-                            } else {
+                                    sdrplay_api_Rsp2_ANTENNA_A;
+                                deviceParams->rxChannelA->rsp2TunerParams.amPortSel =
+                                    sdrplay_api_Rsp2_AMPORT_2;
+                                break;
+                            case 'B':
                                 deviceParams->rxChannelA->rsp2TunerParams.antennaSel =
                                     sdrplay_api_Rsp2_ANTENNA_B;
+                                deviceParams->rxChannelA->rsp2TunerParams.amPortSel =
+                                    sdrplay_api_Rsp2_AMPORT_2;
+                                break;
+                            case 'C':
+                                deviceParams->rxChannelA->rsp2TunerParams.amPortSel =
+                                    sdrplay_api_Rsp2_AMPORT_1;
+                                break;
+                            default:
+                                fprintf(stderr, "invalid RSP2 antenna port: %c\n",
+                                        rsp2_antenna_port);
+                                goto CloseApi;
                             }
 			    deviceParams->rxChannelA->rsp2TunerParams.rfNotchEnable=0;
 			    deviceParams->rxChannelA->rsp2TunerParams.biasTEnable = rsp2_bias_t;
