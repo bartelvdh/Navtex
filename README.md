@@ -94,13 +94,13 @@ sudo apt-get install  libmicrohttpd12t64 libcjson-dev
 ```
 
 This is the package needed: 
-navtex_1.01-1_arm64.deb
+navtex_2.0-1_arm64.deb
 
 ```sh
-wget https://csme.be/dl/navtex_1.01-1_arm64.deb
+wget https://csme.be/dl/navtex_2.0-1_arm64.deb
 ```
 
-Install the resulting `navtex` `.deb` with `dpkg`, and reboot the raspberry pi:
+Install the  `.deb` package with `dpkg`, and reboot the raspberry pi:
 
 ```sh
 sudo dpkg -i navtex*.deb
