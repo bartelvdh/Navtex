@@ -343,14 +343,14 @@ function App() {
                 selected={selectedDisplayMode === 'night'}
                 onClick={() => chooseDisplayMode('night')}
               >
-                Night (dim red)
+                Night
               </MenuItem>
               {gpsAvailable && (
                 <MenuItem
                   selected={selectedDisplayMode === 'auto'}
                   onClick={() => chooseDisplayMode('auto')}
                 >
-                  Auto (GPS twilight)
+                  Auto
                 </MenuItem>
               )}
             </Menu>
