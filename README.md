@@ -17,9 +17,12 @@ and
 Manuel (https://github.com/EA7JRS)
 
 
-# supported hardware
+# Supported hardware
 This software is intended to run on a raspberry pi. It is modest in its processing power needs, so a RPI zero is a perfectly viable option. 
+
 In terms of SDR hardware, the software supports SDRPlay devices. A logical choice would be the RSP1B, while the RSPdxR2 is also supported, as well as some legacy types (RSPdx, RSP1A and even the RSP2)
+
+RTL-SDR is also supported, although support is limited to the RTL-SDR BLOG V4 and the RTL-SDR BLOG V4L. Other rtl-sdr devices (rtl-sdr blog V3, Nooelec, ...) are NOT supported. 
 
 # Building and installing the rtl-sdr library for RTL-SDR Blog V4 (and V4L)
 
@@ -46,6 +49,19 @@ sudo dpkg -i rtl-sdr_*.deb
 Reboot the pi!!
 
 
+# installing the SDRPlay drivers (hardware API)
+
+You can skip this step if you want to used an rtl-sdr device only.
+Go to https://sdrplay.com/hardware-api/
+
+Download the "Hardware API Linux"
+This should give you a file named SDRplay_RSP_API-Linux-3.15.2.run
+From a terminal window make the file executable and run it as root and follow the instructions. 
+
+```sh
+chmod 700 SDRplay_RSP_API-Linux-3.15.2.run
+sudo ./SDRplay_RSP_API-Linux-3.15.2.run 
+```
 
 
 # Installing navtex software from .deb package
@@ -76,25 +92,95 @@ The web interface listens on port 8080.
 
 
 
+# Get time and position from GPS
 
-# Options for the navtexreceiver process
+Navtex needs the realtime clock to be set to allow giving messages received a timestamp. Having the boat's position also helps to configure the navtex stations in range.
+If you intend to use the raspberry pi disconnected from the internet, you may want to connect a GPS antenna (via USB) and install gpsd and crony to have at least a good time reference: 
 
-By default, the receiver tries the RTL-SDR Blog V4 before SDRplay. Run `navtexreceiver -r` to force RTL-SDR or `navtexreceiver -s` to force SDRplay. The `-d` option enables the 15-minute I/Q WAV recording, and `-b` enables the bias tee for SDRplay or RTL-SDR devices. The antenna-port option `-p` is SDRplay-only; it automatically forces the SDRplay backend and cannot be combined with `-r`.
+apt-get install gpsd chrony
 
-In case you installed the software via a .deb package, you can permanently change the options passed to the navtexreceiver process by editing
-/usr/lib/systemd/system/navtexreceiver.service
 
-find the line 
-
-```sh
-ExecStart=/usr/bin/navtexreceiver
-```
-
-e.g. to always enable the bias T voltage, change it into
+Put these lines in /etc/default/gpsd :
 
 ```sh
-ExecStart=/usr/bin/navtexreceiver -b 
+START_DAEMON="true"
+USBAUTO="true"
+DEVICES="/dev/ttyACM0"
+GPSD_OPTIONS="-n"
 ```
+
+run  
+
+```sh
+sudo systemctl enable --now gpsd
+```
+
+
+
+Put the follwing config in /etc/chrony/conf.d/gps.conf
+
+```sh
+#Example configuration using SHM or SOCK from gpsd and optional PPS
+refclock SHM 0 refid GPS precision 1e-1 offset 0.0 delay 0.2
+#If using a PPS pin (e.g., /dev/pps0):
+#refclock PPS /dev/pps0 lock GPS refid PPS
+
+#Allow step adjustments on boot if time is off
+makestep 1 3
+
+```
+
+and run
+
+sudo systemctl restart chrony
+
+
+
+# use the raspberry pi as wireless access point
+
+You will have to perform the initial installation of packages on the PI while it is connected to the internet. 
+However later on, you may want configure it to be fully autonomous and act as a wireless access point. 
+
+```sh
+sudo nmcli connection add \
+  type wifi \
+  ifname wlan0 \
+  con-name navtex-ap \
+  autoconnect no \
+  ssid NAVTEX-PI
+
+
+sudo nmcli connection modify navtex-ap \
+  802-11-wireless.mode ap \
+  802-11-wireless.band bg \
+  ipv4.method shared \
+  ipv4.addresses 192.168.4.1/24 \
+  ipv6.method disabled \
+  wifi-sec.key-mgmt wpa-psk \
+  wifi-sec.psk "YourStrongPassword"
+```
+
+```sh
+sudo nmcli connection up navtex-ap  
+```
+(this will cut your existing wifi connection and actually turn the pi into a wireless access point)
+
+
+Enable automatic startup of the access point:
+
+```sh
+sudo nmcli connection modify navtex-ap \
+    connection.autoconnect yes \
+    connection.autoconnect-priority 100
+```
+
+Disable automatic startup of the access point:
+
+```sh
+sudo nmcli connection modify navtex-ap \
+    connection.autoconnect no
+```
+
 
 
 # Building a Debian package (arm64) for the navtex software
@@ -175,97 +261,9 @@ can continue to initialize it in their package setup step.
 
 
 
-# Get time from GPS
-
-Navtex needs the realtime clock to be set to allow giving messages received a timestamp. 
-If you intend to use the raspberry pi disconnected from the internet, you may want to connect a GPS antenna (via USB) and install gpsd and crony: 
-
-apt-get install gpsd chrony
-
-
-Put these lines in /etc/default/gpsd :
-
-```sh
-START_DAEMON="true"
-USBAUTO="true"
-DEVICES="/dev/ttyACM0"
-GPSD_OPTIONS="-n"
-```
-
-run  
-
-```sh
-sudo systemctl enable --now gpsd
-```
-
-
-
-Put the follwing config in /etc/chrony/conf.d/gps.conf
-
-```sh
-#Example configuration using SHM or SOCK from gpsd and optional PPS
-refclock SHM 0 refid GPS precision 1e-1 offset 0.0 delay 0.2
-#If using a PPS pin (e.g., /dev/pps0):
-#refclock PPS /dev/pps0 lock GPS refid PPS
-
-#Allow step adjustments on boot if time is off
-makestep 1 3
-
-```
-
-and run
-
-sudo systemctl restart chrony
-
-
-
-# use raspberry pi as wireless access point
-
-You will have to perform the initial installation of packages on the PI while it is connected to the internet. 
-However later on, you may want configure it to be fully autonomous and act as a wireless access point. 
-
-```sh
-sudo nmcli connection add \
-  type wifi \
-  ifname wlan0 \
-  con-name navtex-ap \
-  autoconnect no \
-  ssid NAVTEX-PI
-
-
-sudo nmcli connection modify navtex-ap \
-  802-11-wireless.mode ap \
-  802-11-wireless.band bg \
-  ipv4.method shared \
-  ipv4.addresses 192.168.4.1/24 \
-  ipv6.method disabled \
-  wifi-sec.key-mgmt wpa-psk \
-  wifi-sec.psk "YourStrongPassword"
-```
-
-```sh
-sudo nmcli connection up navtex-ap  
-```
-(this will cut your existing wifi connection and actually turn the pi into a wireless access point)
-
-
-Enable automatic startup of the access point:
-
-```sh
-sudo nmcli connection modify navtex-ap \
-    connection.autoconnect yes \
-    connection.autoconnect-priority 100
-```
-
-Disable automatic startup of the access point:
-
-```sh
-sudo nmcli connection modify navtex-ap \
-    connection.autoconnect no
-```
 
 # under the hood
-The capture code is split into hardware-specific backends and a hardware-independent I/Q pipeline (`receiver/iq_pipeline.c`). The pipeline consumes signed 16-bit I/Q samples and feeds the existing DSP and optional debug WAV recording. By default, the receiver automatically tries the RTL-SDR Blog V4 first, then SDRplay; if neither is available, it retries detection every 60 seconds. Once a backend starts capturing, it remains in use until capture ends or the device disconnects; only then does the receiver try the other backend. Use `-r` to force RTL-SDR or `-s` to force SDRplay. The `-p` antenna-port option selects SDRplay automatically because it is SDRplay-only. The backend selects a device identifying itself as manufacturer `RTLSDRBlog` and product `Blog V4`; the V4-capable library handles its HF upconverter when tuned to 504 kHz. See the [RTL-SDR Blog driver](https://github.com/rtlsdrblog/rtl-sdr-blog-minimal) for V4-compatible library installation instructions.
+The code that captures and processes the I&Q samples is split into hardware-specific backends and a hardware-independent I/Q pipeline (`receiver/iq_pipeline.c`). The pipeline consumes signed 16-bit I/Q samples and feeds the existing DSP and optional debug WAV recording. By default, the receiver automatically tries the RTL-SDR Blog V4 first, then SDRplay; if neither is available, it retries detection every 60 seconds. Once a backend starts capturing, it remains in use until capture ends or the device disconnects; only then does the receiver try the other backend. Use `-r` to force RTL-SDR or `-s` to force SDRplay. The `-p` antenna-port option selects SDRplay automatically because it is SDRplay-only. The backend selects a device identifying itself as manufacturer `RTLSDRBlog` and product `Blog V4`; the V4-capable library handles its HF upconverter when tuned to 504 kHz. See the [RTL-SDR Blog driver](https://github.com/rtlsdrblog/rtl-sdr-blog-minimal) for V4-compatible library installation instructions.
 
 The receiver and web server use an SQLite database to communicate.
 
