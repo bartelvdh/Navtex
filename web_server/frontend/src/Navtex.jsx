@@ -21,6 +21,14 @@ const utcClockFormatter = new Intl.DateTimeFormat('en-GB', {
   second: '2-digit',
   hourCycle: 'h23',
 })
+const navtexStationLetters = 'ABCDEFGHIJKLMNOPQRSTUVWX'
+
+function getNavtexSlot(date) {
+  const slotIndex = Math.floor(
+    ((date.getUTCHours() % 4) * 60 + date.getUTCMinutes()) / 10,
+  )
+  return navtexStationLetters[slotIndex]
+}
 
 function getErrorMessage(error) {
   return error instanceof Error ? error.message : 'An unexpected error occurred.'
@@ -196,6 +204,7 @@ function Navtex({ gps, gpsError, displayMode }) {
             ? 'GPSD disconnected'
             : 'Waiting for a GPS fix'
   const utcTime = utcClockFormatter.format(now)
+  const navtexSlot = getNavtexSlot(now)
 
   async function handleMessageExpansion(message, expanded) {
     const requestId = ++detailRequestId.current
@@ -289,7 +298,7 @@ function Navtex({ gps, gpsError, displayMode }) {
             {gpsLocation}
           </Typography>
           <Typography variant="body2" sx={{ fontWeight: 600 }}>
-            {utcTime} UTC
+            {utcTime} UTC (slot {navtexSlot})
           </Typography>
           {gpsError && (
             <Typography variant="caption" color="error" component="div">
