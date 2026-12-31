@@ -56,8 +56,8 @@ export function getAutomaticDisplayMode(latitude, longitude, date) {
   const solarAltitude = Math.asin(Math.max(-1, Math.min(1, sineAltitude)))
   const altitudeDegrees = (solarAltitude * 180) / Math.PI
 
-  // Civil twilight begins at -6 degrees; nautical twilight ends at -12.
-  if (altitudeDegrees >= -6) {
+  // Use dark mode from sunset through nautical twilight, then night mode.
+  if (altitudeDegrees >= 0) {
     return 'light'
   }
   if (altitudeDegrees >= -12) {
