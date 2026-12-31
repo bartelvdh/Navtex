@@ -401,14 +401,64 @@ function Navtex({ gps, gpsError, displayMode }) {
                     >
                       {message.type}
                     </Typography>
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                      sx={{ ml: { sm: 'auto' } }}
+                    <Box
+                      sx={{
+                        ml: { sm: 'auto' },
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: { xs: 'flex-start', sm: 'flex-end' },
+                        gap: 0.25,
+                      }}
                     >
-                      {message.timestamp}
-                      {relativeReceivedTime && ` (${relativeReceivedTime})`}
-                    </Typography>
+                      <Typography
+                        variant="body2"
+                        color="text.secondary"
+                        sx={{ lineHeight: 1.2 }}
+                      >
+                        {message.timestamp}
+                        {relativeReceivedTime && ` (${relativeReceivedTime})`}
+                      </Typography>
+                      <Stack
+                        direction="row"
+                        flexWrap="wrap"
+                        sx={{
+                          columnGap: 1.5,
+                          rowGap: 0,
+                          lineHeight: 1.1,
+                          justifyContent: { sm: 'flex-end' },
+                        }}
+                      >
+                        <Typography
+                          variant="caption"
+                          sx={{
+                            color: isComplete
+                              ? 'success.dark'
+                              : isIncomplete
+                                ? displayMode === 'night'
+                                  ? 'text.secondary'
+                                  : displayMode === 'dark'
+                                    ? '#b6c477'
+                                    : 'warning.dark'
+                                : 'text.secondary',
+                            fontWeight: 600,
+                            lineHeight: 1.1,
+                          }}
+                        >
+                          {receiptStatus}
+                        </Typography>
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          sx={{ lineHeight: 1.1 }}
+                        >
+                          {hasQualityData
+                            ? message.error_count === 0
+                              ? 'no errors'
+                              : `error rate ${errorRate.toFixed(1)}%`
+                            : 'error rate unavailable'}
+                        </Typography>
+                      </Stack>
+                    </Box>
                   </AccordionSummary>
                   <AccordionDetails
                     id={messageContentId}
@@ -448,44 +498,6 @@ function Navtex({ gps, gpsError, displayMode }) {
                     )}
                   </AccordionDetails>
                 </Accordion>
-                <Stack
-                  direction="row"
-                  flexWrap="wrap"
-                  sx={{
-                    px: 2,
-                    pt: expanded ? 1 : 0,
-                    pb: 0.75,
-                    borderTop: expanded ? 1 : 0,
-                    borderColor: 'divider',
-                    columnGap: 2,
-                    rowGap: 0.5,
-                  }}
-                >
-                  <Typography
-                    variant="caption"
-                    sx={{
-                      color: isComplete
-                        ? 'success.dark'
-                        : isIncomplete
-                          ? displayMode === 'night'
-                            ? 'text.secondary'
-                            : displayMode === 'dark'
-                              ? '#b6c477'
-                              : 'warning.dark'
-                          : 'text.secondary',
-                      fontWeight: 600,
-                    }}
-                  >
-                    {receiptStatus}
-                  </Typography>
-                  <Typography variant="caption" color="text.secondary">
-                    {hasQualityData
-                      ? message.error_count === 0
-                        ? 'no errors'
-                        : `error rate ${errorRate.toFixed(1)}%`
-                      : 'error rate unavailable'}
-                  </Typography>
-                </Stack>
               </Box>
             )
           })}
