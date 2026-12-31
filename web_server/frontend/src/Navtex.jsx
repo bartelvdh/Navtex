@@ -294,10 +294,16 @@ function Navtex({ gps, gpsError, displayMode }) {
           aria-label="GPS coordinates and UTC time"
           sx={{ px: 1.5, py: 0.75, ml: 'auto', minWidth: { sm: 220 } }}
         >
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          <Typography
+            variant="body2"
+            sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+          >
             {gpsLocation}
           </Typography>
-          <Typography variant="body2" sx={{ fontWeight: 600 }}>
+          <Typography
+            variant="body2"
+            sx={{ fontWeight: 600, fontVariantNumeric: 'tabular-nums' }}
+          >
             {utcTime} UTC (slot {navtexSlot})
           </Typography>
           {gpsError && (
